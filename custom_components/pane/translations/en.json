@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pane",
+        "description": "Serves Pane dashboards to your screens, runs their server-side feeds and actions, and makes each screen a device."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Pane is already set up."
+    }
+  },
+  "services": {
+    "show_page": {
+      "name": "Show page",
+      "description": "Switch screens to a page.",
+      "fields": {
+        "page": {
+          "name": "Page",
+          "description": "The page id."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name (all screens when empty)."
+        }
+      }
+    },
+    "popup": {
+      "name": "Open popup",
+      "description": "Open a popup on screens.",
+      "fields": {
+        "popup": {
+          "name": "Popup",
+          "description": "The popup id."
+        },
+        "args": {
+          "name": "Arguments",
+          "description": "Values the popup reads as args."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name (all screens when empty)."
+        }
+      }
+    },
+    "run": {
+      "name": "Run action",
+      "description": "Run a PaneML action on screens.",
+      "fields": {
+        "action": {
+          "name": "Action",
+          "description": "The action (PaneML)."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name (all screens when empty)."
+        }
+      }
+    },
+    "reload": {
+      "name": "Reload",
+      "description": "Reload screens' layouts (and the server modules).",
+      "fields": {
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name (all screens when empty)."
+        }
+      }
+    },
+    "restore_app": {
+      "name": "Restore app",
+      "description": "Turn an app Pane turned off back on (and leave it alone from then on).",
+      "fields": {
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name."
+        },
+        "package": {
+          "name": "Package",
+          "description": "The app's package, as listed on the Apps turned off sensor."
+        }
+      }
+    },
+    "set_layout": {
+      "name": "Set layout",
+      "description": "Choose the layout a screen shows.",
+      "fields": {
+        "screen": {
+          "name": "Screen",
+          "description": "Screen name."
+        },
+        "layout": {
+          "name": "Layout",
+          "description": "A layout name (a file in /config/pane/layouts)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "motion": {
+        "name": "Motion"
+      },
+      "problem": {
+        "name": "Problem"
+      },
+      "hold": {
+        "name": "Screen held"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "lux": {
+        "name": "Light level"
+      },
+      "sound": {
+        "name": "Sound level"
+      },
+      "apps_off": {
+        "name": "Apps turned off"
+      },
+      "rssi": {
+        "name": "Wi-Fi signal"
+      },
+      "battery_temp": {
+        "name": "Battery temperature"
+      },
+      "storage_free": {
+        "name": "Storage free"
+      },
+      "mem_free": {
+        "name": "Memory free"
+      },
+      "booted": {
+        "name": "Last restart"
+      },
+      "ssid": {
+        "name": "Wi-Fi network"
+      },
+      "last_seen": {
+        "name": "Last heard from"
+      }
+    },
+    "select": {
+      "page": {
+        "name": "Page"
+      },
+      "layout": {
+        "name": "Layout"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Brightness"
+      },
+      "night_level": {
+        "name": "Night brightness"
+      },
+      "day_level": {
+        "name": "Day brightness"
+      },
+      "off_after": {
+        "name": "Screen dark after"
+      },
+      "full_off_after": {
+        "name": "Screen fully off after"
+      },
+      "motion_sens": {
+        "name": "Motion sensitivity"
+      },
+      "noise_sens": {
+        "name": "Noise sensitivity"
+      }
+    },
+    "switch": {
+      "screen": {
+        "name": "Screen"
+      },
+      "auto_brightness": {
+        "name": "Auto brightness"
+      },
+      "wake_motion": {
+        "name": "Wake on motion"
+      },
+      "wake_noise": {
+        "name": "Wake on noise"
+      }
+    },
+    "media_player": {
+      "speaker": {
+        "name": "Speaker"
+      }
+    },
+    "button": {
+      "reload": {
+        "name": "Reload layout"
+      },
+      "restart": {
+        "name": "Restart app"
+      },
+      "reboot": {
+        "name": "Restart tablet"
+      },
+      "slim": {
+        "name": "Turn off unneeded apps"
+      }
+    },
+    "text": {
+      "pin": {
+        "name": "Settings PIN"
+      }
+    },
+    "update": {
+      "app": {
+        "name": "Pane app"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Layouts",
+        "description": "Which layout each screen shows. Until you choose one, a screen shows the layout with its own name, else default. Layouts are the files in /config/pane/layouts; a change shows on the screen at once."
+      }
+    },
+    "abort": {
+      "no_screens": "No screens yet: start Pane on a tablet (or open /pane/ in a browser) first.",
+      "no_layouts": "No layouts yet: put one in /config/pane/layouts."
+    }
+  }
+}

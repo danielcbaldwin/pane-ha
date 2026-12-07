@@ -1,0 +1,56 @@
+show_page:
+  fields:
+    page:
+      required: true
+      selector:
+        text:
+    screen:
+      selector:
+        text:
+popup:
+  fields:
+    popup:
+      required: true
+      selector:
+        text:
+    args:
+      selector:
+        object:
+    screen:
+      selector:
+        text:
+run:
+  fields:
+    action:
+      required: true
+      selector:
+        object:
+    screen:
+      selector:
+        text:
+restore_app:
+  fields:
+    screen:
+      required: true
+      selector:
+        text:
+    package:
+      required: true
+      selector:
+        text:
+reload:
+  fields:
+    screen:
+      selector:
+        text:
+set_layout:
+  fields:
+    screen:
+      required: true
+      selector:
+        text:
+    layout:
+      required: true
+      example: basement
+      selector:
+        text:
