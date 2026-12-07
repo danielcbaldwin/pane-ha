@@ -6,7 +6,6 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .const import DOMAIN
@@ -34,11 +33,9 @@ class PaneOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         hub = self.hass.data[DOMAIN]
         await hub.refresh_layouts()
-        reg = dr.async_get(self.hass)
         screens = {}
         for s in sorted(hub.screens.values(), key=lambda x: x.title.lower()):
-            dev = reg.async_get_device(identifiers={(DOMAIN, s.id)})
-            label = (dev.name_by_user or dev.name) if dev else s.title
+            label = hub.device_name(s)
             while label in screens:
                 label += " "
             screens[label] = s

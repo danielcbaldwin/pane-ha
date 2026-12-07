@@ -210,10 +210,9 @@ class Hub:
     @callback
     def _rename_device(self, s: Screen) -> None:
         """The screen got a (new) name: its device follows (a name set by hand in HA still wins)."""
-        reg = dr.async_get(self.hass)
-        dev = reg.async_get_device(identifiers={(DOMAIN, s.id)})
+        dev = self.device(s)
         if dev is not None:
-            reg.async_update_device(dev.id, name=s.title)
+            dr.async_get(self.hass).async_update_device(dev.id, name=s.title)
 
     @callback
     def screen_state(self, sid: str, state: dict) -> None:
@@ -226,10 +225,22 @@ class Hub:
         s.last_seen = time.time()
         self._updated(s)
 
+    def device(self, s: Screen) -> dr.DeviceEntry | None:
+        """The screen's device (its name as people know it: name_by_user, else name)."""
+        reg = dr.async_get(self.hass)
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            for dev in dr.async_entries_for_config_entry(reg, entry.entry_id):
+                if (DOMAIN, s.id) in dev.identifiers:
+                    return dev
+        return None
+
+    def device_name(self, s: Screen) -> str:
+        dev = self.device(s)
+        return (dev.name_by_user or dev.name or s.title) if dev else s.title
+
     def kiosk_cmd(self, s: Screen) -> dict:
         """The screen's settings, and the name people know it by (its device's name in HA) for its settings screen."""
-        dev = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, s.id)})
-        title = (dev.name_by_user or dev.name) if dev else s.title
+        title = self.device_name(s)
         return {"cmd": "kiosk", "title": title, **{k: getattr(s, k) for k in KIOSK}}
 
     def showing(self, s: Screen) -> str | None:
@@ -307,8 +318,7 @@ class Hub:
             self._updated(s)            # the Problem sensor follows "not answering" (no report would update it)
             if now - since >= ALERT_AFTER and s.id not in self._alerted:
                 self._alerted.add(s.id)
-                dev = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, s.id)})
-                name = (dev.name_by_user or dev.name) if dev else s.title
+                name = self.device_name(s)
                 mins = int((now - min(since, s.last_seen or since)) // 60)
                 persistent_notification.async_create(
                     self.hass, f"{name} has been {why} for {mins} minutes. This goes away by itself when it's back.",
