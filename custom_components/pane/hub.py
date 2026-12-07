@@ -28,7 +28,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 KIOSK = ("auto_brightness", "night_level", "day_level", "off_after", "wake_motion", "wake_noise", "motion_sens", "noise_sens", "full_off_after",
          "pin")
 # what a screen reports about its own health (sensors in HA)
-HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold")
+HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold", "charge_limit", "battery_reported", "battery_held")
 QUIET_AFTER = 180          # seconds without a word from a connected screen: something is wrong with it
 ALERT_AFTER = 600          # seconds a screen has been unreachable before HA raises a notification
 RESERVED_SERVICES = {"show_page", "popup", "run", "reload", "restore_app", "set_layout"}   # the integration's own services
@@ -80,7 +80,11 @@ class Screen:
     storage_free: float | None = field(default=None, metadata={"live": True})   # GB
     mem_free: int | None = field(default=None, metadata={"live": True})         # MB available
     booted: float | None = field(default=None, metadata={"live": True})         # epoch seconds the tablet started
-    hold: str | None = field(default=None, metadata={"live": True})             # a hold set at the tablet: "on" / "dark" until ...
+    hold: str | None = field(default=None, metadata={"live": True})
+    # a charge cap (Fire tablets): battery/charging above are then the real ones; what Android said, and whether it's held
+    charge_limit: int | None = field(default=None, metadata={"live": True})
+    battery_reported: int | None = field(default=None, metadata={"live": True})
+    battery_held: bool | None = field(default=None, metadata={"live": True})             # a hold set at the tablet: "on" / "dark" until ...
     last_seen: float | None = field(default=None, metadata={"live": True})      # epoch seconds HA last heard from it
     width: int | None = field(default=None, metadata={"live": True})
     height: int | None = field(default=None, metadata={"live": True})

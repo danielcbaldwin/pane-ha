@@ -32,6 +32,12 @@ class Charging(ScreenEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         return self.screen.charging
 
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        """Plugged in but not charging: held at the charge cap's limit."""
+        s = self.screen
+        return {"held_at_limit": s.battery_held, "charge_limit": s.charge_limit} if s.charge_limit is not None else None
+
 
 class Motion(ScreenEntity, BinarySensorEntity):
     """Movement in front of the tablet, from its front camera (frames never leave the tablet)."""

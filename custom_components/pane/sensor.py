@@ -26,6 +26,14 @@ class Battery(ScreenEntity, SensorEntity):
     def native_value(self) -> int | None:
         return self.screen.battery
 
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        """With a charge cap the level is the real charge (from the voltage); Android's own figure doesn't know the cap."""
+        s = self.screen
+        if s.charge_limit is None:
+            return None
+        return {"charge_limit": s.charge_limit, "android_reports": s.battery_reported, "held_at_limit": s.battery_held}
+
 
 class Light(ScreenEntity, SensorEntity):
     """The room's light level, from the tablet's light sensor."""
