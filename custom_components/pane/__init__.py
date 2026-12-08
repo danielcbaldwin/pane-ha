@@ -38,7 +38,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import cast, pair, photos, recipe_phone, recipes, reload, timers
+from . import answers, cast, pair, photos, recipe_phone, recipes, reload, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -64,6 +64,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     recipe_phone.setup(hass, rs)               # ...sent from a phone (QR code page, share menu)
     await photos.setup(hass, hub)              # the photo frame: Immich photos, picked like a Nest Hub
     await cast.setup(hass)                     # Pane on Nest Hubs, through HA Cast
+    await answers.setup(hass, hub)             # the voice assistant's rich answers: cards on the screen that asked
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
     await recipe_phone.register_panel(hass, str(integration.version))

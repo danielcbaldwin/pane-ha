@@ -7,7 +7,8 @@ becomes a Pane screen like a tablet (its layout by name, the photo frame, ...).
 - Login: the receiver is signed in as HA's "Home Assistant Cast" user; the card asks `pane/cast/token` for a login as
   "Pane cast", a person made for this (not an admin, like the tablets), and Pane connects with that.
 - Keeping it up: `pane.cast_start` {player, screen, dashboard, view, dark_entity, dark_below} remembers a Hub; every
-  minute, a Hub that isn't showing anything gets Pane cast again (never over music or something else cast to it). In
+  minute, a Hub that isn't showing anything gets Pane cast again (never over music or something else cast to it; when
+  someone stops it on the Hub, not for half an hour). In
   the dark (a light sensor in that room under dark_below lux, two minutes running) it's taken off, so the Hub goes back
   to its own dim clock; light again (2.5x that), it comes back. `pane.cast_stop` {player} forgets it and stops it.
   HA can't read the Hub's own light sensor, hence a sensor of the room's.
@@ -37,6 +38,7 @@ HA_CAST_APP = "A078F6B0"              # HA Cast's receiver app id
 BUSY = ("playing", "paused", "buffering")
 AGAIN = 90                            # seconds between casts to a Hub that keeps dropping it
 DARK_FOR = 120                        # seconds under the level before it goes off
+LEFT_ALONE = 1800                     # someone stopped it ("Hey Google, stop", or off by hand): back after this
 
 
 class Casts:
@@ -48,6 +50,8 @@ class Casts:
         self.cast_at: dict[str, float] = {}
         self.dark_since: dict[str, float] = {}
         self.dark: dict[str, bool] = {}
+        self.showing: dict[str, bool] = {}                # Pane was up at the last look
+        self.alone_until: dict[str, float] = {}
 
     async def load(self) -> None:
         data = await self.store.async_load() or {}
@@ -104,10 +108,18 @@ class Casts:
             if st is None or st.state == "unavailable":
                 continue
             mine = self.ours(st) and st.state not in ("off",)
+            was, self.showing[player] = self.showing.get(player, False), mine
             if self.is_dark(player, t):
                 if mine:
                     _LOGGER.info("pane cast: %s: the room is dark, off", player)
+                    self.showing[player] = False
                     await self.hass.services.async_call("media_player", "turn_off", {"entity_id": player}, blocking=False)
+                continue
+            now = time.time()
+            if was and not mine and st.state not in BUSY:       # it was up and someone stopped it: leave it be a while
+                self.alone_until[player] = now + LEFT_ALONE
+                _LOGGER.info("pane cast: %s: stopped on the Hub, back in %d min", player, LEFT_ALONE // 60)
+            if now < self.alone_until.get(player, 0):
                 continue
             if mine or st.state in BUSY:
                 continue                                        # showing Pane, or someone's using it

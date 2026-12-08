@@ -65,6 +65,9 @@ QUERIES = ["smiling people looking at the camera", "a happy child smiling at the
            "a close-up family photo, faces looking at the camera"]
 BEST_SHARE = 0.4                # of a ranked pool, the best this share is used
 MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
+# sharp enough: how crisp the main face is (the variance of a Laplacian over it, at a set size). Measured on this
+# frame's own photos: good portraits 470-830, the soft ones people noticed ~160; under this they're left out
+SHARP_MIN = 180
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
 MIN_SIDE = 700
@@ -125,6 +128,27 @@ def _same_moment(a: dict, b: dict) -> bool:
     return bool(ta and tb and abs(ta - tb) < BURST)
 
 
+def sharpness(data: bytes, box: tuple[float, float, float, float]) -> float | None:
+    """How crisp a face is: the Laplacian's variance over it (a little margin), scaled to 160 px tall."""
+    try:
+        from io import BytesIO
+
+        from PIL import Image, ImageFilter, ImageStat
+        with Image.open(BytesIO(data)) as im:
+            g = im.convert("L")
+        W, H = g.size
+        x1, y1, x2, y2 = box
+        cx, cy, w, h = (x1 + x2) / 2 * W, (y1 + y2) / 2 * H, (x2 - x1) * W * 1.2, (y2 - y1) * H * 1.2
+        c = g.crop((int(max(0, cx - w / 2)), int(max(0, cy - h / 2)), int(min(W, cx + w / 2)), int(min(H, cy + h / 2))))
+        if c.size[1] < 8:
+            return None
+        c = c.resize((max(1, int(c.size[0] * 160 / c.size[1])), 160), Image.BILINEAR)
+        lap = c.filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1, offset=128))
+        return float(ImageStat.Stat(lap).var[0])
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _tall(a: dict) -> bool:
     w, h = _dims(a)
     return bool(w and h and h > w * 1.1)
@@ -140,6 +164,7 @@ class Photos:
         self.dups: dict[str, float] = {}            # Immich duplicate group -> when one of it was last shown
         self.moments: dict[str, float] = {}         # a burst's 90 s slot (taken time) -> when one of it was last shown
         self.hidden: set[str] = set()
+        self.previews: dict[str, bytes] = {}       # asset id -> its preview, fetched for the sharpness look
         self.dull: set[str] = set()                 # looked at closely and not for the frame (faces too small...)
         self.issued: dict[str, float] = {}          # asset ids screens may fetch -> when handed out
         self.people: dict[str, list[str]] = {}      # name -> person ids (Immich can have two groups for one person)
@@ -344,10 +369,29 @@ class Photos:
             return True
         if not a.get("_faces"):
             await self._faces_of(a)
-        if self.ok(a, sid, kind) and self._big_face(a):
+        if self.ok(a, sid, kind) and self._big_face(a) and await self._sharp(a):
             return True
         self.dull.add(a["id"])
         return False
+
+    async def _sharp(self, a: dict) -> bool:
+        """The main face is in focus (not soft, shaken or blown up from a small old picture)."""
+        faces = self._faces(a)
+        if not faces:
+            return True
+        box = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1]))
+        try:
+            data, _ = await self.api("GET", f"/assets/{a['id']}/thumbnail?size=preview", raw=True)
+        except ImmichError:
+            return True
+        self.previews[a["id"]] = data                   # shown next: no second download
+        while len(self.previews) > 6:
+            self.previews.pop(next(iter(self.previews)))
+        score = await self.hass.async_add_executor_job(sharpness, data, box)
+        if score is not None and score < SHARP_MIN:
+            _LOGGER.debug("pane photos: %s is soft (%.0f)", a.get("originalFileName"), score)
+            return False
+        return True
 
     def _big_face(self, a: dict) -> bool:
         """Someone from the lists is the subject: their face is a real part of the picture, not small in the back."""
@@ -697,7 +741,10 @@ class PhotoView(HomeAssistantView):
         if not UUID.match(asset_id) or asset_id not in ph.issued:
             return web.Response(status=404)
         try:
-            data, ctype = await ph.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
+            data = ph.previews.pop(asset_id, None)
+            ctype = "image/jpeg"
+            if data is None:
+                data, ctype = await ph.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
         except ImmichError as e:
             _LOGGER.warning("pane photos: %s", e)
             return web.Response(status=502)
