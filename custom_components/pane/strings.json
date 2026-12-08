@@ -94,6 +94,44 @@
           "description": "A layout name (a file in /config/pane/layouts)."
         }
       }
+    },
+    "recipe_import": {
+      "name": "Import a recipe",
+      "description": "Read a recipe from a web page (its recipe data, else its text, through the recipe reader), keep it, and open it on a screen.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "The recipe's web address."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Where to open it (default: kitchen)."
+        }
+      }
+    },
+    "recipe_open": {
+      "name": "Open a recipe",
+      "description": "Open a saved recipe on a screen.",
+      "fields": {
+        "recipe": {
+          "name": "Recipe",
+          "description": "Its name (or id)."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "Where to open it (default: kitchen)."
+        }
+      }
+    },
+    "recipe_export": {
+      "name": "Export a recipe",
+      "description": "A saved recipe as schema.org Recipe JSON-LD (for Mealie and other recipe apps).",
+      "fields": {
+        "recipe": {
+          "name": "Recipe",
+          "description": "Its name (or id)."
+        }
+      }
     }
   },
   "entity": {

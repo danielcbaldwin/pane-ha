@@ -31,7 +31,8 @@ KIOSK = ("auto_brightness", "night_level", "day_level", "off_after", "wake_motio
 HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold", "charge_limit", "battery_reported", "battery_held")
 QUIET_AFTER = 180          # seconds without a word from a connected screen: something is wrong with it
 ALERT_AFTER = 600          # seconds a screen has been unreachable before HA raises a notification
-RESERVED_SERVICES = {"show_page", "popup", "run", "reload", "restore_app", "set_layout"}   # the integration's own services
+RESERVED_SERVICES = {"show_page", "popup", "run", "reload", "restore_app", "set_layout", "recipe_import", "recipe_open",
+                     "recipe_export"}   # the integration's own services
 
 
 @dataclass

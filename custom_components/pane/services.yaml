@@ -54,3 +54,28 @@ set_layout:
       example: basement
       selector:
         text:
+recipe_import:
+  fields:
+    url:
+      required: true
+      selector:
+        text:
+          type: url
+    screen:
+      selector:
+        text:
+recipe_open:
+  fields:
+    recipe:
+      required: true
+      selector:
+        text:
+    screen:
+      selector:
+        text:
+recipe_export:
+  fields:
+    recipe:
+      required: true
+      selector:
+        text:

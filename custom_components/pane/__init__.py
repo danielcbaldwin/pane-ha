@@ -5,6 +5,7 @@
 - runs server modules (/config/pane/modules/<name>.py): feeds ({"feed": "music.sessions"} data sources) and actions
   ({"server": "music.dislike"}), for work too heavy or too shared to do on a tablet
 - Assist timers on screens: a screen's device can run voice timers and shows them (timers.py)
+- recipes: scanned with the tablet's camera or imported from a link, read by an AI Task, cooked step by step (recipes.py)
 - signs tablets in from a phone: the tablet shows a QR code, an admin approves it (pair.py)
 - makes each screen a device: page (select), connected, battery, charging, brightness, screen on; services to
   show a page, open a popup, run an action or reload
@@ -36,7 +37,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import pair, timers
+from . import pair, recipes, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -58,6 +59,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     _register_services(hass, hub)
     pair.setup(hass)                     # signing tablets in from a phone (QR code)
     await timers.setup(hass, hub)              # Assist timers shown and run on screens
+    await recipes.setup(hass, hub)             # recipes: scan or import, cook step by step, voice
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
 
@@ -323,6 +325,9 @@ def ws_screen_connect(hass: HomeAssistant, connection: websocket_api.ActiveConne
     send(hub.kiosk_cmd(hub.screens[msg["screen_id"]]))      # its kiosk settings (screens that have none ignore them)
     if st is not None:
         st.push(msg["screen_id"])            # the timers it has running (a tablet that reconnects)
+    rs = hass.data.get("pane_recipes")
+    if rs is not None:
+        rs.push(msg["screen_id"])            # its open recipe and the saved ones
 
 
 @websocket_api.websocket_command({
