@@ -34,6 +34,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, cal
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
+from yarl import URL
 
 from . import recipe_math as rm
 from .const import DOMAIN, RECIPE_AI_TASK, RECIPE_SCREEN
@@ -146,6 +147,16 @@ class Recipes:
                 return s.id
         return None
 
+    def default_screen(self) -> str | None:
+        """The kitchen screen: one named that, else the one whose name has "kitchen" in it."""
+        sid = self.screen(RECIPE_SCREEN)
+        if sid:
+            return sid
+        for s in self.hub.screens.values():
+            if any(RECIPE_SCREEN in (x or "").lower() for x in (s.name, s.title, self.hub.device_name(s))):
+                return s.id
+        return None
+
     def screen_for_device(self, device_id: str | None) -> str | None:
         """The screen that asked (by its HA device); else the one screen with a recipe open; else the kitchen."""
         if device_id:
@@ -156,7 +167,7 @@ class Recipes:
         cooking = [sid for sid in self.open if sid in self.hub.screens]
         if len(cooking) == 1:
             return cooking[0]
-        return self.screen(RECIPE_SCREEN)
+        return self.default_screen()
 
     def connected(self, sid: str) -> bool:
         s = self.hub.screens.get(sid)
@@ -366,19 +377,56 @@ class Recipes:
         self.save()
         self.push(sid, scan={"state": "done", "message": ""}, show=True)
 
+    async def _public(self, url: str) -> bool:
+        """Only pages on the public internet: never an address in the house (the link is anyone's to give)."""
+        import ipaddress
+        import socket
+        from urllib.parse import urlsplit
+        u = urlsplit(url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            return False
+        try:
+            infos = await self.hass.loop.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80),
+                                                     type=socket.SOCK_STREAM)
+        except OSError:
+            return False
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0].split("%")[0])
+            if not ip.is_global:
+                return False
+        return bool(infos)
+
     async def import_url(self, url: str) -> dict:
         """A recipe from a web page: its schema.org Recipe if it has one, else its words, read by the AI."""
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        cap = 6 * 1024 * 1024
         try:
             async with asyncio.timeout(25):
-                resp = await async_get_clientsession(self.hass).get(
-                    url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
-                                  "Accept": "text/html,application/xhtml+xml"}, allow_redirects=True)
-                resp.raise_for_status()
-                raw = await resp.content.read(6 * 1024 * 1024)
-                page = raw.decode(resp.charset or "utf-8", errors="replace")
+                session = async_get_clientsession(self.hass)
+                for _hop in range(6):                    # follow redirects ourselves: each stop must be public too
+                    if not await self._public(url):
+                        raise HomeAssistantError(SAY_LINK)
+                    resp = await session.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
+                                                           "Accept": "text/html,application/xhtml+xml"}, allow_redirects=False)
+                    if resp.status in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
+                        url = str(resp.url.join(URL(resp.headers["Location"])))
+                        resp.release()
+                        continue
+                    break
+                else:
+                    raise HomeAssistantError(SAY_LINK)
+                async with resp:
+                    resp.raise_for_status()
+                    raw = bytearray()
+                    async for chunk in resp.content.iter_chunked(65536):    # the whole page (read() alone stops early)
+                        raw += chunk
+                        if len(raw) > cap:
+                            break
+                    page = bytes(raw).decode(resp.charset or "utf-8", errors="replace")
+        except HomeAssistantError:
+            raise
         except Exception as e:  # noqa: BLE001
-            _LOGGER.warning("pane recipes: can't fetch %s: %s", url, e)
+            _LOGGER.warning("pane recipes: can't fetch a link: %s", e)
             raise HomeAssistantError(SAY_LINK) from e
         ld = rm.find_jsonld_recipe(page)
         text = rm.jsonld_text(ld) if ld else rm.page_text(page)
@@ -498,8 +546,7 @@ async def ws_do(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 # ---------------------------------------------------------------------- services
 def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
     async def recipe_import(call: ServiceCall) -> dict:
-        who = call.data.get("screen") or RECIPE_SCREEN
-        sid = rs.screen(who)
+        sid = rs.screen(call.data["screen"]) if call.data.get("screen") else rs.default_screen()
         recipe = await rs.import_url(call.data["url"])
         rid = rs.store_recipe(recipe, url=call.data["url"])       # chosen on purpose: kept
         if sid is not None:
@@ -507,7 +554,7 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
         return {"id": rid, "title": recipe["title"], "screen": sid}
 
     async def recipe_open(call: ServiceCall) -> None:
-        sid = rs.screen(call.data.get("screen") or RECIPE_SCREEN)
+        sid = rs.screen(call.data["screen"]) if call.data.get("screen") else rs.default_screen()
         if sid is None:
             raise ServiceValidationError(f"no screen '{call.data.get('screen') or RECIPE_SCREEN}'")
         if rs.do(sid, "open", call.data["recipe"]) is None:
