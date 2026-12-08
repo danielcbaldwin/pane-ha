@@ -139,6 +139,10 @@ class Answers:
         out = []
         for p in sorted(pages.values(), key=lambda p: p.get("index", 99)):
             ii = (p.get("imageinfo") or [{}])[0]
+            # geograph.org.uk: photos of places, named after them ("Fox Corner, Community Wildlife Area"): a search
+            # for a fox found a field (12-08)
+            if "geograph" in (p.get("title") or "").lower():
+                continue
             if ii.get("mime") in ("image/jpeg", "image/png", "image/webp") and (ii.get("width") or 0) >= 400:
                 out.append(ii.get("thumburl") or ii.get("url"))
             if len(out) >= n:
