@@ -4,6 +4,7 @@
 - keeps layouts in /config/pane/layouts/<name>.json: GET /api/pane/layout?screen=…, pane/layout/* WebSocket commands
 - runs server modules (/config/pane/modules/<name>.py): feeds ({"feed": "music.sessions"} data sources) and actions
   ({"server": "music.dislike"}), for work too heavy or too shared to do on a tablet
+- signs tablets in from a phone: the tablet shows a QR code, an admin approves it (pair.py)
 - makes each screen a device: page (select), connected, battery, charging, brightness, screen on; services to
   show a page, open a popup, run an action or reload
 """
@@ -30,9 +31,11 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
+from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
+from . import pair
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -52,6 +55,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 ws_screen_reply):
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, hub)
+    pair.setup(hass)                     # signing tablets in from a phone (QR code)
+    integration = await async_get_integration(hass, DOMAIN)
+    await pair.register_panel(hass, str(integration.version))
 
     async def start_modules(_h: HomeAssistant) -> None:     # modules that own services / background work
         await hub.start_modules()

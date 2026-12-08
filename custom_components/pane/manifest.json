@@ -6,8 +6,10 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "frontend",
     "http",
     "media_source",
+    "panel_custom",
     "websocket_api"
   ],
   "documentation": "https://github.com/danielcbaldwin/pane-ha",
@@ -16,5 +18,5 @@
   "issue_tracker": "https://github.com/danielcbaldwin/pane-ha/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.3.3"
+  "version": "0.4.0"
 }

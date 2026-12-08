@@ -19,6 +19,10 @@ device in Home Assistant.
   - battery and charging
   - for tablets running the Pane app: the room's light, motion and sound, wake settings, the speaker as a media
     player, Wi-Fi signal, storage, memory, uptime, restart buttons, a settings-screen PIN and **Update Pane**
+- **Signs tablets in from a phone.** A Pane tablet that can't sign in shows a QR code (also under its settings
+  screen, **Sign in with a phone**). Scan it, sign in to Home Assistant as an admin, pick who the tablet should be
+  (or make a new person) and tap **Sign in**. The tablet gets its own long-lived token, listed on that person's
+  profile as "Pane: <tablet>"; delete it there to sign the tablet out. Codes last 10 minutes.
 - **Raises a notification** when a screen has been unreachable for 10 minutes. It clears itself when the screen is
   back.
 - **Runs server modules** (`/config/pane/modules/<name>.py`): feeds and actions for work too heavy or too shared to do
