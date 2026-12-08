@@ -157,19 +157,7 @@ class ScreenTimers:
 
         @callback
         def handler(event_type: Any, timer: Any) -> None:
-            mine = self.timers.setdefault(sid, {})
-            kind = str(event_type)
-            if kind in ("cancelled", "finished"):
-                mine.pop(timer.id, None)
-                self.totals.pop(timer.id, None)
-                if kind == "finished":
-                    self.ringing.setdefault(sid, []).append({"name": timer.name or "", "at": time.time()})
-            else:
-                mine[timer.id] = timer
-                if kind == "started":
-                    self.used(sid, timer)
-            self.save()
-            self.push(sid, {"type": kind, "id": timer.id, "name": timer.name or ""})
+            self.on_timer(sid, event_type, timer)
 
         try:
             self.registered[sid] = async_register_timer_handler(self.hass, dev.id, handler)
@@ -179,6 +167,23 @@ class ScreenTimers:
         self.device_of[sid] = dev.id
         self.restore(sid, dev.id)
         return dev.id
+
+    @callback
+    def on_timer(self, sid: str, event_type: Any, timer: Any, ring: bool = True) -> None:
+        """A timer of the screen's changed. [ring] False: one of its voice device's (voice_link.py), which rings itself."""
+        mine = self.timers.setdefault(sid, {})
+        kind = str(event_type)
+        if kind in ("cancelled", "finished"):
+            mine.pop(timer.id, None)
+            self.totals.pop(timer.id, None)
+            if kind == "finished" and ring:
+                self.ringing.setdefault(sid, []).append({"name": timer.name or "", "at": time.time()})
+        else:
+            mine[timer.id] = timer
+            if kind == "started":
+                self.used(sid, timer)
+        self.save()
+        self.push(sid, {"type": kind if ring or kind != "finished" else "cancelled", "id": timer.id, "name": timer.name or ""})
 
     def item(self, t: Any) -> dict[str, Any]:
         return {"id": t.id, "name": t.name or "", "left": t.seconds_left, "total": self.total(t), "active": t.is_active}

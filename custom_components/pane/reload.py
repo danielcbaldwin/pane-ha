@@ -27,7 +27,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 # reloaded in this order (each after what it uses)
-LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "recipe_manage", "timers", "photos", "cast", "recipe_search", "answers"]
+LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "recipe_manage", "timers", "photos", "cast", "recipe_search", "voice_link", "answers"]
 KEEP = ["__init__", "hub", "const", "pair", "reload", "screen", "sensor", "binary_sensor", "select", "number", "switch",
         "button", "text", "update", "media_player", "config_flow", "diagnostics"]
 SETTLE = int(os.environ.get("PANE_RELOAD_SETTLE", "20"))   # seconds files must be untouched before a reload

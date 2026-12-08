@@ -104,7 +104,9 @@ class Answers:
             dev = self.hub.device(s)
             if dev is not None and dev.id == device_id and getattr(s, "connected", False):
                 return s.id
-        return None
+        vl = self.hass.data.get("pane_voice")             # a voice device linked to a screen asks for that screen
+        sid = vl.screen_for_device(device_id) if vl is not None else None
+        return sid if sid and getattr(self.hub.screens.get(sid), "connected", False) else None
 
     async def fetch(self, url: str, limit: int = MAX_BYTES) -> tuple[bytes, str] | None:
         """A public web address's whole body, or None. Recipe import's fetch: every redirect stop must be a public
@@ -295,6 +297,10 @@ async def setup(hass: HomeAssistant, hub: Any) -> Answers:
         await hass.async_add_executor_job(importlib.reload, recipe_search)   # (an older reload.py doesn't know them;
         await hass.async_add_executor_job(importlib.reload, code)            # __init__ calls code.check by name)
     a.finder = recipe_search.RecipeSearch(hass, a)
+    from . import voice_link                          # a screen's voice device (if it has one)
+    if hass.data.get("pane_voice") is not None:
+        await hass.async_add_executor_job(importlib.reload, voice_link)
+    await voice_link.setup(hass, hub)
     hass.data["pane_answers"] = a
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))

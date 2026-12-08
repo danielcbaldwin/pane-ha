@@ -179,6 +179,10 @@ class Recipes:
                 dev = self.hub.device(s)
                 if dev is not None and dev.id == device_id:
                     return s.id
+            vl = self.hass.data.get("pane_voice")         # a voice device linked to a screen
+            sid = vl.screen_for_device(device_id) if vl is not None else None
+            if sid:
+                return sid
         cooking = [sid for sid in self.open if sid in self.hub.screens]
         if len(cooking) == 1:
             return cooking[0]

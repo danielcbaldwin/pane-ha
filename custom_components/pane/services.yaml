@@ -174,3 +174,15 @@ find_recipes:
       example: kitchen
       selector:
         text:
+
+voice_link:
+  fields:
+    screen:
+      required: true
+      example: kitchen
+      selector:
+        text:
+    satellite:
+      selector:
+        entity:
+          domain: assist_satellite

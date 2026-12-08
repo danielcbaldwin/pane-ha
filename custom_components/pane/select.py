@@ -73,5 +73,42 @@ class WakeWord(ScreenEntity, SelectEntity):
         self.hub.set_kiosk(self.screen, self.key, WAKE_WORDS[option])
 
 
+THIS_SCREEN = "This screen"
+
+
+class VoiceDevice(ScreenEntity, SelectEntity):
+    """Who hears and speaks for the screen: itself, or a voice device (a Home Assistant Voice or other Assist satellite);
+    the screen then shows the conversation (voice_link.py)."""
+
+    key = "voice_device"
+    always_available = True
+    _attr_icon = "mdi:microphone-message"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def _links(self):
+        return self.hass.data.get("pane_voice")
+
+    @property
+    def options(self) -> list[str]:
+        v = self._links()
+        return [THIS_SCREEN] + (sorted(v.satellites().values()) if v is not None else [])
+
+    @property
+    def current_option(self) -> str | None:
+        v = self._links()
+        eid = v.links.get(self.screen.id) if v is not None else None
+        if not eid:
+            return THIS_SCREEN
+        return v.satellites().get(eid, eid)
+
+    async def async_select_option(self, option: str) -> None:
+        v = self._links()
+        if v is None:
+            return
+        eid = None if option == THIS_SCREEN else next((e for e, n in v.satellites().items() if n == option), None)
+        v.link(self.screen.id, eid)
+        self.async_write_ha_state()
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
-    setup_platform(hass, entry, add, lambda hub, s: [Page(hub, s), Layout(hub, s), WakeWord(hub, s)])
+    setup_platform(hass, entry, add, lambda hub, s: [Page(hub, s), Layout(hub, s), WakeWord(hub, s), VoiceDevice(hub, s)])

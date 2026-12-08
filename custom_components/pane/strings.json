@@ -250,6 +250,20 @@
           "description": "The screen to show them on."
         }
       }
+    },
+    "voice_link": {
+      "name": "Voice device for a screen",
+      "description": "Let a voice device (a Home Assistant Voice or other Assist satellite) hear and speak for a screen; the screen shows the conversation. Leave the device empty to go back to the screen's own microphone.",
+      "fields": {
+        "screen": {
+          "name": "Screen",
+          "description": "The screen."
+        },
+        "satellite": {
+          "name": "Voice device",
+          "description": "The voice device; empty: none."
+        }
+      }
     }
   },
   "entity": {
@@ -314,6 +328,9 @@
       },
       "wake_word": {
         "name": "Wake word"
+      },
+      "voice_device": {
+        "name": "Voice device"
       }
     },
     "number": {
