@@ -132,6 +132,44 @@
           "description": "Its name (or id)."
         }
       }
+    },
+    "photo_settings": {
+      "name": "Photo frame settings",
+      "description": "Who the photo frame shows, how often it changes, and its quiet hours. Names are as Immich has them.",
+      "fields": {
+        "often": {
+          "name": "Often",
+          "description": "People shown most (for example the household)."
+        },
+        "sometimes": {
+          "name": "Sometimes",
+          "description": "People shown a bit less (for example grandparents)."
+        },
+        "never": {
+          "name": "Never",
+          "description": "People never shown."
+        },
+        "others": {
+          "name": "Other named people",
+          "description": "Also show everyone else Immich has a name for, less often."
+        },
+        "every": {
+          "name": "Seconds per photo",
+          "description": "How long each photo stays up."
+        },
+        "captions": {
+          "name": "Captions",
+          "description": "Show where and when each photo was taken."
+        },
+        "night_start": {
+          "name": "Quiet from",
+          "description": "No photos from this time (a dim clock instead). Leave both empty for none."
+        },
+        "night_end": {
+          "name": "Quiet until",
+          "description": "Photos again from this time."
+        }
+      }
     }
   },
   "entity": {

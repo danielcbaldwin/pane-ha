@@ -1,0 +1,528 @@
+"""The photo frame: photos from Immich, picked the way a Google Nest Hub picks them, shown on screens whose layout has a
+page with "photos": true (the engine's Photos asks for the next one: pane/photo/next).
+
+The Immich connection is HA's own Immich integration (its config entry's address and key): the key never leaves HA,
+and screens get each picture through /api/pane/photo/<id> (an HA login, and only ids this handed out).
+
+What it shows (the Nest's sources):
+- people ("live albums"): photos with the people named in the settings, `often` ones most, then `sometimes`, then any
+  other named person (`others`)
+- favourites: always eligible and never filtered (as on the Nest)
+- recent highlights: the last couple of months' photos that have someone from the lists in them
+- memories: Immich's "on this day" photos from earlier years, a few in a row now and then ("5 years ago today")
+Curation (as the Nest's "personal photo curation"): no videos, screenshots, tiny pictures, archived or hidden photos,
+near-duplicates or bursts, and nothing shown in the last 30 days (memories: the last day). `never` people never show,
+nor photos hidden from the frame (pane/photo/do "hide"; the photo stays in Immich).
+Two tall photos show side by side, matched by the same person or being taken close together. Captions: where and
+when. Quiet hours (`night`): no photos; the layout shows a dim clock.
+
+Settings (service pane.photo_settings; kept in HA's storage, never in the layout or the app):
+  often, sometimes, never: people's names as Immich has them; others: other named people too; every: seconds per
+  photo; captions; night: ["22:00", "06:00"] or [].
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import random
+import re
+import time
+from datetime import datetime, timedelta
+from typing import Any
+
+import voluptuous as vol
+from aiohttp import ClientError, web
+
+from homeassistant.components import websocket_api
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+
+DEFAULTS: dict[str, Any] = {"often": [], "sometimes": [], "never": [], "others": True, "every": 60, "captions": True,
+                            "night": ["22:00", "06:00"]}
+WEIGHTS = {"often": 3, "sometimes": 2, "others": 1}
+AGAIN_AFTER = 30 * 86400        # a photo isn't shown again for this long
+MEMORY_AGAIN = 20 * 3600        # memories come round once a day
+BURST = 90                      # seconds: photos taken this close together are one moment
+RECENT_DAYS = 60
+MEMORY_EVERY = 8                # a run of memories after this many other photos...
+MEMORY_RUN = 3                  # ...this long
+REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
+MIN_SIDE = 700
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$", re.I)
+
+
+class ImmichError(Exception):
+    """Immich isn't set up, or didn't answer."""
+
+
+def _dims(a: dict) -> tuple[int, int]:
+    """Width and height as shown (EXIF rotation applied), 0s when unknown."""
+    w, h = a.get("width") or 0, a.get("height") or 0
+    if w and h:
+        return int(w), int(h)
+    ex = a.get("exifInfo") or {}
+    w, h = ex.get("exifImageWidth") or 0, ex.get("exifImageHeight") or 0
+    if str(ex.get("orientation") or "") in ("5", "6", "7", "8"):
+        w, h = h, w
+    return int(w), int(h)
+
+
+def _taken(a: dict) -> float:
+    for k in ("localDateTime", "fileCreatedAt"):
+        v = a.get(k)
+        if v:
+            d = dt_util.parse_datetime(v)
+            if d:
+                return d.timestamp()
+    return 0.0
+
+
+def _local(a: dict) -> datetime | None:
+    """When it was taken, on the clock where it was taken (Immich's localDateTime)."""
+    v = a.get("localDateTime") or a.get("fileCreatedAt")
+    d = dt_util.parse_datetime(v) if v else None
+    return d.replace(tzinfo=None) if d else None
+
+
+def _tall(a: dict) -> bool:
+    w, h = _dims(a)
+    return bool(w and h and h > w * 1.1)
+
+
+class Photos:
+    def __init__(self, hass: HomeAssistant, hub: Any) -> None:
+        self.hass = hass
+        self.hub = hub
+        self.store: Store = Store(hass, 1, "pane.photos")
+        self.settings: dict[str, Any] = dict(DEFAULTS)
+        self.shown: dict[str, float] = {}           # asset id -> when it was last shown
+        self.dups: dict[str, float] = {}            # Immich duplicate group -> when one of it was last shown
+        self.moments: dict[str, float] = {}         # a burst's 90 s slot (taken time) -> when one of it was last shown
+        self.hidden: set[str] = set()
+        self.issued: dict[str, float] = {}          # asset ids screens may fetch -> when handed out
+        self.people: dict[str, list[str]] = {}      # name -> person ids (Immich can have two groups for one person)
+        self.favs: list[dict] = []
+        self.recent: list[dict] = []
+        self.read_at = 0.0
+        self.memories: list[dict] = []              # today's: [{"years", "assets": [...]}]
+        self.memories_for = ""
+        self.buffers: dict[str, list[dict]] = {}    # person id -> random photos of them not yet tried
+        self.screens: dict[str, dict[str, Any]] = {}  # screen id -> {"since_memory", "memory"}
+        self.lock = asyncio.Lock()
+
+    async def load(self) -> None:
+        data = await self.store.async_load() or {}
+        self.settings = {**DEFAULTS, **data.get("settings", {})}
+        self.shown = data.get("shown", {})
+        self.dups = data.get("dups", {})
+        self.moments = data.get("moments", {})
+        self.hidden = set(data.get("hidden", []))
+
+    @callback
+    def save(self) -> None:
+        def data() -> dict:
+            now = time.time()
+            shown = {k: v for k, v in self.shown.items() if now - v < AGAIN_AFTER + 86400}
+            if len(shown) > 30000:
+                shown = dict(sorted(shown.items(), key=lambda kv: kv[1])[-30000:])
+            self.shown = shown
+            self.dups = {k: v for k, v in self.dups.items() if now - v < AGAIN_AFTER + 86400}
+            self.moments = {k: v for k, v in self.moments.items() if now - v < AGAIN_AFTER + 86400}
+            return {"settings": self.settings, "shown": self.shown, "dups": self.dups, "moments": self.moments,
+                    "hidden": sorted(self.hidden)}
+        self.store.async_delay_save(data, 10)
+
+    # ------------------------------------------------------------------ Immich
+    def _entry(self) -> Any:
+        for e in self.hass.config_entries.async_entries("immich"):
+            if e.state is ConfigEntryState.LOADED:
+                return e
+        return None
+
+    async def api(self, method: str, path: str, body: Any = None, raw: bool = False) -> Any:
+        e = self._entry()
+        if e is None:
+            raise ImmichError("Immich isn't set up in Home Assistant")
+        d = e.data
+        base = f"{'https' if d.get('ssl') else 'http'}://{d['host']}:{d.get('port') or (443 if d.get('ssl') else 80)}"
+        session = async_get_clientsession(self.hass, verify_ssl=bool(d.get("verify_ssl", True)))
+        try:
+            async with session.request(method, base + "/api" + path, json=body, timeout=20,
+                                       headers={"x-api-key": d["api_key"], "Accept": "application/json"}) as r:
+                if r.status >= 400:
+                    raise ImmichError(f"Immich answered {r.status} for {path.split('?')[0]}")
+                if raw:
+                    return await r.read(), r.headers.get("Content-Type", "image/jpeg")
+                if r.status == 204:
+                    return None
+                return await r.json()
+        except (ClientError, asyncio.TimeoutError) as err:
+            raise ImmichError(f"Immich didn't answer ({type(err).__name__})") from err
+
+    async def _search(self, body: dict, pages: int) -> list[dict]:
+        out: list[dict] = []
+        page: Any = 1
+        for _ in range(pages):
+            r = await self.api("POST", "/search/metadata", {**body, "page": page, "size": 1000, "type": "IMAGE",
+                                                             "withExif": True, "withPeople": True})
+            a = (r or {}).get("assets") or {}
+            out += a.get("items") or []
+            page = a.get("nextPage")
+            if not page:
+                break
+        return out
+
+    async def refresh(self, force: bool = False) -> None:
+        """People's names, the favourites and the recent photos (every few hours); today's memories (daily)."""
+        now = time.time()
+        if force or now - self.read_at > REFRESH or not self.people:
+            people: dict[str, list[str]] = {}
+            page = 1
+            while page and page < 20:
+                r = await self.api("GET", f"/people?withHidden=false&size=500&page={page}")
+                for p in r.get("people") or []:
+                    if (p.get("name") or "").strip():
+                        people.setdefault(p["name"].strip(), []).append(p["id"])
+                page = page + 1 if r.get("hasNextPage") else None
+            self.people = people
+            self.favs = await self._search({"isFavorite": True}, 5)
+            after = (dt_util.utcnow() - timedelta(days=RECENT_DAYS)).isoformat()
+            self.recent = [a for a in await self._search({"takenAfter": after}, 3) if self._wanted(a)]
+            self.buffers.clear()
+            self.read_at = now
+            _LOGGER.debug("pane photos: %d named people, %d favourites, %d recent", len(people), len(self.favs),
+                          len(self.recent))
+        today = dt_util.now().date().isoformat()
+        if self.memories_for != today:
+            r = await self.api("GET", "/memories?for=" + dt_util.now().replace(hour=12, minute=0, second=0,
+                                                                                  microsecond=0).isoformat())
+            mems = []
+            for m in r or []:
+                if m.get("type") != "on_this_day":
+                    continue
+                year = (m.get("data") or {}).get("year")
+                assets = [a for a in m.get("assets") or [] if a.get("type", "IMAGE") == "IMAGE"]
+                if year and assets:
+                    random.shuffle(assets)
+                    mems.append({"years": dt_util.now().year - int(year), "assets": assets})
+            random.shuffle(mems)
+            self.memories, self.memories_for = mems, today
+
+    # ------------------------------------------------------------------ rules
+    def _ids(self, names: list[str]) -> set[str]:
+        out: set[str] = set()
+        for n in names:
+            out.update(self.people.get(n.strip(), []))
+        return out
+
+    def _tiers(self) -> dict[str, list[str]]:
+        s = self.settings
+        often, sometimes, never = self._ids(s["often"]), self._ids(s["sometimes"]), self._ids(s["never"])
+        others = set() if not s.get("others") else {i for ids in self.people.values() for i in ids} - often - sometimes - never
+        return {"often": sorted(often), "sometimes": sorted(sometimes - often), "others": sorted(others)}
+
+    def _wanted(self, a: dict) -> bool:
+        """Someone from the lists is in it."""
+        want = {i for ids in self._tiers().values() for i in ids}
+        return any(p.get("id") in want for p in a.get("people") or [])
+
+    def ok(self, a: dict, sid: str, kind: str) -> bool:
+        if a.get("type", "IMAGE") != "IMAGE" or a.get("isTrashed") or a.get("isOffline") or a.get("isArchived"):
+            return False
+        if a.get("visibility") not in (None, "timeline"):
+            return False
+        aid = a.get("id", "")
+        if not aid or aid in self.hidden:
+            return False
+        now = time.time()
+        if now - self.shown.get(aid, 0) < (MEMORY_AGAIN if kind == "memory" else AGAIN_AFTER):
+            return False
+        never = self._ids(self.settings["never"])
+        if any(p.get("id") in never for p in a.get("people") or []):
+            return False
+        if kind == "favorite":                      # the Nest leaves favourites alone
+            return True
+        ex = a.get("exifInfo") or {}
+        name = a.get("originalFileName") or ""
+        if SCREENSHOT.search(name) or ("png" in (a.get("originalMimeType") or "").lower() and not ex.get("make")):
+            return False
+        w, h = _dims(a)
+        if w and h and min(w, h) < MIN_SIDE:
+            return False
+        dup = a.get("duplicateId")
+        if dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
+            return False
+        t = _taken(a)
+        if kind != "memory" and t:                  # one photo of a burst (moments next to each other count too)
+            b = int(t // BURST)
+            if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in (-1, 0, 1)):
+                return False
+        return True
+
+    async def _person_photo(self, pid: str, sid: str, tall: bool | None = None, near: float | None = None) -> dict | None:
+        buf = self.buffers.setdefault(pid, [])
+        for _ in range(3):
+            if not buf:
+                r = await self.api("POST", "/search/random", {"personIds": [pid], "type": "IMAGE", "size": 40,
+                                                               "withExif": True, "withPeople": True})
+                buf.extend(r or [])
+                if not buf:
+                    return None
+            pick = [a for a in buf if self.ok(a, sid, "people") and (tall is None or _tall(a) == tall)]
+            if near is not None and pick:
+                pick.sort(key=lambda a: abs(_taken(a) - near))
+            if pick:
+                buf.remove(pick[0])
+                return pick[0]
+            buf.clear()
+        return None
+
+    def _kind(self, sid: str) -> str:
+        st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
+        if st.get("memory") or (self.memories and st["since_memory"] >= MEMORY_EVERY):
+            return "memory"
+        kinds = [("people", 45), ("favorite", 35 if self.favs else 0), ("recent", 20 if self.recent else 0)]
+        return random.choices([k for k, _ in kinds], [w for _, w in kinds])[0]
+
+    async def _choose(self, sid: str) -> tuple[str, dict, dict | None] | None:
+        """(kind, the photo, the memory it's from)."""
+        st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
+        for _ in range(12):
+            kind = self._kind(sid)
+            if kind == "memory":
+                run = st.get("memory")
+                if run is None:                     # the next memory with something left to show
+                    mems = [m for m in self.memories if any(self.ok(a, sid, "memory") for a in m["assets"])]
+                    if not mems:
+                        st["since_memory"] = 0
+                        continue
+                    run = st["memory"] = {"m": mems[0], "left": MEMORY_RUN}
+                    self.memories.remove(mems[0])
+                    self.memories.append(mems[0])   # to the back of the queue
+                a = next((a for a in run["m"]["assets"] if self.ok(a, sid, "memory")), None)
+                run["left"] -= 1
+                if run["left"] <= 0 or a is None:
+                    st["memory"], st["since_memory"] = None, 0
+                if a is not None:
+                    return kind, a, run["m"]
+                continue
+            st["since_memory"] += 1
+            if kind == "favorite":
+                pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind)]
+                if pick:
+                    return kind, pick[0], None
+            elif kind == "recent":
+                pick = [a for a in random.sample(self.recent, min(60, len(self.recent))) if self.ok(a, sid, kind)]
+                if pick:
+                    return kind, pick[0], None
+            else:
+                tiers = {k: v for k, v in self._tiers().items() if v}
+                if not tiers:
+                    continue
+                tier = random.choices(list(tiers), [WEIGHTS[k] for k in tiers])[0]
+                a = await self._person_photo(random.choice(tiers[tier]), sid)
+                if a is not None:
+                    return kind, a, None
+        return None
+
+    async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
+        """Another tall photo to go beside a tall one: the same memory, or the same person close in time."""
+        t = _taken(a)
+        if mem is not None:
+            return next((b for b in mem["assets"] if b is not a and _tall(b) and self.ok(b, sid, "memory")), None)
+        pool = self.favs if kind == "favorite" else self.recent if kind == "recent" else []
+        near = sorted((b for b in pool if b is not a and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
+        if near and abs(_taken(near[0]) - t) < 3 * 86400:
+            return near[0]
+        want = {i for ids in self._tiers().values() for i in ids}
+        pid = next((p.get("id") for p in a.get("people") or [] if p.get("id") in want), None)
+        if pid:
+            return await self._person_photo(pid, sid, tall=True, near=t)
+        return near[0] if near else None
+
+    # ------------------------------------------------------------------ answers
+    def _night(self) -> bool:
+        n = self.settings.get("night") or []
+        if len(n) != 2:
+            return False
+        try:
+            a, b = (datetime.strptime(x, "%H:%M").time() for x in n)
+        except ValueError:
+            return False
+        now = dt_util.now().time()
+        return (a <= now or now < b) if a > b else (a <= now < b)
+
+    def caption(self, a: dict, mem: dict | None) -> str:
+        if not self.settings.get("captions", True):
+            return ""
+        ex = a.get("exifInfo") or {}
+        country = ex.get("country") or ""
+        place = ex.get("city") or ex.get("state") or ""
+        if place and country and country not in ("United States of America", "United States", "USA"):
+            place = f"{place}, {country}" if ex.get("city") else country
+        d = _local(a)
+        if mem is not None:
+            when = "1 year ago today" if mem["years"] == 1 else f"{mem['years']} years ago today"
+        else:
+            when = d.strftime("%B %Y") if d else ""
+        return " · ".join(x for x in (when, place) if x)
+
+    def item(self, a: dict) -> dict:
+        w, h = _dims(a)
+        self.issued[a["id"]] = time.time()
+        return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}", "w": w, "h": h, "fav": bool(a.get("isFavorite"))}
+
+    def mark(self, sid: str, a: dict) -> None:
+        now = time.time()
+        self.shown[a["id"]] = now
+        if a.get("duplicateId"):
+            self.dups[a["duplicateId"]] = now
+        t = _taken(a)
+        if t:
+            self.moments[str(int(t // BURST))] = now
+
+    async def next(self, sid: str) -> dict:
+        every = int(self.settings.get("every") or 60)
+        if self._night():
+            return {"night": True, "every": every}
+        async with self.lock:
+            try:
+                await self.refresh()
+                got = await self._choose(sid)
+                if got is None:
+                    return {"none": True, "every": every, "message": "No photos to show yet."}
+                kind, a, mem = got
+                items = [a]
+                if _tall(a):
+                    b = await self._partner(sid, kind, a, mem)
+                    if b is not None:
+                        items.append(b)
+                for x in items:
+                    self.mark(sid, x)
+            except ImmichError as e:
+                _LOGGER.warning("pane photos: %s", e)
+                return {"none": True, "every": min(every, 120), "message": "The photos can't be reached right now."}
+        self.save()
+        if len(self.issued) > 2000:
+            self.issued = dict(sorted(self.issued.items(), key=lambda kv: kv[1])[-1000:])
+        return {"items": [self.item(x) for x in items], "pair": len(items) == 2, "tall": len(items) == 1 and _tall(a),
+                "caption": self.caption(a, mem), "kind": kind, "every": every}
+
+    async def do(self, op: str, ids: list[str], value: bool) -> None:
+        ids = [i for i in ids if UUID.match(i) and i in self.issued]
+        if not ids:
+            return
+        if op == "hide":
+            self.hidden.update(ids)
+            self.save()
+            return
+        await self.api("PUT", "/assets", {"ids": ids, "isFavorite": bool(value)})
+        for pool in (self.favs, self.recent, *self.buffers.values(), *[m["assets"] for m in self.memories]):
+            for a in pool:
+                if a.get("id") in ids:
+                    a["isFavorite"] = bool(value)
+        self.hub.command({"cmd": "photo", "fav": {i: bool(value) for i in ids}})
+
+    def set_settings(self, new: dict) -> dict:
+        self.settings = {**self.settings, **{k: v for k, v in new.items() if k in DEFAULTS}}
+        self.save()
+        self.hub.command({"cmd": "photo", "every": int(self.settings.get("every") or 60), "next": True})
+        return self.settings
+
+
+# ---------------------------------------------------------------------- the pictures
+class PhotoView(HomeAssistantView):
+    """A photo the frame handed out, at screen size (Immich's preview), for a signed-in screen."""
+
+    url = "/api/pane/photo/{asset_id}"
+    name = "api:pane:photo"
+    requires_auth = True
+
+    def __init__(self, photos: Photos) -> None:
+        self.photos = photos
+
+    async def get(self, request: web.Request, asset_id: str) -> web.StreamResponse:
+        if not UUID.match(asset_id) or asset_id not in self.photos.issued:
+            return web.Response(status=404)
+        try:
+            data, ctype = await self.photos.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
+        except ImmichError as e:
+            _LOGGER.warning("pane photos: %s", e)
+            return web.Response(status=502)
+        return web.Response(body=data, content_type=ctype.split(";")[0],
+                            headers={"Cache-Control": "private, max-age=86400"})
+
+
+# ---------------------------------------------------------------------- set up
+def _photos(hass: HomeAssistant) -> Photos:
+    return hass.data["pane_photos"]
+
+
+async def setup(hass: HomeAssistant, hub: Any) -> Photos:
+    ph = Photos(hass, hub)
+    await ph.load()
+    hass.data["pane_photos"] = ph
+    hass.http.register_view(PhotoView(ph))
+    for cmd in (ws_next, ws_do):
+        websocket_api.async_register_command(hass, cmd)
+
+    async def photo_settings(call: ServiceCall) -> dict:
+        new = dict(call.data)
+        if "night_start" in new or "night_end" in new:
+            n = ph.settings.get("night") or ["22:00", "06:00"]
+            start, end = new.pop("night_start", n[0]), new.pop("night_end", n[1])
+            new["night"] = [] if not start or not end else [str(start)[:5], str(end)[:5]]
+        settings = ph.set_settings(new)
+        await ph.refresh(force=True)
+        known = set(ph.people)
+        unknown = [n for k in ("often", "sometimes", "never") for n in settings[k] if n not in known]
+        return {**settings, "unknown_names": unknown}
+
+    names = vol.All(vol.Coerce(list), [str])
+    hass.services.async_register(DOMAIN, "photo_settings", photo_settings, vol.Schema({
+        vol.Optional("often"): names, vol.Optional("sometimes"): names, vol.Optional("never"): names,
+        vol.Optional("others"): bool, vol.Optional("every"): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
+        vol.Optional("captions"): bool, vol.Optional("night_start"): vol.Any(str, None),
+        vol.Optional("night_end"): vol.Any(str, None)}), supports_response=SupportsResponse.OPTIONAL)
+    return ph
+
+
+def _screen_ok(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> bool:
+    s = hass.data[DOMAIN].screens.get(msg["screen_id"])
+    if s is None or not s.connected:
+        connection.send_error(msg["id"], "unknown_screen", "This screen isn't linked")
+        return False
+    return True
+
+
+@websocket_api.websocket_command({vol.Required("type"): "pane/photo/next", vol.Required("screen_id"): str})
+@websocket_api.async_response
+async def ws_next(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if not _screen_ok(hass, connection, msg):
+        return
+    connection.send_result(msg["id"], await _photos(hass).next(msg["screen_id"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "pane/photo/do", vol.Required("screen_id"): str,
+                                  vol.Required("op"): vol.In(["favorite", "hide"]), vol.Required("ids"): [str],
+                                  vol.Optional("value", default=True): bool})
+@websocket_api.async_response
+async def ws_do(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if not _screen_ok(hass, connection, msg):
+        return
+    try:
+        await _photos(hass).do(msg["op"], msg["ids"], msg["value"])
+    except ImmichError as e:
+        connection.send_error(msg["id"], "immich", str(e))
+        return
+    connection.send_result(msg["id"])

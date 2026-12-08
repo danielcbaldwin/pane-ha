@@ -6,6 +6,7 @@
   ({"server": "music.dislike"}), for work too heavy or too shared to do on a tablet
 - Assist timers on screens: a screen's device can run voice timers and shows them (timers.py)
 - recipes: scanned with the tablet's camera or imported from a link, read by an AI Task, cooked step by step (recipes.py)
+- a photo frame: photos from Immich (HA's Immich integration), picked like a Nest Hub (photos.py)
 - signs tablets in from a phone: the tablet shows a QR code, an admin approves it (pair.py)
 - makes each screen a device: page (select), connected, battery, charging, brightness, screen on; services to
   show a page, open a popup, run an action or reload
@@ -37,7 +38,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import pair, recipe_phone, recipes, timers
+from . import pair, photos, recipe_phone, recipes, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -61,6 +62,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await timers.setup(hass, hub)              # Assist timers shown and run on screens
     rs = await recipes.setup(hass, hub)        # recipes: scan or import, cook step by step, voice
     recipe_phone.setup(hass, rs)               # ...sent from a phone (QR code page, share menu)
+    await photos.setup(hass, hub)              # the photo frame: Immich photos, picked like a Nest Hub
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
     await recipe_phone.register_panel(hass, str(integration.version))

@@ -79,3 +79,35 @@ recipe_export:
       required: true
       selector:
         text:
+photo_settings:
+  fields:
+    often:
+      selector:
+        text:
+          multiple: true
+    sometimes:
+      selector:
+        text:
+          multiple: true
+    never:
+      selector:
+        text:
+          multiple: true
+    others:
+      selector:
+        boolean:
+    every:
+      selector:
+        number:
+          min: 10
+          max: 3600
+          unit_of_measurement: s
+    captions:
+      selector:
+        boolean:
+    night_start:
+      selector:
+        time:
+    night_end:
+      selector:
+        time:
