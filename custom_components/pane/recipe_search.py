@@ -5,8 +5,8 @@ rating and how many rated it, time, servings, ingredients. Pages without one are
 never reaches the screen. Best rated first (the rating, weighed by how many people gave it).
 
 Where the candidates come from: Brave Search when there's a key in /config/pane/brave.key (free tier;
-https://brave.com/search/api/), else DuckDuckGo's plain results page and Allrecipes' search; plus any links the
-assistant gives itself. Also the pane.find_recipes service {query, screen}.
+https://brave.com/search/api/) and DuckDuckGo's plain results page; plus any links the assistant gives itself. Sites
+that turn automatic readers away (401/402/403/429) are respected: left out for a day. Also the pane.find_recipes service {query, screen}.
 
 The screen gets ui('recipeFind') = {query, items: [{url, title, site, rating, count, time, serves, image, ingredients,
 steps, description}], at}; saving one is the pane.recipe_import service (it opens on the screen too).
@@ -29,7 +29,7 @@ from homeassistant.core import HomeAssistant
 from . import recipe_math as rm
 
 _LOGGER = logging.getLogger(__name__)
-MAX_CANDIDATES = 12
+MAX_CANDIDATES = 18
 BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 SHOW = 6
 
@@ -83,7 +83,7 @@ def summary(ld: dict, url: str) -> dict[str, Any]:
         "url": url, "title": _text(ld.get("name"))[:90], "site": (urlparse(url).hostname or "").removeprefix("www."),
         "rating": round(rating, 1) if rating is not None and 0 < rating <= 5 else None,
         "count": int(count) if count else 0, "time": total, "serves": _text(serves)[:30],
-        "ingredients": [_text(i)[:90] for i in (ld.get("recipeIngredient") or [])][:14],
+        "ingredients": [_tidy(_text(i))[:90] for i in (ld.get("recipeIngredient") or [])][:14],
         "steps": n_steps, "description": _text(ld.get("description"))[:240],
     }
 
@@ -93,6 +93,26 @@ def score(r: dict[str, Any]) -> float:
     if not r.get("rating"):
         return 0.0
     return r["rating"] * (1 - 1 / math.sqrt(1 + r.get("count", 0))) + 0.01 * min(r.get("count", 0), 10000) ** 0.25
+
+
+REFUSED: dict[str, float] = {}       # site -> until when it's left out (it refused us)
+REFUSED_FOR = 86_400
+
+
+def _site(url: str) -> str:
+    return (urlparse(url).hostname or "").removeprefix("www.")
+
+
+async def _none() -> list[str]:
+    return []
+
+
+def _tidy(text: str) -> str:
+    """Ingredient words as some sites' markup leaves them: "((boneless))" -> "(boneless)", "( , full fat" -> "(full fat"."""
+    t = re.sub(r"\(\(([^()]*)\)\)", r"(\1)", text)
+    t = re.sub(r"\(\s*[,;]?\s*", "(", t)
+    t = re.sub(r"\s+([,)])", r"\1", t)
+    return re.sub(r"\(\s*\)", "", t).strip()
 
 
 class RecipeSearch:
@@ -116,14 +136,11 @@ class RecipeSearch:
         """Recipe pages for a few words: Brave Search with a key; without one DuckDuckGo's plain results (no key) and
         Allrecipes' own search (rated recipes, nearly always)."""
         key = await self.hass.async_add_executor_job(self._key)
-        if key:
-            got = await self._brave(query, key)
-            if got:
-                return got
-        ddg, alr = await asyncio.gather(self._duckduckgo(query), self._allrecipes(query))
+        brave, ddg = await asyncio.gather(self._brave(query, key) if key else _none(), self._duckduckgo(query))
+        now = time.time()
         out: list[str] = []
-        for u in [*ddg[:8], *alr[:4], *ddg[8:], *alr[4:]]:
-            if u not in out:
+        for u in [*brave[:10], *ddg[:8], *brave[10:], *ddg[8:]]:
+            if u not in out and REFUSED.get(_site(u), 0) < now:
                 out.append(u)
         return out
 
@@ -146,12 +163,8 @@ class RecipeSearch:
                 out.append(u)
         return out
 
-    async def _allrecipes(self, query: str) -> list[str]:
-        page = await self._page("https://www.allrecipes.com/search?q=" + quote(query))
-        return list(dict.fromkeys(re.findall(r'href="(https://www\.allrecipes\.com/recipe/\d+/[^"]+)"', page)))
-
     async def _brave(self, query: str, key: str) -> list[str]:
-        url = f"https://api.search.brave.com/res/v1/web/search?q={quote(query + ' recipe')}&count=15"
+        url = f"https://api.search.brave.com/res/v1/web/search?q={quote(query + ' recipe')}&count=20"
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
         try:
             async with async_get_clientsession(self.hass).get(url, headers={"X-Subscription-Token": key, "Accept": "application/json"},
@@ -171,7 +184,9 @@ class RecipeSearch:
             return None
         try:
             body, _ct, charset = await rs.fetch(url, "text/html,application/xhtml+xml", 4 * 1024 * 1024)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            if getattr(e, "status", None) in (401, 402, 403, 429):     # the site turns automatic readers away: respect
+                REFUSED[_site(url)] = time.time() + REFUSED_FOR           # it, and give its places to others for a day
             return None
         page = body.decode(charset, errors="replace")
         ld = rm.find_jsonld_recipe(page)
