@@ -30,7 +30,7 @@ import logging
 import random
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import voluptuous as vol
@@ -57,6 +57,14 @@ BURST = 90                      # seconds: photos taken this close together are 
 RECENT_DAYS = 60
 MEMORY_EVERY = 8                # a run of memories after this many other photos...
 MEMORY_LOOK = 12                # memory photos whose details are fetched per pick (they come without people)
+SCREEN, HALF = 1280 / 800, 637 / 800  # a photo's space on the frame: alone, or one of a pair
+# what makes a photo for the frame (as the Nest favours): its people are the subject (a face at least this tall, as a
+# share of the picture) and, among the candidates, the ones Immich's picture search finds most like these come first
+FACE_MIN = 0.07
+QUERIES = ["smiling people looking at the camera", "a happy child smiling at the camera",
+           "a close-up family photo, faces looking at the camera"]
+BEST_SHARE = 0.4                # of a ranked pool, the best this share is used
+MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
 MIN_SIDE = 700
@@ -97,6 +105,15 @@ def _local(a: dict) -> datetime | None:
     return d.replace(tzinfo=None) if d else None
 
 
+def _screen_shaped(a: dict) -> bool:
+    """A phone screen's shape and size (9:16 or taller, the short side 1600 px or less), as screenshots are."""
+    w, h = _dims(a)
+    if not w or not h:
+        return False
+    lo, hi = min(w, h), max(w, h)
+    return hi / lo >= 1.7 and lo <= 1600
+
+
 def _same_moment(a: dict, b: dict) -> bool:
     """Two copies of one shot: the same file, a duplicate group, the same name (HEIC + JPG), or taken within a burst."""
     if a.get("id") == b.get("id") or (a.get("duplicateId") and a.get("duplicateId") == b.get("duplicateId")):
@@ -123,6 +140,7 @@ class Photos:
         self.dups: dict[str, float] = {}            # Immich duplicate group -> when one of it was last shown
         self.moments: dict[str, float] = {}         # a burst's 90 s slot (taken time) -> when one of it was last shown
         self.hidden: set[str] = set()
+        self.dull: set[str] = set()                 # looked at closely and not for the frame (faces too small...)
         self.issued: dict[str, float] = {}          # asset ids screens may fetch -> when handed out
         self.people: dict[str, list[str]] = {}      # name -> person ids (Immich can have two groups for one person)
         self.favs: list[dict] = []
@@ -196,6 +214,28 @@ class Photos:
                 break
         return out
 
+    async def _ranked(self, body: dict, pages: int = 2) -> list[dict] | None:
+        """Immich's picture search (CLIP) for the photos most like a good people shot, best first; None if Immich
+        can't (no machine learning)."""
+        out: list[dict] = []
+        q = random.choice(QUERIES)
+        try:
+            for page in range(1, pages + 1):
+                r = await self.api("POST", "/search/smart", {"query": q, "type": "IMAGE", "page": page, "size": 100,
+                                                             "withExif": True, **body})
+                a = (r or {}).get("assets") or {}
+                out += a.get("items") or []
+                if not a.get("nextPage"):
+                    break
+        except ImmichError as e:
+            _LOGGER.debug("pane photos: picture search: %s", e)
+            return None
+        return out
+
+    @staticmethod
+    def _best(ranked: list[dict], keep_min: int) -> list[dict]:
+        return ranked[:max(keep_min, int(len(ranked) * BEST_SHARE))]
+
     async def refresh(self, force: bool = False) -> None:
         """People's names, the favourites and the recent photos (every few hours); today's memories (daily)."""
         now = time.time()
@@ -212,6 +252,11 @@ class Photos:
             self.favs = await self._search({"isFavorite": True}, 5)
             after = (dt_util.utcnow() - timedelta(days=RECENT_DAYS)).isoformat()
             self.recent = [a for a in await self._search({"takenAfter": after}, 3) if self._wanted(a)]
+            ranked = await self._ranked({"takenAfter": after}, 3)
+            if ranked:                              # the good ones of the lately taken, best first
+                order = {a.get("id"): k for k, a in enumerate(self._best(ranked, 20))}
+                self.recent = sorted((a for a in self.recent if a.get("id") in order), key=lambda a: order[a["id"]])
+            self.dull.clear()
             self.buffers.clear()
             self.read_at = now
             _LOGGER.debug("pane photos: %d named people, %d favourites, %d recent", len(people), len(self.favs),
@@ -228,6 +273,13 @@ class Photos:
                 assets = [a for a in m.get("assets") or [] if a.get("type", "IMAGE") == "IMAGE"]
                 if year and assets:
                     random.shuffle(assets)
+                    ts = [t for t in (_taken(a) for a in assets) if t]
+                    if ts:                          # that day's photos, the good people shots first
+                        ranked = await self._ranked({"takenAfter": datetime.fromtimestamp(min(ts) - 3600, timezone.utc).isoformat(),
+                                                     "takenBefore": datetime.fromtimestamp(max(ts) + 3600, timezone.utc).isoformat()})
+                        if ranked:
+                            order = {a.get("id"): k for k, a in enumerate(self._best(ranked, 3))}
+                            assets = sorted((a for a in assets if a.get("id") in order), key=lambda a: order[a["id"]]) or assets
                     mems.append({"years": dt_util.now().year - int(year), "assets": assets})
             random.shuffle(mems)
             self.memories, self.memories_for = mems, today
@@ -256,7 +308,7 @@ class Photos:
         if a.get("visibility") not in (None, "timeline"):
             return False
         aid = a.get("id", "")
-        if not aid or aid in self.hidden:
+        if not aid or aid in self.hidden or (aid in self.dull and kind != "favorite"):
             return False
         now = time.time()
         if now - self.shown.get(aid, 0) < (MEMORY_AGAIN if kind == "memory" else AGAIN_AFTER):
@@ -270,6 +322,8 @@ class Photos:
         name = a.get("originalFileName") or ""
         if SCREENSHOT.search(name) or ("png" in (a.get("originalMimeType") or "").lower() and not ex.get("make")):
             return False
+        if _screen_shaped(a) and not ex.get("make") and not ex.get("model"):
+            return False                            # a phone screen's shape and no camera: a screenshot sent on
         w, h = _dims(a)
         if w and h and min(w, h) < MIN_SIDE:
             return False
@@ -282,6 +336,38 @@ class Photos:
             if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in (-1, 0, 1)):
                 return False
         return True
+
+    async def _accept(self, a: dict, sid: str, kind: str) -> bool:
+        """The close look before showing a photo: its people's faces (fetched if the search left them out) and the
+        rules again with them. Favourites are as the family chose them."""
+        if kind == "favorite":
+            return True
+        if not any(p.get("faces") for p in a.get("people") or []):
+            await self._faces_of(a)
+        if self.ok(a, sid, kind) and self._big_face(a):
+            return True
+        self.dull.add(a["id"])
+        return False
+
+    def _big_face(self, a: dict) -> bool:
+        """Someone from the lists is the subject: their face is a real part of the picture, not small in the back."""
+        want = {i for ids in self._tiers().values() for i in ids}
+        for p in a.get("people") or []:
+            if p.get("id") not in want:
+                continue
+            for f in p.get("faces") or []:
+                ih = f.get("imageHeight") or 0
+                if ih and (f["boundingBoxY2"] - f["boundingBoxY1"]) / ih >= FACE_MIN:
+                    return True
+        return False
+
+    async def _faces_of(self, a: dict) -> None:
+        try:
+            d = await self.api("GET", f"/assets/{a['id']}")
+            if (d or {}).get("people"):
+                a["people"] = d["people"]
+        except ImmichError as e:
+            _LOGGER.debug("pane photos: faces of a photo: %s", e)
 
     async def _full(self, a: dict) -> dict:
         """Memories come without people and EXIF: fill them in (once) before judging the photo."""
@@ -327,9 +413,15 @@ class Photos:
         buf = self.buffers.setdefault(pid, [])
         for _ in range(3):
             if not buf:
-                r = await self.api("POST", "/search/random", {"personIds": [pid], "type": "IMAGE", "size": 40,
-                                                               "withExif": True, "withPeople": True})
-                buf.extend(r or [])
+                ranked = await self._ranked({"personIds": [pid]}, 3)
+                if ranked:                          # their best people shots, in a random order
+                    best = self._best(ranked, 30)
+                    random.shuffle(best)
+                    buf.extend(best)
+                else:
+                    r = await self.api("POST", "/search/random", {"personIds": [pid], "type": "IMAGE", "size": 40,
+                                                                   "withExif": True, "withPeople": True})
+                    buf.extend(r or [])
                 if not buf:
                     return None
             pick = [a for a in buf if a.get("id") != skip and self.ok(a, sid, "people") and (tall is None or _tall(a) == tall)]
@@ -355,7 +447,7 @@ class Photos:
         st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
         used_up: set[str] = set()
         tried: set[int] = set()                     # memories with nobody wanted in what was looked at this time
-        for _ in range(12):
+        for _ in range(20):
             kind = self._kind(sid, used_up)
             if kind == "memory":
                 run = st.get("memory")
@@ -369,6 +461,8 @@ class Photos:
                     self.memories.remove(mems[0])
                     self.memories.append(mems[0])   # to the back of the queue
                 a = await self._memory_photo(sid, run["m"]["assets"])
+                while a is not None and not await self._accept(a, sid, kind):
+                    a = await self._memory_photo(sid, run["m"]["assets"])
                 run["left"] -= 1
                 if a is None and run["m"] in self.memories and all("exifInfo" in x for x in run["m"]["assets"]) \
                         and not any(self._score(x) for x in run["m"]["assets"]):
@@ -390,29 +484,39 @@ class Photos:
                 used_up.add(kind)
             elif kind == "recent":
                 pick = [a for a in random.sample(self.recent, min(60, len(self.recent))) if self.ok(a, sid, kind)]
-                if pick:
-                    return kind, pick[0], None
-                used_up.add(kind)
+                for a in pick[:8]:
+                    if await self._accept(a, sid, kind):
+                        return kind, a, None
+                if not pick:
+                    used_up.add(kind)
             else:
                 tiers = {k: v for k, v in self._tiers().items() if v}
                 if not tiers:
                     continue
                 tier = random.choices(list(tiers), [WEIGHTS[k] for k in tiers])[0]
-                a = await self._person_photo(random.choice(tiers[tier]), sid)
-                if a is not None:
-                    return kind, a, None
+                pid = random.choice(tiers[tier])
+                for _ in range(6):
+                    a = await self._person_photo(pid, sid)
+                    if a is None:
+                        break
+                    if await self._accept(a, sid, kind):
+                        return kind, a, None
         return None
 
     async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
         """Another tall photo to go beside a tall one: the same memory, or the same person close in time; never a
         second copy of the same moment (a burst, a duplicate, the same shot saved twice)."""
         b = await self._partner_of(sid, kind, a, mem)
-        return None if b is None or _same_moment(a, b) else b
+        if b is None or _same_moment(a, b) or not await self._accept(b, sid, "memory" if mem is not None else kind):
+            return None
+        return b
 
     async def _partner_of(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
         t = _taken(a)
         if mem is not None:
-            return await self._memory_photo(sid, [x for x in mem["assets"] if not _same_moment(a, x)], skip=a, tall=True)
+            b = await self._memory_photo(sid, [x for x in mem["assets"] if not _same_moment(a, x)], skip=a, tall=True)
+            if b is not None:
+                return b                            # else: the same person, another time (below)
         pool = self.favs if kind == "favorite" else self.recent if kind == "recent" else []
         near = sorted((b for b in pool if b.get("id") != a.get("id") and not _same_moment(a, b) and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
         if near and abs(_taken(near[0]) - t) < 3 * 86400:
@@ -450,10 +554,45 @@ class Photos:
             when = d.strftime("%B %Y") if d else ""
         return " · ".join(x for x in (when, place) if x)
 
-    def item(self, a: dict) -> dict:
+    def item(self, a: dict, slot: float = SCREEN) -> dict:
         w, h = _dims(a)
         self.issued[a["id"]] = time.time()
-        return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}", "w": w, "h": h, "fav": bool(a.get("isFavorite"))}
+        return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}", "w": w, "h": h, "fav": bool(a.get("isFavorite")),
+                **self._focus(a, slot)}
+
+    def _faces(self, a: dict) -> list[tuple[float, float, float, float]]:
+        """The faces of the people wanted (else anyone's), as 0-1 boxes across the picture."""
+        want = {i for ids in self._tiers().values() for i in ids}
+        boxes: dict[bool, list] = {True: [], False: []}
+        for p in a.get("people") or []:
+            for f in p.get("faces") or []:
+                iw, ih = f.get("imageWidth") or 0, f.get("imageHeight") or 0
+                if iw > 0 and ih > 0:
+                    boxes[p.get("id") in want].append((f["boundingBoxX1"] / iw, f["boundingBoxY1"] / ih,
+                                                       f["boundingBoxX2"] / iw, f["boundingBoxY2"] / ih))
+        return boxes[True] or boxes[False]
+
+    def _focus(self, a: dict, slot: float) -> dict:
+        """Where to crop a photo to fill its space (slot: width/height) so its people stay in view, a little zoomed
+        in when they're small. A tall photo alone whose people won't fit (or with none) shows whole instead."""
+        w, h = _dims(a)
+        faces = self._faces(a)
+        if not w or not h:
+            return {}
+        ar = w / h
+        wf, hf = (slot / ar, 1.0) if ar > slot else (1.0, ar / slot)     # how much of the picture a plain cover shows
+        if not faces:
+            return {"fit": "contain"} if ar < 1 and slot > 1 else {"fx": 0.5, "fy": 0.4}
+        x1, y1 = min(b[0] for b in faces), min(b[1] for b in faces)
+        x2, y2 = max(b[2] for b in faces), max(b[3] for b in faces)
+        bw, bh = x2 - x1, y2 - y1
+        if bw * 1.2 > wf or bh * 1.4 > hf:                               # they don't all fit in a fill
+            if ar < 1 and slot > 1:
+                return {"fit": "contain"}
+            return {"fx": round((x1 + x2) / 2, 3), "fy": round(y1 + bh * 0.4, 3)}
+        zoom = max(1.0, min(wf / (bw * 2.2), hf / (bh * 2.6), MAX_ZOOM))
+        # faces a little above the middle: room for shoulders, none wasted above the heads
+        return {"fx": round((x1 + x2) / 2, 3), "fy": round((y1 + y2) / 2 + bh * 0.25, 3), "zoom": round(zoom, 2)}
 
     def mark(self, sid: str, a: dict) -> None:
         now = time.time()
@@ -480,6 +619,9 @@ class Photos:
                     b = await self._partner(sid, kind, a, mem)
                     if b is not None:
                         items.append(b)
+                for x in items:                         # face boxes, to crop around the people
+                    if x.get("people") and not any(p.get("faces") for p in x["people"]):
+                        await self._faces_of(x)
                 for x in items:
                     self.mark(sid, x)
             except ImmichError as e:
@@ -488,7 +630,8 @@ class Photos:
         self.save()
         if len(self.issued) > 2000:
             self.issued = dict(sorted(self.issued.items(), key=lambda kv: kv[1])[-1000:])
-        return {"items": [self.item(x) for x in items], "pair": len(items) == 2, "tall": len(items) == 1 and _tall(a),
+        slot = HALF if len(items) == 2 else SCREEN
+        return {"items": [self.item(x, slot) for x in items], "pair": len(items) == 2, "tall": len(items) == 1 and _tall(a),
                 "caption": self.caption(a, mem), "kind": kind, "every": every}
 
     async def do(self, op: str, ids: list[str], value: bool) -> None:
