@@ -699,8 +699,13 @@ class Photos:
         if len(self.issued) > 2000:
             self.issued = dict(sorted(self.issued.items(), key=lambda kv: kv[1])[-1000:])
         slot = HALF if len(items) == 2 else SCREEN
-        return {"items": [self.item(x, slot) for x in items], "pair": len(items) == 2, "tall": len(items) == 1 and _tall(a),
-                "caption": self.caption(a, mem), "kind": kind, "every": every}
+        # each photo's own caption (a partner can be from another time and place); one caption for the screen only
+        # when they share it, else none there (the layout shows each on its photo)
+        in_mem = {x.get("id") for x in (mem or {}).get("assets", [])}
+        caps = [self.caption(x, mem if x.get("id") in in_mem or x is a else None) for x in items]
+        out = [{**self.item(x, slot), "caption": c} for x, c in zip(items, caps)]
+        return {"items": out, "pair": len(items) == 2, "tall": len(items) == 1 and _tall(a),
+                "caption": caps[0] if len(set(caps)) == 1 else "", "kind": kind, "every": every}
 
     async def do(self, op: str, ids: list[str], value: bool) -> None:
         ids = [i for i in ids if UUID.match(i) and i in self.issued]
