@@ -73,7 +73,7 @@ REFRESH = 6 * 3600              # people, favourites and recent photos are read 
 FACE_LIGHT = (65, 215)          # face brightness (mean luma): backlit faces were 34-40, good ones 90-185 (12-08)
 MIN_SIDE = 1080               # short side: smaller ones are blown up past their own size (12-08: a 960x1280 copy)
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$", re.I)
+SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$|collage|animation|_effects|-effects", re.I)
 
 
 class ImmichError(Exception):
@@ -164,6 +164,46 @@ def face_light(data: bytes, box: tuple[float, float, float, float]) -> float | N
         return float(ImageStat.Stat(c).mean[0])
     except Exception:  # noqa: BLE001
         return None
+
+
+def bordered(data: bytes) -> bool:
+    """A made-up picture, not a photo: a collage (pictures side by side or stacked, with light bands between them) or
+    a picture inside a white frame. A full-width (or full-height) band of plain light inside the picture, or plain
+    light along an edge."""
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+        with Image.open(BytesIO(data)) as im:
+            g = im.convert("L")
+        g.thumbnail((240, 240))
+        W, H = g.size
+        px = g.load()
+
+        def plain(vals: list[int]) -> bool:
+            m = sum(vals) / len(vals)
+            return m > 200 and max(vals) - min(vals) < 40 and sum((v - m) ** 2 for v in vals) / len(vals) < 40
+
+        rows = [plain([px[x, y] for x in range(W)]) for y in range(H)]
+        cols = [plain([px[x, y] for y in range(H)]) for x in range(W)]
+        def inner(flags: list[bool], n: int) -> bool:
+            """A thin band of plain light with picture on both sides (a blown-out sky reaches the edge: not one)."""
+            i = 0
+            while i < n:
+                if not flags[i]:
+                    i += 1
+                    continue
+                j = i
+                while j < n and flags[j]:
+                    j += 1
+                if i > n * 0.1 and j < n * 0.9 and (j - i) <= n * 0.08:
+                    return True
+                i = j
+            return False
+        edge = lambda flags, n: sum(flags[:max(2, n // 30)]) >= max(2, n // 30) or sum(flags[-max(2, n // 30):]) >= max(2, n // 30)  # noqa: E731
+        return inner(rows, H) or inner(cols, W) or (edge(rows, H) and edge(cols, W))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _tall(a: dict) -> bool:
@@ -393,11 +433,9 @@ class Photos:
 
     async def _sharp(self, a: dict) -> bool:
         """The main face is in focus (not soft, shaken or blown up from a small old picture) and lit (not a dark
-        backlit face or a washed-out one)."""
+        backlit face or a washed-out one); and a photo, not a collage or a picture in a white frame."""
         faces = self._faces(a)
-        if not faces:
-            return True
-        box = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1]))
+        box = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1])) if faces else None
         try:
             data, _ = await self.api("GET", f"/assets/{a['id']}/thumbnail?size=preview", raw=True)
         except ImmichError:
@@ -405,6 +443,11 @@ class Photos:
         self.previews[a["id"]] = data                   # shown next: no second download
         while len(self.previews) > 6:
             self.previews.pop(next(iter(self.previews)))
+        if await self.hass.async_add_executor_job(bordered, data):
+            _LOGGER.debug("pane photos: %s is a collage or framed picture", a.get("originalFileName"))
+            return False
+        if box is None:
+            return True
         score = await self.hass.async_add_executor_job(sharpness, data, box)
         if score is not None and score < SHARP_MIN:
             _LOGGER.debug("pane photos: %s is soft (%.0f)", a.get("originalFileName"), score)
