@@ -243,7 +243,8 @@ class Hub:
     def kiosk_cmd(self, s: Screen) -> dict:
         """The screen's settings, and the name people know it by (its device's name in HA) for its settings screen."""
         title = self.device_name(s)
-        return {"cmd": "kiosk", "title": title, **{k: getattr(s, k) for k in KIOSK}}
+        dev = self.device(s)                 # its HA device: Pane passes it to Assist (timers belong to it)
+        return {"cmd": "kiosk", "title": title, "device_id": dev.id if dev else None, **{k: getattr(s, k) for k in KIOSK}}
 
     def showing(self, s: Screen) -> str | None:
         """The layout a screen gets now: its chosen one, else the one named like it, else default (files that exist)."""
