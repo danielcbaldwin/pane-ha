@@ -16,6 +16,7 @@ becomes a Pane screen like a tablet (its layout by name, the photo frame, ...).
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -124,7 +125,7 @@ class Casts:
                 continue
             if mine and not self.connected(t) and now - self.cast_at.get(player, 0) > NO_SHOW:
                 _LOGGER.info("pane cast: %s: the dashboard's up but Pane didn't start; again", player)
-                await self.cast(player, t)
+                await self.cast(player, t, fresh=True)
                 continue
             if mine or st.state in BUSY:
                 continue                                        # showing Pane, or someone's using it
@@ -139,9 +140,14 @@ class Casts:
         s = getattr(hub, "screens", {}).get(sid) if hub is not None else None
         return bool(s and getattr(s, "connected", False))
 
-    async def cast(self, player: str, t: dict[str, Any]) -> None:
+    async def cast(self, player: str, t: dict[str, Any], fresh: bool = False) -> None:
+        """Show the view. fresh: close the receiver first (casting the view it already shows doesn't load the page
+        again, so new Pane code or a page that broke would stay)."""
         self.cast_at[player] = time.time()
         try:
+            if fresh:
+                await self.hass.services.async_call("media_player", "turn_off", {"entity_id": player}, blocking=True)
+                await asyncio.sleep(4)
             await self.hass.services.async_call("cast", "show_lovelace_view", {
                 "entity_id": player, "dashboard_path": t["dashboard"], "view_path": t["view"]}, blocking=True)
             _LOGGER.debug("pane cast: %s: cast %s/%s", player, t["dashboard"], t["view"])
@@ -167,7 +173,8 @@ async def setup(hass: HomeAssistant) -> Casts:
         cs.dark.pop(player, None)
         cs.dark_since.pop(player, None)
         cs.save()
-        await cs.cast(player, cs.targets[player])
+        st = hass.states.get(player)
+        await cs.cast(player, cs.targets[player], fresh=bool(st and cs.ours(st) and st.state != "off"))
 
     async def stop(call: ServiceCall) -> None:
         player = call.data["player"]
