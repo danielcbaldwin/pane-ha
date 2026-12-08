@@ -29,6 +29,7 @@ from homeassistant.helpers.storage import Store
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+SHORTEST = 30                    # shorter timers aren't kept as 'set lately'
 RING_FOR = 300          # seconds a finished timer rings unless stopped (as the app's own limit)
 HALF_LIFE = 21 * 86400  # a use counts half as much three weeks on (what's set lately ranks first)
 FORGET = 90 * 86400     # a timer not set in three months drops off the list
@@ -92,6 +93,8 @@ class ScreenTimers:
             from .recipes import _short
             if name.lower() in {_short(r.get("title", "")).lower() for r in rs.saved.values()}:
                 return
+        if secs < SHORTEST:                     # a few seconds: a test or a slip, not one to offer again
+            return
         now = time.time()
         key = name.lower() or f"{secs}s"
         lst = [r for r in self.recent.get(sid, []) if now - r["at"] < FORGET]
@@ -105,7 +108,7 @@ class ScreenTimers:
     def recent_list(self, sid: str) -> list[dict[str, Any]]:
         """Most used lately first: [{name, secs}]."""
         now = time.time()
-        lst = [r for r in self.recent.get(sid, []) if now - r["at"] < FORGET]
+        lst = [r for r in self.recent.get(sid, []) if now - r["at"] < FORGET and r["secs"] >= SHORTEST]
         lst.sort(key=lambda r: r["score"] * 0.5 ** ((now - r["at"]) / HALF_LIFE), reverse=True)
         return [{"name": r["name"], "secs": r["secs"]} for r in lst[:RECENT_MAX]]
 
