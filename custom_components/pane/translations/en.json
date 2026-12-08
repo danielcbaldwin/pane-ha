@@ -170,6 +170,20 @@
           "description": "Photos again from this time."
         }
       }
+    },
+    "recipe_image": {
+      "name": "Recipe picture",
+      "description": "Give a saved recipe a picture of the dish: from a picture's web address, or (without one) from the page the recipe came from.",
+      "fields": {
+        "recipe": {
+          "name": "Recipe",
+          "description": "Its name or id."
+        },
+        "url": {
+          "name": "Picture",
+          "description": "A picture's web address (leave empty to use the recipe's own page)."
+        }
+      }
     }
   },
   "entity": {

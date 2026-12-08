@@ -111,3 +111,13 @@ photo_settings:
     night_end:
       selector:
         time:
+recipe_image:
+  fields:
+    recipe:
+      required: true
+      selector:
+        text:
+    url:
+      selector:
+        text:
+          type: url

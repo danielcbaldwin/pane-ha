@@ -351,6 +351,33 @@ def to_jsonld(r: dict) -> dict:
     return out
 
 
+def page_image(page: str, ld: dict | None, base: str) -> str | None:
+    """The dish's picture: the schema.org Recipe's image, else the page's og:image / twitter:image (absolute URL)."""
+    from urllib.parse import urljoin
+
+    def pick(v: Any) -> str | None:
+        if isinstance(v, str):
+            return v
+        if isinstance(v, list):
+            for x in v:
+                got = pick(x)
+                if got:
+                    return got
+        if isinstance(v, dict):
+            return pick(v.get("url") or v.get("contentUrl"))
+        return None
+    url = pick(ld.get("image")) if ld else None
+    if not url:
+        m = re.search(r"<meta[^>]+(?:property|name)=[\"'](?:og:image(?::secure_url)?|twitter:image)[\"'][^>]*>", page, re.I)
+        if m:
+            c = re.search(r"content=[\"']([^\"']+)", m.group(0), re.I)
+            url = html.unescape(c.group(1)) if c else None
+    if not url or url.startswith("data:"):
+        return None
+    url = urljoin(base, url.strip())
+    return url if url.startswith(("http://", "https://")) else None
+
+
 def find_jsonld_recipe(page: str) -> dict | None:
     """The schema.org Recipe in a web page's <script type="application/ld+json"> blocks, if there is one."""
     for m in re.finditer(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):

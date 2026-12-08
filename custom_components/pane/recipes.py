@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import logging
 import os
 import re
@@ -29,7 +30,10 @@ from typing import Any
 
 import voluptuous as vol
 
+from aiohttp import web
+
 from homeassistant.components import websocket_api
+from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.storage import Store
@@ -41,6 +45,7 @@ from .const import DOMAIN, RECIPE_AI_TASK, RECIPE_SCREEN
 
 _LOGGER = logging.getLogger(__name__)
 MEDIA_SUB = "pane-recipes"
+IMG_SUB = "pane-recipe-images"
 MAX_PAGES = 8
 MAX_PAGE_BYTES = 12 * 1024 * 1024
 SIGNAL = "pane_recipes"
@@ -120,6 +125,7 @@ class Recipes:
         media = hass.config.media_dirs or {"local": "/media"}
         self.media_key = "local" if "local" in media else next(iter(media))
         self.dir = Path(media[self.media_key]) / MEDIA_SUB
+        self.img_dir = Path(media[self.media_key]) / IMG_SUB       # the dishes' pictures (kept with their recipes)
 
     async def load(self) -> None:
         data = await self.store.async_load() or {}
@@ -177,7 +183,7 @@ class Recipes:
     def listing(self) -> list[dict]:
         rs = sorted(self.saved.values(), key=lambda r: r.get("made") or r.get("created") or "", reverse=True)
         return [{"id": r["id"], "title": r["title"], "servings": r.get("servings", 4), "steps": len(r.get("steps", [])),
-                 "ingredients": len(r.get("ingredients", []))} for r in rs]
+                 "ingredients": len(r.get("ingredients", [])), "image": image_src(r)} for r in rs]
 
     def view(self, sid: str) -> dict | None:
         o = self.open.get(sid)
@@ -191,6 +197,7 @@ class Recipes:
         step = max(0, min(int(o.get("step", 0)), max(0, len(steps) - 1)))
         return {
             "id": o.get("id") or "", "saved": bool(o.get("id")), "title": r.get("title", ""), "source": r.get("source", ""),
+            "image": image_src(r),
             "servings": servings, "base": base, "scaled": factor != 1, "step": step, "count": len(steps),
             "ingredients": [{"text": rm.line(i, factor), "orig": i.get("original", "") if factor == 1 and
                              _differs(i.get("original", ""), rm.line(i)) else ""} for i in r.get("ingredients", [])],
@@ -252,7 +259,8 @@ class Recipes:
             return f"Here's {self.saved[rid]['title']}."
         if op == "delete":
             if value in self.saved:
-                del self.saved[value]
+                gone = self.saved.pop(value)
+                self.drop_image(gone.get("image"))
                 for o in self.open.values():
                     if o.get("id") == value:
                         o["id"] = None
@@ -409,33 +417,38 @@ class Recipes:
                 return False
         return bool(infos)
 
-    async def import_url(self, url: str) -> dict:
-        """A recipe from a web page: its schema.org Recipe if it has one, else its words, read by the AI."""
+    async def fetch(self, url: str, accept: str, cap: int) -> tuple[bytes, str, str]:
+        """A public web address's body (redirects followed, every stop checked): (bytes, content type, charset)."""
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
-        cap = 6 * 1024 * 1024
-        try:
-            async with asyncio.timeout(25):
-                session = async_get_clientsession(self.hass)
-                for _hop in range(6):                    # follow redirects ourselves: each stop must be public too
-                    if not await self._public(url):
-                        raise HomeAssistantError(SAY_LINK)
-                    resp = await session.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
-                                                           "Accept": "text/html,application/xhtml+xml"}, allow_redirects=False)
-                    if resp.status in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
-                        url = str(resp.url.join(URL(resp.headers["Location"])))
-                        resp.release()
-                        continue
-                    break
-                else:
+        async with asyncio.timeout(25):
+            session = async_get_clientsession(self.hass)
+            for _hop in range(6):                    # follow redirects ourselves: each stop must be public too
+                if not await self._public(url):
                     raise HomeAssistantError(SAY_LINK)
-                async with resp:
-                    resp.raise_for_status()
-                    raw = bytearray()
-                    async for chunk in resp.content.iter_chunked(65536):    # the whole page (read() alone stops early)
-                        raw += chunk
-                        if len(raw) > cap:
-                            break
-                    page = bytes(raw).decode(resp.charset or "utf-8", errors="replace")
+                resp = await session.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
+                                                       "Accept": accept}, allow_redirects=False)
+                if resp.status in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
+                    url = str(resp.url.join(URL(resp.headers["Location"])))
+                    resp.release()
+                    continue
+                break
+            else:
+                raise HomeAssistantError(SAY_LINK)
+            async with resp:
+                resp.raise_for_status()
+                raw = bytearray()
+                async for chunk in resp.content.iter_chunked(65536):    # the whole body (read() alone stops early)
+                    raw += chunk
+                    if len(raw) > cap:
+                        break
+                return bytes(raw), resp.content_type or "", resp.charset or "utf-8"
+
+    async def import_url(self, url: str) -> dict:
+        """A recipe from a web page: its schema.org Recipe if it has one, else its words, read by the AI. The dish's
+        picture comes along when the page has one."""
+        try:
+            body, _ctype, charset = await self.fetch(url, "text/html,application/xhtml+xml", 6 * 1024 * 1024)
+            page = body.decode(charset, errors="replace")
         except HomeAssistantError:
             raise
         except Exception as e:  # noqa: BLE001
@@ -451,7 +464,79 @@ class Recipes:
             recipe = rm.jsonld_recipe(ld)              # the page's own recipe, units as it wrote them
         if not recipe.get("source"):
             recipe["source"] = re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", url)
+        img = rm.page_image(page, ld, url)
+        if img:
+            key = await self.save_image(img)
+            if key:
+                recipe["image"] = key
         return recipe
+
+    async def save_image(self, url: str) -> str | None:
+        """Download a dish's picture, shrink it to screen size and keep it. Returns its key, or None (no picture is fine)."""
+        key = hashlib.sha1(url.encode()).hexdigest()[:20]
+        path = self.img_dir / f"{key}.jpg"
+        if await self.hass.async_add_executor_job(path.exists):
+            return key
+        try:
+            body, ctype, _cs = await self.fetch(url, "image/avif,image/webp,image/jpeg,image/png,image/*", 12 * 1024 * 1024)
+        except Exception as e:  # noqa: BLE001
+            _LOGGER.info("pane recipes: no picture from %s: %s", url.split("?")[0], e)
+            return None
+
+        def shrink() -> bool:
+            import io
+
+            from PIL import Image, ImageOps
+            try:
+                im = Image.open(io.BytesIO(body))
+                im = ImageOps.exif_transpose(im).convert("RGB")
+            except Exception:  # noqa: BLE001
+                return False
+            if min(im.size) < 200:                      # an icon, not a picture of the dish
+                return False
+            im.thumbnail((1400, 1400))
+            self.img_dir.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            im.save(tmp, "JPEG", quality=84, optimize=True)
+            os.replace(tmp, path)
+            return True
+        return key if await self.hass.async_add_executor_job(shrink) else None
+
+    @callback
+    def drop_image(self, key: str | None) -> None:
+        if not key or any(r.get("image") == key for r in self.saved.values()) or \
+                any(o["recipe"].get("image") == key for o in self.open.values()):
+            return
+        path = self.img_dir / f"{key}.jpg"
+        self.hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
+
+    async def set_image(self, rid: str, url: str | None) -> bool:
+        """Give a saved recipe a picture: from [url], else from the page it came from."""
+        r = self.saved[rid]
+        img = url
+        if not img and r.get("url"):
+            try:
+                body, _ctype, charset = await self.fetch(r["url"], "text/html,application/xhtml+xml", 6 * 1024 * 1024)
+                page = body.decode(charset, errors="replace")
+                img = rm.page_image(page, rm.find_jsonld_recipe(page), r["url"])
+            except Exception as e:  # noqa: BLE001
+                _LOGGER.info("pane recipes: can't read %s again: %s", r["url"], e)
+        key = await self.save_image(img) if img else None
+        if not key:
+            return False
+        old = r.get("image")
+        r["image"] = key
+        for o in self.open.values():
+            if o.get("id") == rid:
+                o["recipe"]["image"] = key
+        self.save()
+        if old and old != key:
+            self.drop_image(old)
+        self.push_lists()
+        for sid, o in self.open.items():
+            if o.get("id") == rid:
+                self.push(sid)
+        return True
 
     # ------------------------------------------------------------------ voice
     def say_step(self, sid: str) -> str:
@@ -461,6 +546,30 @@ class Recipes:
         s = v["steps"][v["step"]]
         extra = f" It takes {rm.duration_text(s['timer'])}: say “start the timer” to time it." if s["timer"] else ""
         return rm.speakable(f"Step {v['step'] + 1}. {s['text']}{extra}")
+
+
+def image_src(r: dict) -> str:
+    """Where a screen loads a recipe's picture ("" when it has none)."""
+    return f"/api/pane/recipe_image/{r['image']}" if r.get("image") else ""
+
+
+class RecipeImageView(HomeAssistantView):
+    """A recipe's picture, for a signed-in screen."""
+
+    url = "/api/pane/recipe_image/{key}"
+    name = "api:pane:recipe_image"
+    requires_auth = True
+
+    def __init__(self, rs: "Recipes") -> None:
+        self.rs = rs
+
+    async def get(self, request: web.Request, key: str) -> web.StreamResponse:
+        if not re.fullmatch(r"[0-9a-f]{20}", key):
+            return web.Response(status=404)
+        path = self.rs.img_dir / f"{key}.jpg"
+        if not await self.rs.hass.async_add_executor_job(path.is_file):
+            return web.Response(status=404)
+        return web.FileResponse(path, headers={"Cache-Control": "private, max-age=604800"})
 
 
 def plain(e: Exception) -> str:
@@ -488,6 +597,7 @@ async def setup(hass: HomeAssistant, hub: Any) -> Recipes:
     rs = Recipes(hass, hub)
     await rs.load()
     hass.data["pane_recipes"] = rs
+    hass.http.register_view(RecipeImageView(rs))
     for cmd in (ws_page, ws_read, ws_do):
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, rs)
@@ -589,6 +699,16 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "recipe_open", recipe_open,
                                  vol.Schema({vol.Required("recipe"): str, vol.Optional("screen"): str}))
+    async def recipe_image(call: ServiceCall) -> dict:
+        rid = rs.find(call.data["recipe"])
+        if rid is None:
+            raise ServiceValidationError(f"no saved recipe like '{call.data['recipe']}'")
+        ok = await rs.set_image(rid, call.data.get("url"))
+        return {"id": rid, "image": ok}
+
+    hass.services.async_register(DOMAIN, "recipe_image", recipe_image,
+                                 vol.Schema({vol.Required("recipe"): str, vol.Optional("url"): vol.Url()}),
+                                 supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "recipe_export", recipe_export, vol.Schema({vol.Required("recipe"): str}),
                                  supports_response=SupportsResponse.ONLY)
 
