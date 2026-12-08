@@ -183,7 +183,9 @@ class Recipes:
     def listing(self) -> list[dict]:
         rs = sorted(self.saved.values(), key=lambda r: r.get("made") or r.get("created") or "", reverse=True)
         return [{"id": r["id"], "title": r["title"], "servings": r.get("servings", 4), "steps": len(r.get("steps", [])),
-                 "ingredients": len(r.get("ingredients", [])), "image": image_src(r)} for r in rs]
+                 "ingredients": len(r.get("ingredients", [])), "image": image_src(r),
+                 "find": " ".join([r.get("title", ""), r.get("source", ""), *[i.get("item", "") for i in r.get("ingredients", [])]]).lower()}
+                for r in rs]
 
     def view(self, sid: str) -> dict | None:
         o = self.open.get(sid)
