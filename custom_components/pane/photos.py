@@ -14,11 +14,12 @@ Curation (as the Nest's "personal photo curation"): no videos, screenshots, tiny
 near-duplicates or bursts, and nothing shown in the last 30 days (memories: the last day). `never` people never show,
 nor photos hidden from the frame (pane/photo/do "hide"; the photo stays in Immich).
 Two tall photos show side by side, matched by the same person or being taken close together. Captions: where and
-when. Quiet hours (`night`): no photos; the layout shows a dim clock.
+when. The screen goes to a dim clock when its room is dark (its light sensor, as a Nest Hub); quiet hours
+(`night`, off unless set) do the same by the clock, for a screen without a light sensor.
 
 Settings (service pane.photo_settings; kept in HA's storage, never in the layout or the app):
   often, sometimes, never: people's names as Immich has them; others: other named people too; every: seconds per
-  photo; captions; night: ["22:00", "06:00"] or [].
+  photo; captions; night: [] (none, the default) or e.g. ["22:00", "06:00"].
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULTS: dict[str, Any] = {"often": [], "sometimes": [], "never": [], "others": True, "every": 60, "captions": True,
-                            "night": ["22:00", "06:00"]}
+                            "night": []}
 WEIGHTS = {"often": 3, "sometimes": 2, "others": 1}
 AGAIN_AFTER = 30 * 86400        # a photo isn't shown again for this long
 MEMORY_AGAIN = 20 * 3600        # memories come round once a day

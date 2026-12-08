@@ -62,6 +62,12 @@ if (typeof Math.log10 === 'undefined') {
     return Math.log(x) * Math.LOG10E;
   };
 }
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
+  }});
+}
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
     var subjectString = this.toString();
@@ -71,12 +77,6 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
-  }});
-}
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -126,14 +126,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
   initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [AbstractCollection, MutableCollection]);
   initMetadataForClass(IteratorImpl, 'IteratorImpl');
   initMetadataForClass(ListIteratorImpl, 'ListIteratorImpl', VOID, IteratorImpl);
-  initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, MutableCollection, KtList]);
+  initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtList, MutableCollection]);
   initMetadataForInterface(RandomAccess, 'RandomAccess');
   initMetadataForClass(SubList, 'SubList', VOID, AbstractMutableList, [AbstractMutableList, RandomAccess]);
   initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
   initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [AbstractMap, KtMap]);
   initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtSet, MutableCollection]);
   initMetadataForCompanion(Companion_2);
-  initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, MutableCollection, KtList, RandomAccess]);
+  initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, KtList, MutableCollection, RandomAccess]);
   initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [AbstractMutableMap, KtMap]);
   initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [KtSet, MutableCollection, AbstractMutableSet]);
   initMetadataForClass(HashMapValues, 'HashMapValues', VOID, AbstractMutableCollection, [MutableCollection, AbstractMutableCollection]);
@@ -328,10 +328,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     undo = undo === VOID ? null : undo;
     var tmp;
     if ($super === VOID) {
-      this.lq(text, undo);
+      this.mq(text, undo);
       tmp = Unit_instance;
     } else {
-      tmp = $super.lq.call(this, text, undo);
+      tmp = $super.mq.call(this, text, undo);
     }
     return tmp;
   }
@@ -11425,9 +11425,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function one($this, a, node, screen, vars) {
     var sc = !(vars == null) ? new Scope(vars, node.rn()) : node.rn();
     if (a.jh('if')) {
-      $this.up(Expr_getInstance().mq(one$ev(sc, a.ca('if'))) ? a.nh('then') : a.nh('else'), node, screen, vars);
+      $this.vp(Expr_getInstance().nq(one$ev(sc, a.ca('if'))) ? a.nh('then') : a.nh('else'), node, screen, vars);
     } else if (a.jh('run')) {
-      $this.up(one$ev(sc, a.ca('run')), node, screen, vars);
+      $this.vp(one$ev(sc, a.ca('run')), node, screen, vars);
     } else if (a.jh('toast')) {
       var tmp = Expr_getInstance().sn(one$ev(sc, a.ca('toast')));
       var tmp0_safe_receiver = a.nh('undo');
@@ -11440,7 +11440,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>' call
         tmp_0 = deep(Actions_getInstance(), tmp0_safe_receiver, sc);
       }
-      screen.lq(tmp, tmp_0);
+      screen.mq(tmp, tmp_0);
     } else if (a.jh('refresh')) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
@@ -11450,23 +11450,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
       if (!(r == null) ? typeof r === 'string' : false) {
         tmp_1 = listOf(r);
       } else {
-        tmp_1 = Builtins_getInstance().tp(r);
+        tmp_1 = Builtins_getInstance().up(r);
       }
       var tmp0_iterator = tmp_1.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>.<anonymous>' call
-        Data_getInstance().kq(Expr_getInstance().sn(element));
+        Data_getInstance().lq(Expr_getInstance().sn(element));
       }
     } else if (a.jh('fx')) {
-      screen.wp(deep($this, a, sc), node);
+      screen.xp(deep($this, a, sc), node);
     } else if (a.jh('confirm')) {
-      screen.vp(Expr_getInstance().sn(one$ev(sc, a.ca('confirm'))), deep($this, a.nh('do'), sc));
+      screen.wp(Expr_getInstance().sn(one$ev(sc, a.ca('confirm'))), deep($this, a.nh('do'), sc));
     } else if (a.jh('each')) {
       var name = a.lm('as', 'item');
       // Inline function 'kotlin.collections.forEachIndexed' call
       var index = 0;
-      var tmp0_iterator_0 = Builtins_getInstance().tp(one$ev(sc, a.ca('each'))).g();
+      var tmp0_iterator_0 = Builtins_getInstance().up(one$ev(sc, a.ca('each'))).g();
       while (tmp0_iterator_0.h()) {
         var item = tmp0_iterator_0.i();
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>' call
@@ -11475,7 +11475,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var i = checkIndexOverflow(tmp1);
         var tmp_2 = Actions_getInstance();
         var tmp_3 = a.nh('do');
-        tmp_2.up(tmp_3, node, screen, plus_0(vars == null ? emptyMap() : vars, mapOf_0([to(name, item), to('i', i)])));
+        tmp_2.vp(tmp_3, node, screen, plus_0(vars == null ? emptyMap() : vars, mapOf_0([to(name, item), to('i', i)])));
       }
     } else if (a.jh('delay')) {
       var later = a.nh('do');
@@ -11499,7 +11499,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>' call
-        var tmp0_safe_receiver_0 = Actions_getInstance().ip_1.t4(tmp1_safe_receiver, r_0);
+        var tmp0_safe_receiver_0 = Actions_getInstance().jp_1.t4(tmp1_safe_receiver, r_0);
         var tmp_6;
         if (tmp0_safe_receiver_0 == null) {
           tmp_6 = null;
@@ -11510,7 +11510,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp_6 = Unit_instance;
         }
       }
-      Platform_getInstance().eg(coerceAtLeast_1(numberToLong(Expr_getInstance().lp(one$ev(sc, a.ca('delay'))) * 1000), new Long(0, 0)), r_0);
+      Platform_getInstance().eg(coerceAtLeast_1(numberToLong(Expr_getInstance().mp(one$ev(sc, a.ca('delay'))) * 1000), new Long(0, 0)), r_0);
     } else if (a.jh('toggle')) {
       toggle($this, Expr_getInstance().sn(one$ev(sc, a.ca('toggle'))), screen);
     } else if (a.jh('call')) {
@@ -11563,7 +11563,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (tmp4_safe_receiver instanceof JSONObject) {
           tmp_10 = evalObj(Actions_getInstance(), tmp4_safe_receiver, sc);
         } else {
-          var tmp_11 = Actions_getInstance().kp(Values_getInstance().hp(tmp4_safe_receiver, sc));
+          var tmp_11 = Actions_getInstance().lp(Values_getInstance().ip(tmp4_safe_receiver, sc));
           tmp_10 = tmp_11 instanceof JSONObject ? tmp_11 : null;
         }
         tmp_9 = tmp_10;
@@ -11593,7 +11593,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (tmp7_safe_receiver instanceof JSONObject) {
           tmp_16 = evalObj(Actions_getInstance(), tmp7_safe_receiver, sc);
         } else {
-          var tmp_17 = Actions_getInstance().kp(Values_getInstance().hp(tmp7_safe_receiver, sc));
+          var tmp_17 = Actions_getInstance().lp(Values_getInstance().ip(tmp7_safe_receiver, sc));
           tmp_16 = tmp_17 instanceof JSONObject ? tmp_17 : null;
         }
         tmp_15 = tmp_16;
@@ -11605,7 +11605,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_19 = (new JSONObject()).nf('type', 'pane/run').nf('action', what).nf('args', args);
       tmp_18.bg(tmp_19, Actions$one$lambda_2(a, node, screen, keep_0, what));
     } else if (a.jh('page')) {
-      screen.fp(Expr_getInstance().sn(one$ev(sc, a.ca('page'))));
+      screen.gp(Expr_getInstance().sn(one$ev(sc, a.ca('page'))));
     } else if (a.jh('set')) {
       var tmp10_safe_receiver = a.yg('set');
       if (tmp10_safe_receiver == null)
@@ -11617,7 +11617,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s_0 = tmp10_safe_receiver.gh();
         while (_iterator__ex2g4s_0.h()) {
           var k_0 = _iterator__ex2g4s_0.i();
-          Ui_getInstance().ep(k_0, one$ev(sc, tmp10_safe_receiver.ca(k_0)));
+          Ui_getInstance().fp(k_0, one$ev(sc, tmp10_safe_receiver.ca(k_0)));
         }
       }
     } else if (a.jh('state')) {
@@ -11627,7 +11627,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var tmp0_safe_receiver_1 = States_getInstance().zo(node);
+        var tmp0_safe_receiver_1 = States_getInstance().ap(node);
         var tmp_20;
         if (tmp0_safe_receiver_1 == null) {
           tmp_20 = null;
@@ -11646,7 +11646,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
             var tmp$ret$19 = one$ev(sc, tmp11_safe_receiver.ca(element_0));
             result.t4(element_0, tmp$ret$19);
           }
-          tmp_21.ap(tmp0_safe_receiver_1, result);
+          tmp_21.bp(tmp0_safe_receiver_1, result);
           tmp_20 = Unit_instance;
         }
         if (tmp_20 == null)
@@ -11664,7 +11664,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>' call
         tmp_23 = deep(Actions_getInstance(), tmp12_safe_receiver, sc);
       }
-      screen.wo(tmp_22, tmp_23);
+      screen.xo(tmp_22, tmp_23);
     } else if (a.jh('voice'))
       Platform_getInstance().ag_1(Expr_getInstance().sn(one$ev(sc, a.ca('voice'))));
     else if (a.jh('timer')) {
@@ -11682,7 +11682,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$27 = tmp_25;
       tmp_24.lo(tmp$ret$27);
     } else if (a.jh('photo')) {
-      Photos_getInstance().to(Expr_getInstance().sn(one$ev(sc, a.ca('photo'))));
+      Photos_getInstance().uo(Expr_getInstance().sn(one$ev(sc, a.ca('photo'))));
     } else if (a.jh('recipe')) {
       var tmp_26 = Recipes_getInstance();
       // Inline function 'kotlin.let' call
@@ -11713,7 +11713,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
   }
   function evalObj($this, o, sc) {
-    var tmp = $this.kp(Values_getInstance().hp(o, sc));
+    var tmp = $this.lp(Values_getInstance().ip(o, sc));
     var tmp0_elvis_lhs = tmp instanceof JSONObject ? tmp : null;
     return tmp0_elvis_lhs == null ? new JSONObject() : tmp0_elvis_lhs;
   }
@@ -11721,7 +11721,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Actions.deep.<anonymous>' call
-    var it = Values_getInstance().hp(v, sc);
+    var it = Values_getInstance().ip(v, sc);
     var tmp;
     var tmp_0;
     if (!(it == null) ? isInterface(it, KtMap) : false) {
@@ -11730,7 +11730,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = !(it == null) ? isInterface(it, KtList) : false;
     }
     if (tmp_0) {
-      tmp = Actions_getInstance().kp(it);
+      tmp = Actions_getInstance().lp(it);
     } else {
       tmp = it;
     }
@@ -11744,7 +11744,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.dh_1;
     var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.nm('supported_features', 0);
     var feats = tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs;
-    var _destruct__k2r9zo = domain === 'lock' ? cur === 'locked' ? to('lock.unlock', 'unlocked') : to('lock.lock', 'locked') : domain === 'cover' && !((feats & 3) === 0) ? cur === 'open' || cur === 'opening' ? to('cover.close_cover', 'closed') : to('cover.open_cover', 'open') : domain === 'cover' && !((feats & 48) === 0) ? to('cover.toggle_cover_tilt', null) : domain === 'cover' ? to('cover.toggle', null) : domain === 'script' ? to('script.turn_on', null) : ($this.jp_1.q(domain) || domain === 'humidifier') && (cur === 'on' || cur === 'off') ? to(cur === 'on' ? domain + '.turn_off' : domain + '.turn_on', cur === 'on' ? 'off' : 'on') : to('homeassistant.toggle', null);
+    var _destruct__k2r9zo = domain === 'lock' ? cur === 'locked' ? to('lock.unlock', 'unlocked') : to('lock.lock', 'locked') : domain === 'cover' && !((feats & 3) === 0) ? cur === 'open' || cur === 'opening' ? to('cover.close_cover', 'closed') : to('cover.open_cover', 'open') : domain === 'cover' && !((feats & 48) === 0) ? to('cover.toggle_cover_tilt', null) : domain === 'cover' ? to('cover.toggle', null) : domain === 'script' ? to('script.turn_on', null) : ($this.kp_1.q(domain) || domain === 'humidifier') && (cur === 'on' || cur === 'off') ? to(cur === 'on' ? domain + '.turn_off' : domain + '.turn_on', cur === 'on' ? 'off' : 'on') : to('homeassistant.toggle', null);
     var svc = _destruct__k2r9zo.ob();
     var want = _destruct__k2r9zo.pb();
     if (want == null)
@@ -11780,13 +11780,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return log($this, res, what, screen);
   }
   function sam$io_baldwin_pane_Runnable$0_5(function_0) {
-    this.nq_1 = function_0;
+    this.oq_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_5).ng = function () {
-    return this.nq_1();
+    return this.oq_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_5).s2 = function () {
-    return this.nq_1;
+    return this.oq_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_5).equals = function (other) {
     var tmp;
@@ -11807,13 +11807,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_6(function_0) {
-    this.oq_1 = function_0;
+    this.pq_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_6).ng = function () {
-    return this.oq_1();
+    return this.pq_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_6).s2 = function () {
-    return this.oq_1;
+    return this.pq_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_6).equals = function (other) {
     var tmp;
@@ -11834,7 +11834,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function one$ev(sc, v) {
-    return Values_getInstance().pq(v, sc);
+    return Values_getInstance().qq(v, sc);
   }
   function Actions$one$lambda($a, $later, $node, $screen, $vars) {
     return function () {
@@ -11856,9 +11856,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.Actions.one.<anonymous>.<anonymous>' call
-        Actions_getInstance().ip_1.u4(tmp0_safe_receiver);
+        Actions_getInstance().jp_1.u4(tmp0_safe_receiver);
       }
-      Actions_getInstance().up($later, $node, $screen, $vars);
+      Actions_getInstance().vp($later, $node, $screen, $vars);
       return Unit_instance;
     };
   }
@@ -11878,7 +11878,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp_0 = tmp0_elvis_lhs == null ? tmp0_safe_receiver : tmp0_elvis_lhs;
         }
         var res = tmp_0;
-        Actions_getInstance().up($a.nh('then'), $node, $screen, plus_1($keep, to('res', Expr_getInstance().qh(res))));
+        Actions_getInstance().vp($a.nh('then'), $node, $screen, plus_1($keep, to('res', Expr_getInstance().qh(res))));
         tmp = Unit_instance;
       } else {
         log$default(Actions_getInstance(), r, $svc);
@@ -11886,7 +11886,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp_2 = $a.nh('else');
         var tmp1_safe_receiver = r.yg('error');
         var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.mf('message');
-        tmp_1.up(tmp_2, $node, $screen, plus_1($keep, to('error', tmp2_elvis_lhs == null ? 'failed' : tmp2_elvis_lhs)));
+        tmp_1.vp(tmp_2, $node, $screen, plus_1($keep, to('error', tmp2_elvis_lhs == null ? 'failed' : tmp2_elvis_lhs)));
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -11902,14 +11902,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return function (r) {
       var tmp;
       if (r.th('success')) {
-        Actions_getInstance().up($a.nh('then'), $node, $screen, plus_1($keep, to('res', Expr_getInstance().qh(r.nh('result')))));
+        Actions_getInstance().vp($a.nh('then'), $node, $screen, plus_1($keep, to('res', Expr_getInstance().qh(r.nh('result')))));
         tmp = Unit_instance;
       } else if ($a.jh('else')) {
         var tmp_0 = Actions_getInstance();
         var tmp_1 = $a.nh('else');
         var tmp0_safe_receiver = r.yg('error');
         var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.mf('message');
-        tmp_0.up(tmp_1, $node, $screen, plus_1($keep, to('error', tmp1_elvis_lhs == null ? 'failed' : tmp1_elvis_lhs)));
+        tmp_0.vp(tmp_1, $node, $screen, plus_1($keep, to('error', tmp1_elvis_lhs == null ? 'failed' : tmp1_elvis_lhs)));
         tmp = Unit_instance;
       } else {
         log(Actions_getInstance(), r, $what, $screen);
@@ -11926,16 +11926,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Actions$log$lambda($s, $msg) {
     return function () {
-      $s.lq('Failed: ' + $msg, null);
+      $s.mq('Failed: ' + $msg, null);
       return Unit_instance;
     };
   }
   function Actions() {
     Actions_instance = this;
-    this.ip_1 = HashMap_init_$Create$();
-    this.jp_1 = setOf_0(['light', 'switch', 'input_boolean', 'fan', 'automation', 'siren']);
+    this.jp_1 = HashMap_init_$Create$();
+    this.kp_1 = setOf_0(['light', 'switch', 'input_boolean', 'fan', 'automation', 'siren']);
   }
-  protoOf(Actions).up = function (a, node, screen, vars) {
+  protoOf(Actions).vp = function (a, node, screen, vars) {
     if (a instanceof JSONArray) {
       var inductionVariable = 0;
       var last = a.ug();
@@ -11943,7 +11943,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         do {
           var i = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
-          this.up(a.k(i), node, screen, vars);
+          this.vp(a.k(i), node, screen, vars);
         }
          while (inductionVariable < last);
     } else {
@@ -11957,25 +11957,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
             var _iterator__ex2g4s = a.g();
             while (_iterator__ex2g4s.h()) {
               var x = _iterator__ex2g4s.i();
-              this.up(x, node, screen, vars);
+              this.vp(x, node, screen, vars);
             }
           }
         }
       }
     }
   };
-  protoOf(Actions).qq = function (a, node, screen, vars, $super) {
+  protoOf(Actions).rq = function (a, node, screen, vars, $super) {
     vars = vars === VOID ? null : vars;
     var tmp;
     if ($super === VOID) {
-      this.up(a, node, screen, vars);
+      this.vp(a, node, screen, vars);
       tmp = Unit_instance;
     } else {
-      tmp = $super.up.call(this, a, node, screen, vars);
+      tmp = $super.vp.call(this, a, node, screen, vars);
     }
     return tmp;
   };
-  protoOf(Actions).kp = function (v) {
+  protoOf(Actions).lp = function (v) {
     var tmp;
     if (!(v == null) ? isInterface(v, KtMap) : false) {
       // Inline function 'kotlin.also' call
@@ -11991,7 +11991,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.collections.component2' call
         var x = _destruct__k2r9zo.t1();
         var tmp_0 = toString_0(k);
-        var tmp0_elvis_lhs = Actions_getInstance().kp(x);
+        var tmp0_elvis_lhs = Actions_getInstance().lp(x);
         this_0.nf(tmp_0, tmp0_elvis_lhs == null ? Companion_getInstance_13().wg_1 : tmp0_elvis_lhs);
       }
       tmp = this_0;
@@ -12004,7 +12004,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s_0 = v.g();
         while (_iterator__ex2g4s_0.h()) {
           var x_0 = _iterator__ex2g4s_0.i();
-          var tmp0_elvis_lhs_0 = Actions_getInstance().kp(x_0);
+          var tmp0_elvis_lhs_0 = Actions_getInstance().lp(x_0);
           this_1.sm(tmp0_elvis_lhs_0 == null ? Companion_getInstance_13().wg_1 : tmp0_elvis_lhs_0);
         }
         tmp = this_1;
@@ -12050,7 +12050,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (tmp_0) {
       tmp = compareTo(x, y);
     } else {
-      tmp = compareTo(Expr_getInstance().lp(x), Expr_getInstance().lp(y));
+      tmp = compareTo(Expr_getInstance().mp(x), Expr_getInstance().mp(y));
     }
     return tmp;
   }
@@ -12108,7 +12108,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = $this.tp(a.k(0));
+      tmp = $this.up(a.k(0));
     } else {
       tmp = a;
     }
@@ -12119,7 +12119,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.nums.<anonymous>' call
-      var tmp$ret$0 = Expr_getInstance().lp(item);
+      var tmp$ret$0 = Expr_getInstance().mp(item);
       destination.f(tmp$ret$0);
     }
     return destination;
@@ -12127,7 +12127,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function daysUntil($this, t) {
     if (isNaN_0(t))
       return NaN;
-    return Dates_getInstance().je(numberToLong(t * 1000)).i2(Dates_getInstance().je(Clock_getInstance().uq())).r2();
+    return Dates_getInstance().je(numberToLong(t * 1000)).i2(Dates_getInstance().je(Clock_getInstance().vq())).r2();
   }
   function hex($this, r, g, b) {
     var tmp = listOf_0([r, g, b]);
@@ -12137,7 +12137,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (isNaN_0(t))
       return '';
     // Inline function 'kotlin.Long.div' call
-    var tmp$ret$0 = Clock_getInstance().uq().r2() / 1000.0;
+    var tmp$ret$0 = Clock_getInstance().vq().r2() / 1000.0;
     var d = numberToLong(tmp$ret$0 - t);
     var a = abs(d);
     var past = d.x(new Long(0, 0)) >= 0;
@@ -12158,22 +12158,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return past ? s + ' ago' : 'in ' + s;
   }
   function mix($this, c1, c2, t) {
-    var a = Style_getInstance().zq(c1);
-    var b = Style_getInstance().zq(c2);
+    var a = Style_getInstance().ar(c1);
+    var b = Style_getInstance().ar(c2);
     var k = coerceIn_1(t, 0.0, 1.0);
     return hex($this, mix$ch(a, k, b, 16), mix$ch(a, k, b, 8), mix$ch(a, k, b, 0));
   }
   function sam$kotlin_Comparator$0_0(function_0) {
-    this.ar_1 = function_0;
+    this.br_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_0).pa = function (a, b) {
-    return this.ar_1(a, b);
+    return this.br_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_0).compare = function (a, b) {
     return this.pa(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_0).s2 = function () {
-    return this.ar_1;
+    return this.br_1;
   };
   protoOf(sam$kotlin_Comparator$0_0).equals = function (other) {
     var tmp;
@@ -12212,12 +12212,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     return Ha_getInstance().bi(id);
   }
   function Builtins$fns$lambda_0(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     var k = Expr_getInstance().sn(getOrNull_0(a, 1));
     var tmp0_elvis_lhs = Ha_getInstance().di(id, k);
     var tmp;
@@ -12242,20 +12242,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda_1(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     return Ha_getInstance().ei(id, Expr_getInstance().sn(getOrNull_0(a, 1)));
   }
   function Builtins$fns$lambda_2(a) {
-    return lastOrNull(Builtins_getInstance().tp(getOrNull_0(a, 0)));
+    return lastOrNull(Builtins_getInstance().up(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_3(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     return Ha_getInstance().bi(id) === Expr_getInstance().sn(getOrNull_0(a, 1));
   }
   function Builtins$fns$lambda_4(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     return Ha_getInstance().ci(id);
   }
   function Builtins$fns$lambda_5(a) {
@@ -12343,7 +12343,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     $l$block: {
       // Inline function 'kotlin.collections.indexOfFirst' call
       var index = 0;
-      var tmp0_iterator = Builtins_getInstance().tp(getOrNull_0(a, 0)).g();
+      var tmp0_iterator = Builtins_getInstance().up(getOrNull_0(a, 0)).g();
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
@@ -12364,11 +12364,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     $l$block: {
       // Inline function 'kotlin.collections.indexOfFirst' call
       var index = 0;
-      var tmp0_iterator = Builtins_getInstance().tp(a.k(0)).g();
+      var tmp0_iterator = Builtins_getInstance().up(a.k(0)).g();
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-        if (Expr_getInstance().mq(f.jr(item))) {
+        if (Expr_getInstance().nq(f.kr(item))) {
           tmp$ret$1 = index;
           break $l$block;
         }
@@ -12379,13 +12379,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp$ret$1;
   }
   function Builtins$fns$lambda_12(a) {
-    return reversed(Builtins_getInstance().tp(getOrNull_0(a, 0)));
+    return reversed(Builtins_getInstance().up(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_13(a) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-    var it = Actions_getInstance().kp(getOrNull_0(a, 0));
+    var it = Actions_getInstance().lp(getOrNull_0(a, 0));
     var tmp;
     var tmp_0;
     if (it instanceof JSONObject) {
@@ -12401,7 +12401,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function Builtins$fns$lambda_14(a) {
-    return Builtins_getInstance().kr(Expr_getInstance().sn(getOrNull_0(a, 0)));
+    return Builtins_getInstance().lr(Expr_getInstance().sn(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_15(a) {
     // Inline function 'kotlin.text.fold' call
@@ -12424,9 +12424,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda_16(a) {
     var tmp = Builtins_getInstance();
-    var tmp_0 = Expr_getInstance().lp(getOrNull_0(a, 0));
-    var tmp_1 = Expr_getInstance().lp(getOrNull_0(a, 1));
-    var tmp_2 = Expr_getInstance().lp(getOrNull_0(a, 2));
+    var tmp_0 = Expr_getInstance().mp(getOrNull_0(a, 0));
+    var tmp_1 = Expr_getInstance().mp(getOrNull_0(a, 1));
+    var tmp_2 = Expr_getInstance().mp(getOrNull_0(a, 2));
     var tmp0_safe_receiver = getOrNull_0(a, 3);
     var tmp_3;
     if (tmp0_safe_receiver == null) {
@@ -12435,16 +12435,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      tmp_3 = Expr_getInstance().lp(tmp0_safe_receiver);
+      tmp_3 = Expr_getInstance().mp(tmp0_safe_receiver);
     }
     var tmp1_elvis_lhs = tmp_3;
-    return tmp.lr(tmp_0, tmp_1, tmp_2, tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs);
+    return tmp.mr(tmp_0, tmp_1, tmp_2, tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs);
   }
   function Builtins$fns$lambda_17(a) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-    var it = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var it = Expr_getInstance().mp(getOrNull_0(a, 0));
     var s = isNaN_0(it) || it < 0 ? 0.0 : it;
     return '' + numberToInt(s / 60) + ':' + padStart(numberToInt(s % 60).toString(), 2, _Char___init__impl__6a9atx(48));
   }
@@ -12501,7 +12501,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return joinToString_0(take(destination, 2), '');
   }
   function Builtins$fns$lambda_19(a) {
-    return Data_getInstance().mr(Expr_getInstance().sn(getOrNull_0(a, 0)));
+    return Data_getInstance().nr(Expr_getInstance().sn(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_20(a) {
     var u = Expr_getInstance().sn(getOrNull_0(a, 0));
@@ -12510,7 +12510,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (charSequenceLength(u) === 0) {
       tmp = true;
     } else {
-      tmp = ImgStatus_getInstance().pr(u);
+      tmp = ImgStatus_getInstance().qr(u);
     }
     return tmp;
   }
@@ -12529,10 +12529,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function Builtins$fns$lambda_22(a) {
-    var l = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var l = Builtins_getInstance().up(getOrNull_0(a, 0));
     var tmp = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
-    var from = coerceIn_0(numberToInt(tmp.lp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs)), 0, l.j());
+    var from = coerceIn_0(numberToInt(tmp.mp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs)), 0, l.j());
     var tmp1_safe_receiver = getOrNull_0(a, 2);
     var tmp_0;
     if (tmp1_safe_receiver == null) {
@@ -12541,14 +12541,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      tmp_0 = numberToInt(Expr_getInstance().lp(tmp1_safe_receiver));
+      tmp_0 = numberToInt(Expr_getInstance().mp(tmp1_safe_receiver));
     }
     var tmp2_elvis_lhs = tmp_0;
     var to = coerceIn_0(tmp2_elvis_lhs == null ? l.j() : tmp2_elvis_lhs, from, l.j());
     return l.r1(from, to);
   }
   function Builtins$fns$lambda_23(a) {
-    var tmp = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var tmp = Builtins_getInstance().up(getOrNull_0(a, 0));
     var tmp_0 = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
     var tmp_1 = tmp_0.sn(tmp0_elvis_lhs == null ? ', ' : tmp0_elvis_lhs);
@@ -12558,7 +12558,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Expr_getInstance().sn(it);
   }
   function Builtins$fns$lambda_24(a) {
-    var l = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var l = Builtins_getInstance().up(getOrNull_0(a, 0));
     var tmp = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
     var want = tmp.sn(tmp0_elvis_lhs == null ? 'on' : tmp0_elvis_lhs);
@@ -12584,7 +12584,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>.<anonymous>' call
         var id = Expr_getInstance().sn(element);
-        Deps_instance.fr(id);
+        Deps_instance.gr(id);
         if (Ha_getInstance().bi(id) === want) {
           count = count + 1 | 0;
           checkCountOverflow(count);
@@ -12595,7 +12595,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp$ret$0;
   }
   function Builtins$fns$lambda_25(a) {
-    var l = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var l = Builtins_getInstance().up(getOrNull_0(a, 0));
     var tmp = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
     var want = tmp.sn(tmp0_elvis_lhs == null ? 'on' : tmp0_elvis_lhs);
@@ -12610,7 +12610,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>.<anonymous>' call
       var id = Expr_getInstance().sn(element);
-      Deps_instance.fr(id);
+      Deps_instance.gr(id);
       if (Ha_getInstance().bi(id) === want) {
         destination.f(element);
       }
@@ -12618,24 +12618,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return destination;
   }
   function Builtins$fns$lambda_26(_unused_var__etf5q3) {
-    return Deps_instance.qr();
+    return Deps_instance.rr();
   }
   function Builtins$fns$lambda_27(a) {
-    return Builtins_getInstance().rr(Expr_getInstance().sn(getOrNull_0(a, 0)));
+    return Builtins_getInstance().sr(Expr_getInstance().sn(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_28(a) {
-    Deps_instance.fr('@minute');
-    return daysUntil(Builtins_getInstance(), Expr_getInstance().lp(getOrNull_0(a, 0)));
+    Deps_instance.gr('@minute');
+    return daysUntil(Builtins_getInstance(), Expr_getInstance().mp(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_29(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     var tmp0_safe_receiver = Ha_getInstance().ne_1.w1(id);
     return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.eh_1;
   }
   function Builtins$fns$lambda_30(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     // Inline function 'kotlin.let' call
     var tmp0_safe_receiver = Ha_getInstance().ne_1.w1(id);
     // Inline function 'kotlin.contracts.contract' call
@@ -12645,7 +12645,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda_31(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     var tmp0_safe_receiver = Ha_getInstance().ne_1.w1(id);
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.dh_1;
     var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.mf('friendly_name');
@@ -12669,46 +12669,46 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp3_elvis_lhs == null ? id : tmp3_elvis_lhs;
   }
   function Builtins$fns$lambda_32(a) {
-    return Data_getInstance().sr(Expr_getInstance().sn(getOrNull_0(a, 0)));
+    return Data_getInstance().tr(Expr_getInstance().sn(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_33(a) {
     var k = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr('@ui:' + k);
+    Deps_instance.gr('@ui:' + k);
     var tmp0_elvis_lhs = Ui_getInstance().ca(k);
     return tmp0_elvis_lhs == null ? getOrNull_0(a, 1) : tmp0_elvis_lhs;
   }
   function Builtins$fns$lambda_34(a) {
-    Deps_instance.fr('@minute');
+    Deps_instance.gr('@minute');
     var tmp = Dates_getInstance();
     var tmp_0 = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 0);
-    return tmp.ce(tmp_0.sn(tmp0_elvis_lhs == null ? 'HH:mm' : tmp0_elvis_lhs), Clock_getInstance().uq());
+    return tmp.ce(tmp_0.sn(tmp0_elvis_lhs == null ? 'HH:mm' : tmp0_elvis_lhs), Clock_getInstance().vq());
   }
   function Builtins$fns$lambda_35(a) {
     var t = getOrNull_0(a, 1);
     if (t == null) {
-      Deps_instance.fr('@minute');
+      Deps_instance.gr('@minute');
     }
     var tmp = Dates_getInstance();
     var tmp_0 = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 0);
-    return tmp.ce(tmp_0.sn(tmp0_elvis_lhs == null ? 'EEE d MMM' : tmp0_elvis_lhs), t == null ? Clock_getInstance().uq() : numberToLong(Expr_getInstance().lp(t) * 1000));
+    return tmp.ce(tmp_0.sn(tmp0_elvis_lhs == null ? 'EEE d MMM' : tmp0_elvis_lhs), t == null ? Clock_getInstance().vq() : numberToLong(Expr_getInstance().mp(t) * 1000));
   }
   function Builtins$fns$lambda_36(a) {
-    Deps_instance.fr('@minute');
-    return rel(Builtins_getInstance(), Expr_getInstance().lp(getOrNull_0(a, 0)));
+    Deps_instance.gr('@minute');
+    return rel(Builtins_getInstance(), Expr_getInstance().mp(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_37(_unused_var__etf5q3) {
-    Deps_instance.fr('@second');
+    Deps_instance.gr('@second');
     // Inline function 'kotlin.Long.div' call
-    return Clock_getInstance().uq().r2() / 1000.0;
+    return Clock_getInstance().vq().r2() / 1000.0;
   }
   function Builtins$fns$lambda_38(a) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
     // Inline function 'kotlin.math.ceil' call
-    var x = coerceAtLeast_0(Expr_getInstance().lp(getOrNull_0(a, 0)), 0.0);
+    var x = coerceAtLeast_0(Expr_getInstance().mp(getOrNull_0(a, 0)), 0.0);
     var tmp$ret$0 = Math.ceil(x);
     var s = numberToLong(tmp$ret$0);
     var tmp;
@@ -12732,28 +12732,28 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function Builtins$fns$lambda_39(a) {
-    return Expr_getInstance().lp(getOrNull_0(a, 0));
+    return Expr_getInstance().mp(getOrNull_0(a, 0));
   }
   function Builtins$fns$lambda_40(a) {
     var tmp = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
-    var p = pow(10.0, tmp.lp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs));
+    var p = pow(10.0, tmp.mp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs));
     // Inline function 'kotlin.Long.div' call
-    return mround(Expr_getInstance().lp(getOrNull_0(a, 0)) * p).r2() / p;
+    return mround(Expr_getInstance().mp(getOrNull_0(a, 0)) * p).r2() / p;
   }
   function Builtins$fns$lambda_41(a) {
     // Inline function 'kotlin.math.floor' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.floor(x);
   }
   function Builtins$fns$lambda_42(a) {
     // Inline function 'kotlin.math.ceil' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.ceil(x);
   }
   function Builtins$fns$lambda_43(a) {
     // Inline function 'kotlin.math.abs' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.abs(x);
   }
   function Builtins$fns$lambda_44(a) {
@@ -12765,14 +12765,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp0_elvis_lhs == null ? NaN : tmp0_elvis_lhs;
   }
   function Builtins$fns$lambda_46(a) {
-    return coerceIn_1(Expr_getInstance().lp(a.k(0)), Expr_getInstance().lp(a.k(1)), Expr_getInstance().lp(a.k(2)));
+    return coerceIn_1(Expr_getInstance().mp(a.k(0)), Expr_getInstance().mp(a.k(1)), Expr_getInstance().mp(a.k(2)));
   }
   function Builtins$fns$lambda_47(a) {
     var tmp = Builtins_getInstance();
-    var tmp_0 = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var tmp_0 = Expr_getInstance().mp(getOrNull_0(a, 0));
     var tmp_1 = Expr_getInstance();
     var tmp0_elvis_lhs = getOrNull_0(a, 1);
-    return tmp.tr(tmp_0, numberToInt(tmp_1.lp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs)));
+    return tmp.ur(tmp_0, numberToInt(tmp_1.mp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs)));
   }
   function Builtins$fns$lambda_48(a) {
     return Expr_getInstance().sn(getOrNull_0(a, 0));
@@ -12818,7 +12818,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var it = getOrNull_0(a, 0);
     var tmp;
     if (it instanceof JSONArray) {
-      tmp = Builtins_getInstance().tp(it);
+      tmp = Builtins_getInstance().up(it);
     } else {
       tmp = it;
     }
@@ -12887,13 +12887,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return r;
   }
   function Builtins$fns$lambda_56(a) {
-    return mix(Builtins_getInstance(), Expr_getInstance().sn(a.k(0)), Expr_getInstance().sn(a.k(1)), Expr_getInstance().lp(a.k(2)));
+    return mix(Builtins_getInstance(), Expr_getInstance().sn(a.k(0)), Expr_getInstance().sn(a.k(1)), Expr_getInstance().mp(a.k(2)));
   }
   function Builtins$fns$lambda_57(a) {
     var tmp = getOrNull_0(a, 1);
     var f = tmp instanceof Lambda ? tmp : null;
     // Inline function 'kotlin.collections.mapIndexed' call
-    var this_0 = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var this_0 = Builtins_getInstance().up(getOrNull_0(a, 0));
     // Inline function 'kotlin.collections.mapIndexedTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var index = 0;
@@ -12904,7 +12904,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp1 = index;
       index = tmp1 + 1 | 0;
       var i = checkIndexOverflow(tmp1);
-      var tmp$ret$0 = f == null ? null : f.ur(item, i);
+      var tmp$ret$0 = f == null ? null : f.vr(item, i);
       destination.f(tmp$ret$0);
     }
     return destination;
@@ -12914,7 +12914,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var f = tmp instanceof Lambda ? tmp : null;
     // Inline function 'kotlin.collections.filterIndexed' call
     // Inline function 'kotlin.collections.filterIndexedTo' call
-    var this_0 = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var this_0 = Builtins_getInstance().up(getOrNull_0(a, 0));
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
@@ -12926,7 +12926,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       index = tmp1 + 1 | 0;
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
       var i = checkIndexOverflow(tmp1);
-      if (f == null || Expr_getInstance().mq(f.ur(item, i))) {
+      if (f == null || Expr_getInstance().nq(f.vr(item, i))) {
         destination.f(item);
       }
     }
@@ -12938,11 +12938,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = Builtins_getInstance().tp(a.k(0)).g();
+      var tmp0_iterator = Builtins_getInstance().up(a.k(0)).g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-        if (Expr_getInstance().mq(f.jr(element))) {
+        if (Expr_getInstance().nq(f.kr(element))) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -12957,7 +12957,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
-      var this_0 = Builtins_getInstance().tp(a.k(0));
+      var this_0 = Builtins_getInstance().up(a.k(0));
       var tmp_0;
       if (isInterface(this_0, Collection)) {
         tmp_0 = this_0.l();
@@ -12972,7 +12972,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-        if (Expr_getInstance().mq(f.jr(element))) {
+        if (Expr_getInstance().nq(f.kr(element))) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -12987,7 +12987,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.all' call
-      var this_0 = Builtins_getInstance().tp(a.k(0));
+      var this_0 = Builtins_getInstance().up(a.k(0));
       var tmp_0;
       if (isInterface(this_0, Collection)) {
         tmp_0 = this_0.l();
@@ -13002,7 +13002,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-        if (!Expr_getInstance().mq(f.jr(element))) {
+        if (!Expr_getInstance().nq(f.kr(element))) {
           tmp$ret$0 = false;
           break $l$block_0;
         }
@@ -13014,19 +13014,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Builtins$fns$lambda_62(a) {
     var tmp = getOrNull_0(a, 1);
     var f = tmp instanceof Lambda ? tmp : null;
-    var tmp_0 = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var tmp_0 = Builtins_getInstance().up(getOrNull_0(a, 0));
     var tmp_1 = Builtins$fns$lambda$lambda_0(f);
     var l = sortedWith(tmp_0, new sam$kotlin_Comparator$0_0(tmp_1));
-    return Expr_getInstance().mq(getOrNull_0(a, 2)) ? reversed(l) : l;
+    return Expr_getInstance().nq(getOrNull_0(a, 2)) ? reversed(l) : l;
   }
   function Builtins$fns$lambda$lambda_0($f) {
     return function (x, y) {
       var tmp = Builtins_getInstance();
       var tmp0_safe_receiver = $f;
-      var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.jr(x);
+      var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.kr(x);
       var tmp_0 = tmp1_elvis_lhs == null ? x : tmp1_elvis_lhs;
       var tmp2_safe_receiver = $f;
-      var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.jr(y);
+      var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.kr(y);
       return cmp(tmp, tmp_0, tmp3_elvis_lhs == null ? y : tmp3_elvis_lhs);
     };
   }
@@ -13036,14 +13036,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var seen = HashSet_init_$Create$();
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
-    var this_0 = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var this_0 = Builtins_getInstance().up(getOrNull_0(a, 0));
     var destination = ArrayList_init_$Create$();
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
       var tmp_0 = Expr_getInstance();
-      var tmp1_elvis_lhs = f == null ? null : f.jr(element);
+      var tmp1_elvis_lhs = f == null ? null : f.kr(element);
       if (seen.f(tmp_0.sn(tmp1_elvis_lhs == null ? element : tmp1_elvis_lhs))) {
         destination.f(element);
       }
@@ -13056,14 +13056,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var acc = getOrNull_0(a, 2);
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
-    var tmp0_iterator = Builtins_getInstance().tp(a.k(0)).g();
+    var tmp0_iterator = Builtins_getInstance().up(a.k(0)).g();
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
       var tmp1 = index;
       index = tmp1 + 1 | 0;
       var i = checkIndexOverflow(tmp1);
-      acc = f.vr(listOf_0([acc, item, i]));
+      acc = f.wr(listOf_0([acc, item, i]));
     }
     return acc;
   }
@@ -13075,7 +13075,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      var list = Builtins_getInstance().tp(element);
+      var list = Builtins_getInstance().up(element);
       addAll(destination, list);
     }
     return destination;
@@ -13083,13 +13083,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Builtins$fns$lambda_66(a) {
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.flatMapTo' call
-    var this_0 = Builtins_getInstance().tp(getOrNull_0(a, 0));
+    var this_0 = Builtins_getInstance().up(getOrNull_0(a, 0));
     var destination = ArrayList_init_$Create$();
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      var list = Builtins_getInstance().tp(element);
+      var list = Builtins_getInstance().up(element);
       addAll(destination, list);
     }
     return destination;
@@ -13099,17 +13099,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var f = tmp instanceof Lambda ? tmp : null;
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
-    var tmp0_iterator = Builtins_getInstance().tp(getOrNull_0(a, 0)).g();
+    var tmp0_iterator = Builtins_getInstance().up(getOrNull_0(a, 0)).g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       var tmp_0 = sum;
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
       // Inline function 'kotlin.let' call
       var tmp_1 = Expr_getInstance();
-      var tmp1_elvis_lhs = f == null ? null : f.jr(element);
+      var tmp1_elvis_lhs = f == null ? null : f.kr(element);
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>.<anonymous>' call
-      var n = tmp_1.lp(tmp1_elvis_lhs == null ? element : tmp1_elvis_lhs);
+      var n = tmp_1.mp(tmp1_elvis_lhs == null ? element : tmp1_elvis_lhs);
       sum = tmp_0 + (isNaN_0(n) ? 0.0 : n);
     }
     return sum;
@@ -13123,7 +13123,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
-    var tmp0_iterator = Builtins_getInstance().tp(getOrNull_0(a, 0)).g();
+    var tmp0_iterator = Builtins_getInstance().up(getOrNull_0(a, 0)).g();
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>.<anonymous>' call
@@ -13132,18 +13132,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var i = checkIndexOverflow(tmp1);
       // Inline function 'kotlin.collections.set' call
       var tmp_0 = Expr_getInstance();
-      var tmp1_elvis_lhs = f == null ? null : f.ur(item, i);
+      var tmp1_elvis_lhs = f == null ? null : f.vr(item, i);
       var key = tmp_0.sn(tmp1_elvis_lhs == null ? item : tmp1_elvis_lhs);
       this_0.t4(key, item);
     }
     return this_0;
   }
   function Builtins$fns$lambda_69(a) {
-    return !isNaN_0(Expr_getInstance().lp(getOrNull_0(a, 0)));
+    return !isNaN_0(Expr_getInstance().mp(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_70(a) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = until(0, coerceIn_0(numberToInt(Expr_getInstance().lp(getOrNull_0(a, 0))), 0, 1000));
+    var this_0 = until(0, coerceIn_0(numberToInt(Expr_getInstance().mp(getOrNull_0(a, 0))), 0, 1000));
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var inductionVariable = this_0.ad_1;
@@ -13216,13 +13216,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.groupBy' call
     // Inline function 'kotlin.collections.groupByTo' call
-    var this_0 = Builtins_getInstance().tp(a.k(0));
+    var this_0 = Builtins_getInstance().up(a.k(0));
     var destination = LinkedHashMap_init_$Create$();
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      var key = Expr_getInstance().sn(f.jr(element));
+      var key = Expr_getInstance().sn(f.kr(element));
       // Inline function 'kotlin.collections.getOrPut' call
       var value = destination.w1(key);
       var tmp_0;
@@ -13273,7 +13273,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda_77(a) {
     var id = Expr_getInstance().sn(getOrNull_0(a, 0));
-    Deps_instance.fr(id);
+    Deps_instance.gr(id);
     return Ha_getInstance().ne_1.w1(id);
   }
   function Builtins$fns$lambda_78(a) {
@@ -13284,20 +13284,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Ha_getInstance().ji(Expr_getInstance().sn(getOrNull_0(a, 0)));
   }
   function Builtins$fns$lambda_80(_unused_var__etf5q3) {
-    Deps_instance.fr('@frame');
-    Anim_getInstance().wr_1 = true;
+    Deps_instance.gr('@frame');
+    Anim_getInstance().xr_1 = true;
     // Inline function 'kotlin.Long.div' call
     return Platform_getInstance().uf_1().r2() / 1000.0;
   }
   function Builtins$fns$lambda_81(a) {
-    Deps_instance.fr('@frame');
-    var p = coerceAtLeast_0(Expr_getInstance().lp(getOrNull_0(a, 0)), 0.01);
+    Deps_instance.gr('@frame');
+    var p = coerceAtLeast_0(Expr_getInstance().mp(getOrNull_0(a, 0)), 0.01);
     // Inline function 'kotlin.Long.div' call
     var x = Platform_getInstance().uf_1().r2() / 1000.0 / p % 1.0;
-    if (Anim_getInstance().xr_1 > 0)
-      Anim_getInstance().wr_1 = true;
-    Anim_getInstance().xr_1 = p;
-    Anim_getInstance().yr_1 = x;
+    if (Anim_getInstance().yr_1 > 0)
+      Anim_getInstance().xr_1 = true;
+    Anim_getInstance().yr_1 = p;
+    Anim_getInstance().zr_1 = x;
     return x;
   }
   function Builtins$fns$lambda_82(_unused_var__etf5q3) {
@@ -13305,54 +13305,54 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins$fns$lambda_83(a) {
     // Inline function 'kotlin.math.sin' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.sin(x);
   }
   function Builtins$fns$lambda_84(a) {
     // Inline function 'kotlin.math.cos' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.cos(x);
   }
   function Builtins$fns$lambda_85(a) {
-    return pow(Expr_getInstance().lp(a.k(0)), Expr_getInstance().lp(a.k(1)));
+    return pow(Expr_getInstance().mp(a.k(0)), Expr_getInstance().mp(a.k(1)));
   }
   function Builtins$fns$lambda_86(a) {
     // Inline function 'kotlin.math.sqrt' call
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     return Math.sqrt(x);
   }
   function Builtins$fns$lambda_87(a) {
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     // Inline function 'kotlin.math.floor' call
     return x - Math.floor(x);
   }
   function Builtins$fns$lambda_88(a) {
-    var x = coerceIn_1(Expr_getInstance().lp(getOrNull_0(a, 0)), 0.0, 1.0);
+    var x = coerceIn_1(Expr_getInstance().mp(getOrNull_0(a, 0)), 0.0, 1.0);
     return x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3.0) / 2;
   }
   function Builtins$fns$lambda_89(a) {
-    var x = Expr_getInstance().lp(getOrNull_0(a, 0));
+    var x = Expr_getInstance().mp(getOrNull_0(a, 0));
     // Inline function 'kotlin.collections.map' call
-    var this_0 = Builtins_getInstance().tp(getOrNull_0(a, 1));
+    var this_0 = Builtins_getInstance().up(getOrNull_0(a, 1));
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      var tmp$ret$0 = Expr_getInstance().lp(item);
+      var tmp$ret$0 = Expr_getInstance().mp(item);
       destination.f(tmp$ret$0);
     }
     var st = destination;
     // Inline function 'kotlin.collections.map' call
-    var this_1 = Builtins_getInstance().tp(getOrNull_0(a, 2));
+    var this_1 = Builtins_getInstance().up(getOrNull_0(a, 2));
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var tmp0_iterator_0 = this_1.g();
     while (tmp0_iterator_0.h()) {
       var item_0 = tmp0_iterator_0.i();
       // Inline function 'io.baldwin.pane.ml.Builtins.fns.<anonymous>.<anonymous>' call
-      var tmp$ret$3 = Expr_getInstance().lp(item_0);
+      var tmp$ret$3 = Expr_getInstance().mp(item_0);
       destination_0.f(tmp$ret$3);
     }
     var vs = destination_0;
@@ -13360,8 +13360,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (st.l() || !(vs.j() === st.j())) {
       tmp = 0.0;
     } else {
-      if (Anim_getInstance().xr_1 > 0 && x === Anim_getInstance().yr_1) {
-        Anim_getInstance().as(x, st, vs);
+      if (Anim_getInstance().yr_1 > 0 && x === Anim_getInstance().zr_1) {
+        Anim_getInstance().bs(x, st, vs);
       }
       var tmp_0;
       if (x <= first(st)) {
@@ -13394,8 +13394,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function Builtins$fns$lambda_90(a) {
-    var n = coerceAtLeast_0(Expr_getInstance().lp(getOrNull_0(a, 0)), 1.0);
-    Deps_instance.fr('@tick:' + numberToLong(n).toString());
+    var n = coerceAtLeast_0(Expr_getInstance().mp(getOrNull_0(a, 0)), 1.0);
+    Deps_instance.gr('@tick:' + numberToLong(n).toString());
     // Inline function 'kotlin.math.floor' call
     // Inline function 'kotlin.Long.div' call
     var x = wallClock().r2() / 1000.0 / n;
@@ -13406,12 +13406,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Builtins() {
     Builtins_instance = this;
-    this.mp_1 = 0.0;
     this.np_1 = 0.0;
     this.op_1 = 0.0;
     this.pp_1 = 0.0;
-    this.qp_1 = '';
+    this.qp_1 = 0.0;
     this.rp_1 = '';
+    this.sp_1 = '';
     var tmp = this;
     var tmp_0 = to('state', Builtins$fns$lambda);
     var tmp_1 = to('attr', Builtins$fns$lambda_0);
@@ -13504,44 +13504,44 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_88 = to('frac', Builtins$fns$lambda_87);
     var tmp_89 = to('ease', Builtins$fns$lambda_88);
     var tmp_90 = to('kf', Builtins$fns$lambda_89);
-    tmp.sp_1 = mapOf_0([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_79, tmp_80, tmp_81, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_90, to('tick', Builtins$fns$lambda_90)]);
+    tmp.tp_1 = mapOf_0([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_79, tmp_80, tmp_81, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_90, to('tick', Builtins$fns$lambda_90)]);
   }
-  protoOf(Builtins).bs = function (name) {
+  protoOf(Builtins).cs = function (name) {
     var tmp;
     switch (name) {
       case 'now':
-        Deps_instance.fr('@minute');
+        Deps_instance.gr('@minute');
         // Inline function 'kotlin.Long.div' call
 
-        tmp = Clock_getInstance().uq().r2() / 1000.0;
+        tmp = Clock_getInstance().vq().r2() / 1000.0;
         break;
       case 'pi':
         tmp = 3.141592653589793;
         break;
       case 'screenW':
-        tmp = this.mp_1;
-        break;
-      case 'screenH':
         tmp = this.np_1;
         break;
-      case 'portrait':
-        tmp = this.np_1 > this.mp_1;
-        break;
-      case 'deviceW':
+      case 'screenH':
         tmp = this.op_1;
         break;
-      case 'deviceH':
+      case 'portrait':
+        tmp = this.op_1 > this.np_1;
+        break;
+      case 'deviceW':
         tmp = this.pp_1;
         break;
-      case 'device':
+      case 'deviceH':
         tmp = this.qp_1;
         break;
-      case 'deviceName':
+      case 'device':
         tmp = this.rp_1;
         break;
+      case 'deviceName':
+        tmp = this.sp_1;
+        break;
       case 'page':
-        Deps_instance.fr('@page');
-        tmp = Ui_getInstance().bp_1;
+        Deps_instance.gr('@page');
+        tmp = Ui_getInstance().cp_1;
         break;
       default:
         tmp = null;
@@ -13549,19 +13549,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(Builtins).cs = function (name) {
-    return this.sp_1.w1(name);
+  protoOf(Builtins).ds = function (name) {
+    return this.tp_1.w1(name);
   };
-  protoOf(Builtins).lr = function (h0, s0, l0, alpha) {
+  protoOf(Builtins).mr = function (h0, s0, l0, alpha) {
     var h = (h0 % 360 + 360) % 360 / 360;
     var s = coerceIn_1(s0 / 100, 0.0, 1.0);
     var l = coerceIn_1(l0 / 100, 0.0, 1.0);
     var r = hsl$f(h, s, l, 0.0);
     var g = hsl$f(h, s, l, 8.0);
     var b = hsl$f(h, s, l, 4.0);
-    return alpha >= 1.0 ? hex(this, r, g, b) : 'rgba(' + r + ',' + g + ',' + b + ',' + this.tr(alpha, 3) + ')';
+    return alpha >= 1.0 ? hex(this, r, g, b) : 'rgba(' + r + ',' + g + ',' + b + ',' + this.ur(alpha, 3) + ')';
   };
-  protoOf(Builtins).tp = function (v) {
+  protoOf(Builtins).up = function (v) {
     var tmp;
     if (!(v == null) ? isInterface(v, KtList) : false) {
       tmp = v;
@@ -13594,10 +13594,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(Builtins).rr = function (s) {
+  protoOf(Builtins).sr = function (s) {
     return Dates_getInstance().ge(s);
   };
-  protoOf(Builtins).tr = function (x, digits) {
+  protoOf(Builtins).ur = function (x, digits) {
     if (isNaN_0(x))
       return 'NaN';
     if (isInfinite(x))
@@ -13624,7 +13624,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var frac = d === 0 ? '' : '.' + padStart(n.l2(p).toString(), d, _Char___init__impl__6a9atx(48));
     return (neg && !n.equals(new Long(0, 0)) ? '-' : '') + whole + frac;
   };
-  protoOf(Builtins).kr = function (s) {
+  protoOf(Builtins).lr = function (s) {
     var sb = StringBuilder_init_$Create$_0();
     var indexedObject = encodeToByteArray(s);
     var inductionVariable = 0;
@@ -13735,29 +13735,29 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Builtins_instance;
   }
   function Deps() {
-    this.br_1 = '@minute';
-    this.cr_1 = '@second';
-    this.dr_1 = null;
+    this.cr_1 = '@minute';
+    this.dr_1 = '@second';
     this.er_1 = null;
+    this.fr_1 = null;
   }
-  protoOf(Deps).ds = function (w) {
-    this.dr_1 = w;
+  protoOf(Deps).es = function (w) {
+    this.er_1 = w;
   };
-  protoOf(Deps).qr = function () {
-    var tmp0_safe_receiver = this.dr_1;
+  protoOf(Deps).rr = function () {
+    var tmp0_safe_receiver = this.er_1;
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : sorted(tmp0_safe_receiver);
     return tmp1_elvis_lhs == null ? emptyList() : tmp1_elvis_lhs;
   };
-  protoOf(Deps).fr = function (id) {
-    var tmp0_safe_receiver = this.er_1;
+  protoOf(Deps).gr = function (id) {
+    var tmp0_safe_receiver = this.fr_1;
     if (tmp0_safe_receiver == null)
       null;
     else
       tmp0_safe_receiver.f(id);
   };
-  protoOf(Deps).es = function (s) {
-    var p = this.er_1;
-    this.er_1 = s;
+  protoOf(Deps).fs = function (s) {
+    var p = this.fr_1;
+    this.fr_1 = s;
     return p;
   };
   var Deps_instance;
@@ -13766,12 +13766,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ImgStatus() {
     ImgStatus_instance = this;
-    this.nr_1 = HashMap_init_$Create$();
-    this.or_1 = null;
+    this.or_1 = HashMap_init_$Create$();
+    this.pr_1 = null;
   }
-  protoOf(ImgStatus).pr = function (url) {
-    Deps_instance.fr('@img:' + url);
-    var tmp0_safe_receiver = this.nr_1.w1(url);
+  protoOf(ImgStatus).qr = function (url) {
+    Deps_instance.gr('@img:' + url);
+    var tmp0_safe_receiver = this.or_1.w1(url);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -13784,19 +13784,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp1_elvis_lhs = tmp;
     return tmp1_elvis_lhs == null ? false : tmp1_elvis_lhs;
   };
-  protoOf(ImgStatus).fs = function (url) {
+  protoOf(ImgStatus).gs = function (url) {
     // Inline function 'kotlin.collections.set' call
-    var this_0 = this.nr_1;
+    var this_0 = this.or_1;
     var value = Platform_getInstance().uf_1();
     this_0.t4(url, value);
-    var tmp0_safe_receiver = this.or_1;
+    var tmp0_safe_receiver = this.pr_1;
     if (tmp0_safe_receiver == null)
       null;
     else
       tmp0_safe_receiver(setOf('@img:' + url));
   };
-  protoOf(ImgStatus).gs = function (url) {
-    this.nr_1.u4(url);
+  protoOf(ImgStatus).hs = function (url) {
+    this.or_1.u4(url);
   };
   var ImgStatus_instance;
   function ImgStatus_getInstance() {
@@ -13806,10 +13806,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Clock() {
     Clock_instance = this;
-    this.tq_1 = new Long(0, 0);
+    this.uq_1 = new Long(0, 0);
   }
-  protoOf(Clock).uq = function () {
-    return wallClock().h2(this.tq_1);
+  protoOf(Clock).vq = function () {
+    return wallClock().h2(this.uq_1);
   };
   var Clock_instance;
   function Clock_getInstance() {
@@ -13819,21 +13819,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Anim() {
     Anim_instance = this;
-    this.wr_1 = false;
-    this.xr_1 = 0.0;
-    this.yr_1 = -1.0;
-    this.zr_1 = new Long(-1, 2147483647);
+    this.xr_1 = false;
+    this.yr_1 = 0.0;
+    this.zr_1 = -1.0;
+    this.as_1 = new Long(-1, 2147483647);
   }
-  protoOf(Anim).hs = function () {
-    this.wr_1 = false;
-    this.xr_1 = 0.0;
-    this.yr_1 = -1.0;
-    this.zr_1 = new Long(-1, 2147483647);
-  };
   protoOf(Anim).is = function () {
-    return this.wr_1 || this.xr_1 > 0 ? new Long(0, 0) : this.zr_1;
+    this.xr_1 = false;
+    this.yr_1 = 0.0;
+    this.zr_1 = -1.0;
+    this.as_1 = new Long(-1, 2147483647);
   };
-  protoOf(Anim).as = function (x, st, vs) {
+  protoOf(Anim).js = function () {
+    return this.xr_1 || this.yr_1 > 0 ? new Long(0, 0) : this.as_1;
+  };
+  protoOf(Anim).bs = function (x, st, vs) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.indexOfLast' call
@@ -13857,14 +13857,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       j = j + 1 | 0;
     }
     var nextX = (j + 1 | 0) < st.j() ? st.k(j) : 1.0;
-    var hold = (nextX - x) * this.xr_1;
+    var hold = (nextX - x) * this.yr_1;
     var tmp = this;
     // Inline function 'kotlin.comparisons.minOf' call
-    var a = this.zr_1;
+    var a = this.as_1;
     // Inline function 'kotlin.Long.minus' call
     var b = Platform_getInstance().uf_1().h2(numberToLong(hold * 1000)).i2(toLong(20));
-    tmp.zr_1 = a.x(b) <= 0 ? a : b;
-    this.xr_1 = 0.0;
+    tmp.as_1 = a.x(b) <= 0 ? a : b;
+    this.yr_1 = 0.0;
   };
   var Anim_instance;
   function Anim_getInstance() {
@@ -13873,11 +13873,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Anim_instance;
   }
   function Scrub(x, until) {
-    this.js_1 = x;
-    this.ks_1 = until;
+    this.ks_1 = x;
+    this.ls_1 = until;
   }
   function scrubX($this, n) {
-    var tmp0_elvis_lhs = $this.ls_1.w1(n);
+    var tmp0_elvis_lhs = $this.ms_1.w1(n);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return null;
@@ -13886,12 +13886,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var s = tmp;
     var containsUpper = Platform_getInstance().uf_1();
-    var containsArg = s.ks_1;
+    var containsArg = s.ls_1;
     if ((new Long(1, 0)).x(containsArg) <= 0 ? containsArg.x(containsUpper) < 0 : false) {
-      $this.ls_1.u4(n);
+      $this.ms_1.u4(n);
       return null;
     }
-    return s.js_1;
+    return s.ks_1;
   }
   function hour($this, s) {
     return Dates_getInstance().ce('h a', numberToLong(s * 1000));
@@ -13902,7 +13902,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function pts($this, v) {
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
-    var this_0 = Builtins_getInstance().tp(v);
+    var this_0 = Builtins_getInstance().up(v);
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = this_0.g();
@@ -13910,14 +13910,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var element = tmp0_iterator.i();
       // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
       // Inline function 'io.baldwin.pane.ml.Charts.pts.<anonymous>' call
-      var l = Builtins_getInstance().tp(element);
+      var l = Builtins_getInstance().up(element);
       var tmp;
       if (l.j() < 2) {
         tmp = null;
       } else {
         // Inline function 'kotlin.takeIf' call
         // Inline function 'kotlin.doubleArrayOf' call
-        var this_1 = new Float64Array([Expr_getInstance().lp(l.k(0)), Expr_getInstance().lp(l.k(1))]);
+        var this_1 = new Float64Array([Expr_getInstance().mp(l.k(0)), Expr_getInstance().mp(l.k(1))]);
         // Inline function 'kotlin.contracts.contract' call
         var tmp_0;
         // Inline function 'io.baldwin.pane.ml.Charts.pts.<anonymous>.<anonymous>' call
@@ -14013,7 +14013,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function barChart($this, c, n, b, compact, grid, axis, sx) {
-    var d = Style_getInstance().ps(1.0);
+    var d = Style_getInstance().qs(1.0);
     var w = n.hn_1;
     var h = n.in_1;
     var x0 = n.fn_1;
@@ -14023,7 +14023,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.collections.get' call
     var tmp$ret$0 = (isInterface(b, KtMap) ? b : THROW_CCE()).w1('items');
     // Inline function 'kotlin.collections.mapNotNullTo' call
-    var this_0 = tmp.tp(tmp$ret$0);
+    var this_0 = tmp.up(tmp$ret$0);
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = this_0.g();
@@ -14048,11 +14048,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_0 = Style_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp0_elvis_lhs = (isInterface(b, KtMap) ? b : THROW_CCE()).w1('color');
-    var col = tmp_0.zq(tmp0_elvis_lhs == null ? '#d95926' : tmp0_elvis_lhs);
+    var col = tmp_0.ar(tmp0_elvis_lhs == null ? '#d95926' : tmp0_elvis_lhs);
     var tmp_1 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp1_elvis_lhs = (isInterface(b, KtMap) ? b : THROW_CCE()).w1('period');
-    var period = tmp_1.lp(tmp1_elvis_lhs == null ? 3600.0 : tmp1_elvis_lhs);
+    var period = tmp_1.mp(tmp1_elvis_lhs == null ? 3600.0 : tmp1_elvis_lhs);
     // Inline function 'kotlin.comparisons.maxOf' call
     // Inline function 'kotlin.collections.maxOf' call
     var iterator = items.g();
@@ -14063,14 +14063,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_2 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp$ret$7 = (isInterface(it, KtMap) ? it : THROW_CCE()).w1('v');
-    var maxValue = tmp_2.lp(tmp$ret$7);
+    var maxValue = tmp_2.mp(tmp$ret$7);
     while (iterator.h()) {
       // Inline function 'io.baldwin.pane.ml.Charts.barChart.<anonymous>' call
       var it_0 = iterator.i();
       var tmp_3 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp$ret$9 = (isInterface(it_0, KtMap) ? it_0 : THROW_CCE()).w1('v');
-      var v = tmp_3.lp(tmp$ret$9);
+      var v = tmp_3.mp(tmp$ret$9);
       // Inline function 'kotlin.comparisons.maxOf' call
       var a = maxValue;
       maxValue = Math.max(a, v);
@@ -14090,23 +14090,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var b_2 = Math.min(a_1, b_1);
     var bw = Math.max(a_0, b_2);
     var base = y0 + h - B0;
-    $this.ms_1.fk_1 = Style_FILL_getInstance();
-    $this.ms_1.hk_1 = d;
+    $this.ns_1.fk_1 = Style_FILL_getInstance();
+    $this.ns_1.hk_1 = d;
     if (!compact) {
       var _iterator__ex2g4s = niceTicks$default($this, 0.0, max).g();
       while (_iterator__ex2g4s.h()) {
         var v_0 = _iterator__ex2g4s.i();
-        $this.ms_1.gk_1 = grid;
-        c.vj(x0 + L0, barChart$Y(y0, T0, max, h, B0, v_0), x0 + w - R0, barChart$Y(y0, T0, max, h, B0, v_0), $this.ms_1);
-        $this.ms_1.gk_1 = axis;
-        $this.ms_1.ok_1 = Align_RIGHT_getInstance();
-        c.yj(fmtNum($this, v_0), x0 + L0 - 6 * d, barChart$Y(y0, T0, max, h, B0, v_0) + 4 * d, $this.ms_1);
+        $this.ns_1.gk_1 = grid;
+        c.vj(x0 + L0, barChart$Y(y0, T0, max, h, B0, v_0), x0 + w - R0, barChart$Y(y0, T0, max, h, B0, v_0), $this.ns_1);
+        $this.ns_1.gk_1 = axis;
+        $this.ns_1.ok_1 = Align_RIGHT_getInstance();
+        c.yj(fmtNum($this, v_0), x0 + L0 - 6 * d, barChart$Y(y0, T0, max, h, B0, v_0) + 4 * d, $this.ns_1);
       }
     } else {
-      $this.ms_1.gk_1 = grid;
-      c.vj(x0, base, x0 + w, base, $this.ms_1);
+      $this.ns_1.gk_1 = grid;
+      c.vj(x0, base, x0 + w, base, $this.ns_1);
     }
-    $this.ms_1.ok_1 = Align_CENTER_getInstance();
+    $this.ns_1.ok_1 = Align_CENTER_getInstance();
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
     var tmp0_iterator_0 = items.g();
@@ -14119,7 +14119,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_4 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp$ret$16 = (isInterface(item, KtMap) ? item : THROW_CCE()).w1('v');
-      var y = barChart$Y(y0, T0, max, h, B0, tmp_4.lp(tmp$ret$16));
+      var y = barChart$Y(y0, T0, max, h, B0, tmp_4.mp(tmp$ret$16));
       // Inline function 'kotlin.comparisons.maxOf' call
       var b_3 = base - y;
       var hh = Math.max(0.0, b_3);
@@ -14128,39 +14128,39 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var a_2 = 4 * d;
         var b_4 = bw / 2;
         var rr = Math.min(a_2, b_4, hh);
-        Charts_getInstance().ns_1.xl();
-        Charts_getInstance().os_1.zi(x, y, x + bw, base + rr);
-        var tmp_5 = Charts_getInstance().ns_1;
-        var tmp_6 = Charts_getInstance().os_1.vi_1;
-        var tmp_7 = Charts_getInstance().os_1.wi_1;
-        var tmp_8 = Charts_getInstance().os_1.xi_1;
-        var tmp_9 = Charts_getInstance().os_1.yi_1;
+        Charts_getInstance().os_1.xl();
+        Charts_getInstance().ps_1.zi(x, y, x + bw, base + rr);
+        var tmp_5 = Charts_getInstance().os_1;
+        var tmp_6 = Charts_getInstance().ps_1.vi_1;
+        var tmp_7 = Charts_getInstance().ps_1.wi_1;
+        var tmp_8 = Charts_getInstance().ps_1.xi_1;
+        var tmp_9 = Charts_getInstance().ps_1.yi_1;
         // Inline function 'kotlin.floatArrayOf' call
         var tmp$ret$19 = new Float32Array([rr, rr, rr, rr, 0.0, 0.0, 0.0, 0.0]);
         tmp_5.dm(tmp_6, tmp_7, tmp_8, tmp_9, tmp$ret$19);
         c.ij();
         c.qj(x, y, x + bw, base);
-        Charts_getInstance().ms_1.gk_1 = col;
+        Charts_getInstance().ns_1.gk_1 = col;
         var tmp_10 = Expr_getInstance();
         // Inline function 'kotlin.collections.get' call
         var tmp$ret$20 = (isInterface(item, KtMap) ? item : THROW_CCE()).w1('partial');
-        if (tmp_10.mq(tmp$ret$20)) {
-          Charts_getInstance().ms_1.qk(115);
+        if (tmp_10.nq(tmp$ret$20)) {
+          Charts_getInstance().ns_1.qk(115);
         }
-        c.xj(Charts_getInstance().ns_1, Charts_getInstance().ms_1);
+        c.xj(Charts_getInstance().os_1, Charts_getInstance().ns_1);
         c.jj();
-        Charts_getInstance().ms_1.qk(255);
+        Charts_getInstance().ns_1.qk(255);
       }
       if (!compact) {
         var tmp_11 = Expr_getInstance();
         // Inline function 'kotlin.collections.get' call
         var tmp$ret$21 = (isInterface(item, KtMap) ? item : THROW_CCE()).w1('t');
-        var t = tmp_11.lp(tmp$ret$21);
+        var t = tmp_11.mp(tmp$ret$21);
         var lab = period >= 86400 ? day(Charts_getInstance(), t) : (Zone_instance.fe(numberToLong(t * 1000))[3] % 6 | 0) === 0 ? hour(Charts_getInstance(), t) : '';
         // Inline function 'kotlin.text.isNotEmpty' call
         if (charSequenceLength(lab) > 0) {
-          Charts_getInstance().ms_1.gk_1 = axis;
-          c.yj(lab, x + bw / 2, y0 + h - 6 * d, Charts_getInstance().ms_1);
+          Charts_getInstance().ns_1.gk_1 = axis;
+          c.yj(lab, x + bw / 2, y0 + h - 6 * d, Charts_getInstance().ns_1);
         }
       }
     }
@@ -14181,17 +14181,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_13 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp$ret$24 = (isInterface(it_1, KtMap) ? it_1 : THROW_CCE()).w1('t');
-    var t_0 = tmp_13.lp(tmp$ret$24);
+    var t_0 = tmp_13.mp(tmp$ret$24);
     var tmp_14 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp$ret$25 = (isInterface(it_1, KtMap) ? it_1 : THROW_CCE()).w1('v');
-    var v_1 = tmp_14.lp(tmp$ret$25);
+    var v_1 = tmp_14.mp(tmp$ret$25);
     var tmp_15 = period >= 86400 ? Dates_getInstance().ce('EEEE, MMM d', numberToLong(t_0 * 1000)) : hour($this, t_0) + ' \u2013 ' + hour($this, t_0 + period);
     var tmp_16;
     var tmp_17 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp$ret$26 = (isInterface(it_1, KtMap) ? it_1 : THROW_CCE()).w1('partial');
-    if (tmp_17.mq(tmp$ret$26)) {
+    if (tmp_17.nq(tmp$ret$26)) {
       tmp_16 = ' (so far)';
     } else {
       tmp_16 = '';
@@ -14206,7 +14206,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Charts.barChart.<anonymous>' call
-      tmp_18 = Expr_getInstance().lp(tmp3_safe_receiver);
+      tmp_18 = Expr_getInstance().mp(tmp3_safe_receiver);
     }
     var tmp4_safe_receiver = tmp_18;
     var tmp_19;
@@ -14233,7 +14233,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Charts.barChart.<anonymous>' call
       var m = v_1 * price;
-      tmp_21 = '\u2248 ' + (m < 10 ? '$' + Builtins_getInstance().tr(m, 2) : '$' + mround(m).toString());
+      tmp_21 = '\u2248 ' + (m < 10 ? '$' + Builtins_getInstance().ur(m, 2) : '$' + mround(m).toString());
     }
     var note = tmp_21;
     var tmp_22 = x0 + L0 + (i + 0.5) * slot;
@@ -14241,30 +14241,30 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.collections.get' call
     var tmp6_elvis_lhs = (isInterface(b, KtMap) ? b : THROW_CCE()).w1('label');
     var tmp_24 = tmp_23.sn(tmp6_elvis_lhs == null ? 'Energy' : tmp6_elvis_lhs);
-    var tmp_25 = Builtins_getInstance().tr(v_1, 1) + ' ';
+    var tmp_25 = Builtins_getInstance().ur(v_1, 1) + ' ';
     var tmp_26 = Expr_getInstance();
     // Inline function 'kotlin.collections.get' call
     var tmp7_elvis_lhs = (isInterface(b, KtMap) ? b : THROW_CCE()).w1('unit');
     tip($this, c, n, tmp_22, title, listOf(new Triple(col, tmp_24, tmp_25 + tmp_26.sn(tmp7_elvis_lhs == null ? 'kWh' : tmp7_elvis_lhs))), note);
   }
   function strips($this, c, n) {
-    var d = Style_getInstance().ps(1.0);
-    var start = n.qs('start', 0.0);
+    var d = Style_getInstance().qs(1.0);
+    var start = n.rs('start', 0.0);
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Charts.strips.<anonymous>' call
-    var it = n.qs('end', 1.0);
+    var it = n.rs('end', 1.0);
     var end = it <= start ? start + 1 : it;
-    var rr = Style_getInstance().ps(n.qs('radius', 3.0));
+    var rr = Style_getInstance().qs(n.rs('radius', 3.0));
     c.ij();
-    $this.os_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
-    $this.ns_1.xl();
-    $this.ns_1.em($this.os_1.vi_1, $this.os_1.wi_1, $this.os_1.xi_1, $this.os_1.yi_1, rr, rr);
-    c.rj($this.ns_1);
-    $this.ms_1.fk_1 = Style_FILL_getInstance();
+    $this.ps_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
+    $this.os_1.xl();
+    $this.os_1.em($this.ps_1.vi_1, $this.ps_1.wi_1, $this.ps_1.xi_1, $this.ps_1.yi_1, rr, rr);
+    c.rj($this.os_1);
+    $this.ns_1.fk_1 = Style_FILL_getInstance();
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
-    var this_0 = Builtins_getInstance().tp(n.rs('tracks'));
+    var this_0 = Builtins_getInstance().up(n.ss('tracks'));
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = this_0.g();
@@ -14289,54 +14289,54 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_1 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp0_elvis_lhs = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('y');
-      var y = tmp + tmp_0 * tmp_1.lp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs);
+      var y = tmp + tmp_0 * tmp_1.mp(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs);
       var tmp_2 = n.in_1;
       var tmp_3 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp1_elvis_lhs = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('h');
-      var h = tmp_2 * tmp_3.lp(tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs);
-      var tmp_4 = $this.ms_1;
+      var h = tmp_2 * tmp_3.mp(tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs);
+      var tmp_4 = $this.ns_1;
       var tmp_5 = Style_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp2_elvis_lhs = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('bg');
-      tmp_4.gk_1 = tmp_5.zq(tmp2_elvis_lhs == null ? 'rgba(255,255,255,0.06)' : tmp2_elvis_lhs);
-      c.sj(n.fn_1, y, n.fn_1 + n.hn_1, y + h, $this.ms_1);
-      var tmp_6 = $this.ms_1;
+      tmp_4.gk_1 = tmp_5.ar(tmp2_elvis_lhs == null ? 'rgba(255,255,255,0.06)' : tmp2_elvis_lhs);
+      c.sj(n.fn_1, y, n.fn_1 + n.hn_1, y + h, $this.ns_1);
+      var tmp_6 = $this.ns_1;
       var tmp_7 = Style_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp3_elvis_lhs = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('color');
-      tmp_6.gk_1 = tmp_7.zq(tmp3_elvis_lhs == null ? '#2196f3' : tmp3_elvis_lhs);
+      tmp_6.gk_1 = tmp_7.ar(tmp3_elvis_lhs == null ? '#2196f3' : tmp3_elvis_lhs);
       var tmp_8 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp4_elvis_lhs = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('min');
-      var minW = tmp_8.lp(tmp4_elvis_lhs == null ? 0.0 : tmp4_elvis_lhs) * d;
+      var minW = tmp_8.mp(tmp4_elvis_lhs == null ? 0.0 : tmp4_elvis_lhs) * d;
       var tmp_9 = Builtins_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp$ret$11 = (isInterface(tr, KtMap) ? tr : THROW_CCE()).w1('segs');
-      var _iterator__ex2g4s_0 = tmp_9.tp(tmp$ret$11).g();
+      var _iterator__ex2g4s_0 = tmp_9.up(tmp$ret$11).g();
       $l$loop: while (_iterator__ex2g4s_0.h()) {
         var sg = _iterator__ex2g4s_0.i();
-        var l = Builtins_getInstance().tp(sg);
+        var l = Builtins_getInstance().up(sg);
         if (l.j() < 2)
           continue $l$loop;
-        var x0 = strips$X(n, start, end, Expr_getInstance().lp(l.k(0)));
+        var x0 = strips$X(n, start, end, Expr_getInstance().mp(l.k(0)));
         // Inline function 'kotlin.comparisons.maxOf' call
-        var a = strips$X(n, start, end, Expr_getInstance().lp(l.k(1)));
+        var a = strips$X(n, start, end, Expr_getInstance().mp(l.k(1)));
         var b = x0 + minW;
         var x1 = Math.max(a, b);
-        c.sj(x0, y, x1, y + h, $this.ms_1);
+        c.sj(x0, y, x1, y + h, $this.ns_1);
       }
     }
-    var tmp_10 = $this.ms_1;
+    var tmp_10 = $this.ns_1;
     var tmp_11 = Style_getInstance();
-    var tmp5_elvis_lhs = n.ss('markColor');
-    tmp_10.gk_1 = tmp_11.zq(tmp5_elvis_lhs == null ? '#ffffff' : tmp5_elvis_lhs);
-    var mw = Style_getInstance().ps(n.qs('markW', 1.5));
-    var _iterator__ex2g4s_1 = Builtins_getInstance().tp(n.rs('marks')).g();
+    var tmp5_elvis_lhs = n.ts('markColor');
+    tmp_10.gk_1 = tmp_11.ar(tmp5_elvis_lhs == null ? '#ffffff' : tmp5_elvis_lhs);
+    var mw = Style_getInstance().qs(n.rs('markW', 1.5));
+    var _iterator__ex2g4s_1 = Builtins_getInstance().up(n.ss('marks')).g();
     while (_iterator__ex2g4s_1.h()) {
       var t = _iterator__ex2g4s_1.i();
-      var x = strips$X(n, start, end, Expr_getInstance().lp(t));
-      c.sj(x - mw / 2, n.gn_1, x + mw / 2, n.gn_1 + n.in_1, $this.ms_1);
+      var x = strips$X(n, start, end, Expr_getInstance().mp(t));
+      c.sj(x - mw / 2, n.gn_1, x + mw / 2, n.gn_1 + n.in_1, $this.ns_1);
     }
     c.jj();
   }
@@ -14382,32 +14382,32 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return out;
   }
   function empty($this, c, n, axis, msg) {
-    $this.ms_1.fk_1 = Style_FILL_getInstance();
-    $this.ms_1.gk_1 = axis;
-    $this.ms_1.ok_1 = Align_CENTER_getInstance();
-    c.yj(msg, n.fn_1 + n.hn_1 / 2, n.gn_1 + n.in_1 / 2, $this.ms_1);
+    $this.ns_1.fk_1 = Style_FILL_getInstance();
+    $this.ns_1.gk_1 = axis;
+    $this.ns_1.ok_1 = Align_CENTER_getInstance();
+    c.yj(msg, n.fn_1 + n.hn_1 / 2, n.gn_1 + n.in_1 / 2, $this.ns_1);
   }
   function tip($this, c, n, x, title, rows, note) {
-    var d = Style_getInstance().ps(1.0);
-    var axisSize = $this.ms_1.nk_1;
-    $this.ms_1.nk_1 = 13 * d;
-    var ts = $this.ms_1.nk_1;
+    var d = Style_getInstance().qs(1.0);
+    var axisSize = $this.ns_1.nk_1;
+    $this.ns_1.nk_1 = 13 * d;
+    var ts = $this.ns_1.nk_1;
     var lh = ts * 1.46;
     var pad = 10 * d;
-    $this.ms_1.ok_1 = Align_LEFT_getInstance();
-    $this.ms_1.pk_1 = 400;
-    var tw = c.zj(title, $this.ms_1);
+    $this.ns_1.ok_1 = Align_LEFT_getInstance();
+    $this.ns_1.pk_1 = 400;
+    var tw = c.zj(title, $this.ns_1);
     var _iterator__ex2g4s = rows.g();
     while (_iterator__ex2g4s.h()) {
       var _destruct__k2r9zo = _iterator__ex2g4s.i();
       var l = _destruct__k2r9zo.pb();
       var v = _destruct__k2r9zo.yd();
-      $this.ms_1.pk_1 = 700;
-      var vw = c.zj(v, $this.ms_1);
-      $this.ms_1.pk_1 = 400;
+      $this.ns_1.pk_1 = 700;
+      var vw = c.zj(v, $this.ns_1);
+      $this.ns_1.pk_1 = 400;
       // Inline function 'kotlin.comparisons.maxOf' call
       var a = tw;
-      var b = 18 * d + c.zj(l, $this.ms_1) + 16 * d + vw;
+      var b = 18 * d + c.zj(l, $this.ns_1) + 16 * d + vw;
       tw = Math.max(a, b);
     }
     if (note == null)
@@ -14417,19 +14417,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'kotlin.comparisons.maxOf' call
       var a_0 = tw;
-      var b_0 = c.zj(note, Charts_getInstance().ms_1);
+      var b_0 = c.zj(note, Charts_getInstance().ns_1);
       tw = Math.max(a_0, b_0);
     }
     var bw = tw + 2 * pad;
     var bh = pad * 2 + lh * ((1 + rows.j() | 0) + (!(note == null) ? 1 : 0) | 0);
     var bx = x - n.fn_1 > n.hn_1 / 2 ? x - bw - 12 * d : x + 12 * d;
     var by = n.gn_1 + 4 * d;
-    $this.os_1.zi(bx, by, bx + bw, by + bh);
-    $this.ms_1.gk_1 = -265935320;
-    c.tj($this.os_1, 8 * d, 8 * d, $this.ms_1);
+    $this.ps_1.zi(bx, by, bx + bw, by + bh);
+    $this.ns_1.gk_1 = -265935320;
+    c.tj($this.ps_1, 8 * d, 8 * d, $this.ns_1);
     var y = by + pad + ts;
-    $this.ms_1.gk_1 = -5592406;
-    c.yj(title, bx + pad, y, $this.ms_1);
+    $this.ns_1.gk_1 = -5592406;
+    c.yj(title, bx + pad, y, $this.ns_1);
     var _iterator__ex2g4s_0 = rows.g();
     while (_iterator__ex2g4s_0.h()) {
       var _destruct__k2r9zo_0 = _iterator__ex2g4s_0.i();
@@ -14437,16 +14437,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var l_0 = _destruct__k2r9zo_0.pb();
       var v_0 = _destruct__k2r9zo_0.yd();
       y = y + lh;
-      $this.ms_1.gk_1 = col;
-      $this.os_1.zi(bx + pad, y - ts * 0.75, bx + pad + 10 * d, y - ts * 0.75 + 10 * d);
-      c.tj($this.os_1, 2 * d, 2 * d, $this.ms_1);
-      $this.ms_1.gk_1 = -1973791;
-      c.yj(l_0, bx + pad + 18 * d, y, $this.ms_1);
-      $this.ms_1.pk_1 = 700;
-      $this.ms_1.ok_1 = Align_RIGHT_getInstance();
-      c.yj(v_0, bx + bw - pad, y, $this.ms_1);
-      $this.ms_1.ok_1 = Align_LEFT_getInstance();
-      $this.ms_1.pk_1 = 400;
+      $this.ns_1.gk_1 = col;
+      $this.ps_1.zi(bx + pad, y - ts * 0.75, bx + pad + 10 * d, y - ts * 0.75 + 10 * d);
+      c.tj($this.ps_1, 2 * d, 2 * d, $this.ns_1);
+      $this.ns_1.gk_1 = -1973791;
+      c.yj(l_0, bx + pad + 18 * d, y, $this.ns_1);
+      $this.ns_1.pk_1 = 700;
+      $this.ns_1.ok_1 = Align_RIGHT_getInstance();
+      c.yj(v_0, bx + bw - pad, y, $this.ns_1);
+      $this.ns_1.ok_1 = Align_LEFT_getInstance();
+      $this.ns_1.pk_1 = 400;
     }
     if (note == null)
       null;
@@ -14454,10 +14454,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       y = y + lh;
-      Charts_getInstance().ms_1.gk_1 = -5592406;
-      c.yj(note, bx + pad, y, Charts_getInstance().ms_1);
+      Charts_getInstance().ns_1.gk_1 = -5592406;
+      c.yj(note, bx + pad, y, Charts_getInstance().ns_1);
     }
-    $this.ms_1.nk_1 = axisSize;
+    $this.ns_1.nk_1 = axisSize;
   }
   function draw$X(x0, L0, start, end, w, R0, t) {
     return x0 + L0 + (t - start) / (end - start) * (w - L0 - R0);
@@ -14473,15 +14473,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Charts() {
     Charts_instance = this;
-    this.ls_1 = HashMap_init_$Create$();
-    this.ms_1 = new Paint();
-    this.ns_1 = new Path();
-    this.os_1 = new RectF();
+    this.ms_1 = HashMap_init_$Create$();
+    this.ns_1 = new Paint();
+    this.os_1 = new Path();
+    this.ps_1 = new RectF();
   }
-  protoOf(Charts).ts = function (n, x) {
+  protoOf(Charts).us = function (n, x) {
     // Inline function 'kotlin.apply' call
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.ls_1;
+    var this_0 = this.ms_1;
     var value = this_0.w1(n);
     var tmp;
     if (value == null) {
@@ -14495,33 +14495,33 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var this_1 = tmp;
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Charts.drag.<anonymous>' call
-    this_1.js_1 = x;
-    this_1.ks_1 = new Long(0, 0);
+    this_1.ks_1 = x;
+    this_1.ls_1 = new Long(0, 0);
   };
-  protoOf(Charts).us = function (n) {
-    var tmp0_safe_receiver = this.ls_1.w1(n);
+  protoOf(Charts).vs = function (n) {
+    var tmp0_safe_receiver = this.ms_1.w1(n);
     if (tmp0_safe_receiver == null)
       null;
     else {
       var tmp = tmp0_safe_receiver;
       // Inline function 'kotlin.Long.plus' call
-      tmp.ks_1 = Platform_getInstance().uf_1().h2(toLong(4000));
+      tmp.ls_1 = Platform_getInstance().uf_1().h2(toLong(4000));
     }
   };
-  protoOf(Charts).vs = function (n) {
+  protoOf(Charts).ws = function (n) {
     return !n.zm_1.om('compact', false) && n.zm_1.om('scrub', true);
   };
-  protoOf(Charts).ws = function (c, n, ink, font) {
-    var d = Style_getInstance().ps(1.0);
+  protoOf(Charts).xs = function (c, n, ink, font) {
+    var d = Style_getInstance().qs(1.0);
     var w = n.hn_1;
     var h = n.in_1;
     var x0 = n.fn_1;
     var y0 = n.gn_1;
     var compact = n.zm_1.om('compact', false);
     var tmp = Style_getInstance();
-    var tmp0_elvis_lhs = n.ss('grid');
-    var grid = tmp.zq(tmp0_elvis_lhs == null ? 'rgba(255,255,255,0.08)' : tmp0_elvis_lhs);
-    var tmp1_safe_receiver = n.ss('axis');
+    var tmp0_elvis_lhs = n.ts('grid');
+    var grid = tmp.ar(tmp0_elvis_lhs == null ? 'rgba(255,255,255,0.08)' : tmp0_elvis_lhs);
+    var tmp1_safe_receiver = n.ts('axis');
     var tmp_0;
     if (tmp1_safe_receiver == null) {
       tmp_0 = null;
@@ -14529,31 +14529,31 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Charts.draw.<anonymous>' call
-      tmp_0 = Style_getInstance().zq(tmp1_safe_receiver);
+      tmp_0 = Style_getInstance().ar(tmp1_safe_receiver);
     }
     var tmp2_elvis_lhs = tmp_0;
     var axis = tmp2_elvis_lhs == null ? ink : tmp2_elvis_lhs;
-    this.ms_1.nk_1 = font;
-    var tmp_1 = n.rs('bars');
+    this.ns_1.nk_1 = font;
+    var tmp_1 = n.ss('bars');
     var bars = (!(tmp_1 == null) ? isInterface(tmp_1, KtMap) : false) ? tmp_1 : null;
     var sx = scrubX(this, n);
     if (n.jh('tracks'))
       return strips(this, c, n);
     if (!(bars == null))
       return barChart(this, c, n, bars, compact, grid, axis, sx);
-    var start = n.qs('start', 0.0);
+    var start = n.rs('start', 0.0);
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Charts.draw.<anonymous>' call
-    var it = n.qs('end', 1.0);
+    var it = n.rs('end', 1.0);
     var end = it <= start ? start + 1 : it;
     var tmp_2 = Expr_getInstance();
-    var tmp3_elvis_lhs = n.ss('unit');
+    var tmp3_elvis_lhs = n.ts('unit');
     var unit = tmp_2.sn(tmp3_elvis_lhs == null ? '\xB0' : tmp3_elvis_lhs);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
-    var this_0 = Builtins_getInstance().tp(n.rs('series'));
+    var this_0 = Builtins_getInstance().up(n.ss('series'));
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = this_0.g();
@@ -14620,27 +14620,27 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var R0 = (compact ? 4 : 10) * d;
     var T0 = 8 * d;
     var B0 = (compact ? 6 : 22) * d;
-    this.ms_1.fk_1 = Style_FILL_getInstance();
+    this.ns_1.fk_1 = Style_FILL_getInstance();
     if (!compact) {
       var _iterator__ex2g4s = niceTicks$default(this, lo._v, hi._v).g();
       while (_iterator__ex2g4s.h()) {
         var v = _iterator__ex2g4s.i();
-        this.ms_1.gk_1 = grid;
-        this.ms_1.hk_1 = d;
-        c.vj(x0 + L0, draw$Y(y0, T0, hi, lo, h, B0, v), x0 + w - R0, draw$Y(y0, T0, hi, lo, h, B0, v), this.ms_1);
-        this.ms_1.gk_1 = axis;
-        this.ms_1.ok_1 = Align_RIGHT_getInstance();
-        c.yj(fmtNum(this, v) + unit, x0 + L0 - 6 * d, draw$Y(y0, T0, hi, lo, h, B0, v) + 4 * d, this.ms_1);
+        this.ns_1.gk_1 = grid;
+        this.ns_1.hk_1 = d;
+        c.vj(x0 + L0, draw$Y(y0, T0, hi, lo, h, B0, v), x0 + w - R0, draw$Y(y0, T0, hi, lo, h, B0, v), this.ns_1);
+        this.ns_1.gk_1 = axis;
+        this.ns_1.ok_1 = Align_RIGHT_getInstance();
+        c.yj(fmtNum(this, v) + unit, x0 + L0 - 6 * d, draw$Y(y0, T0, hi, lo, h, B0, v) + 4 * d, this.ns_1);
       }
-      this.ms_1.ok_1 = Align_CENTER_getInstance();
+      this.ns_1.ok_1 = Align_CENTER_getInstance();
       var tmp_4 = Expr_getInstance();
-      var tmp4_elvis_lhs = n.ss('xticks');
+      var tmp4_elvis_lhs = n.ts('xticks');
       var _iterator__ex2g4s_0 = timeTicks(this, start, end, tmp_4.sn(tmp4_elvis_lhs == null ? '6h' : tmp4_elvis_lhs)).g();
       while (_iterator__ex2g4s_0.h()) {
         var _destruct__k2r9zo = _iterator__ex2g4s_0.i();
         var t = _destruct__k2r9zo.ob();
         var lab = _destruct__k2r9zo.pb();
-        c.yj(lab, draw$X(x0, L0, start, end, w, R0, t), y0 + h - 6 * d, this.ms_1);
+        c.yj(lab, draw$X(x0, L0, start, end, w, R0, t), y0 + h - 6 * d, this.ns_1);
       }
     }
     var _iterator__ex2g4s_1 = series.g();
@@ -14653,12 +14653,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_5 = Style_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp5_elvis_lhs = (isInterface(s, KtMap) ? s : THROW_CCE()).w1('color');
-      var col = tmp_5.zq(tmp5_elvis_lhs == null ? '#3987e5' : tmp5_elvis_lhs);
+      var col = tmp_5.ar(tmp5_elvis_lhs == null ? '#3987e5' : tmp5_elvis_lhs);
       var tmp_6 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp$ret$20 = (isInterface(s, KtMap) ? s : THROW_CCE()).w1('step');
-      var step = tmp_6.mq(tmp$ret$20);
-      this.ns_1.xl();
+      var step = tmp_6.nq(tmp$ret$20);
+      this.os_1.xl();
       // Inline function 'kotlin.collections.forEachIndexed' call
       var index = 0;
       var tmp0_iterator_3 = ps.g();
@@ -14669,46 +14669,46 @@ if (typeof String.prototype.startsWith === 'undefined') {
         index = tmp1 + 1 | 0;
         var i = checkIndexOverflow(tmp1);
         if (i === 0) {
-          Charts_getInstance().ns_1.yl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
+          Charts_getInstance().os_1.yl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
         } else if (step) {
-          Charts_getInstance().ns_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, ps.k(i - 1 | 0)[1]));
-          Charts_getInstance().ns_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
+          Charts_getInstance().os_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, ps.k(i - 1 | 0)[1]));
+          Charts_getInstance().os_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
         } else {
-          Charts_getInstance().ns_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
+          Charts_getInstance().os_1.zl(draw$X(x0, L0, start, end, w, R0, item_1[0]), draw$Y(y0, T0, hi, lo, h, B0, item_1[1]));
         }
       }
       var tmp_7 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp$ret$21 = (isInterface(s, KtMap) ? s : THROW_CCE()).w1('wash');
-      if (tmp_7.mq(tmp$ret$21)) {
-        var wash = this.ns_1.gm();
+      if (tmp_7.nq(tmp$ret$21)) {
+        var wash = this.os_1.gm();
         wash.zl(draw$X(x0, L0, start, end, w, R0, last(ps)[0]), y0 + h - B0);
         wash.zl(draw$X(x0, L0, start, end, w, R0, ps.k(0)[0]), y0 + h - B0);
         wash.rf();
-        this.ms_1.fk_1 = Style_FILL_getInstance();
-        this.ms_1.gk_1 = col;
-        this.ms_1.qk(26);
-        c.xj(wash, this.ms_1);
+        this.ns_1.fk_1 = Style_FILL_getInstance();
+        this.ns_1.gk_1 = col;
+        this.ns_1.qk(26);
+        c.xj(wash, this.ns_1);
       }
-      this.ms_1.fk_1 = Style_STROKE_getInstance();
-      this.ms_1.hk_1 = 2 * d;
-      this.ms_1.jk_1 = Join_ROUND_getInstance();
-      this.ms_1.ik_1 = Cap_ROUND_getInstance();
-      this.ms_1.gk_1 = col;
+      this.ns_1.fk_1 = Style_STROKE_getInstance();
+      this.ns_1.hk_1 = 2 * d;
+      this.ns_1.jk_1 = Join_ROUND_getInstance();
+      this.ns_1.ik_1 = Cap_ROUND_getInstance();
+      this.ns_1.gk_1 = col;
       if (step) {
-        this.ms_1.qk(230);
+        this.ns_1.qk(230);
       }
-      c.xj(this.ns_1, this.ms_1);
+      c.xj(this.os_1, this.ns_1);
     }
-    this.ms_1.fk_1 = Style_FILL_getInstance();
-    this.ms_1.qk(255);
+    this.ns_1.fk_1 = Style_FILL_getInstance();
+    this.ns_1.qk(255);
     if (sx == null || compact)
       return Unit_instance;
     var x = coerceIn(sx, x0 + L0, x0 + w - R0);
     var t_0 = start + (x - x0 - L0) / (w - L0 - R0) * (end - start);
-    this.ms_1.gk_1 = 1509949439;
-    this.ms_1.hk_1 = d;
-    c.vj(x, y0 + T0, x, y0 + h - B0, this.ms_1);
+    this.ns_1.gk_1 = 1509949439;
+    this.ns_1.hk_1 = d;
+    c.vj(x, y0 + T0, x, y0 + h - B0, this.ns_1);
     var rows = ArrayList_init_$Create$();
     var _iterator__ex2g4s_2 = series.g();
     $l$loop_0: while (_iterator__ex2g4s_2.h()) {
@@ -14736,16 +14736,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_8 = Style_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp7_elvis_lhs = (isInterface(s_0, KtMap) ? s_0 : THROW_CCE()).w1('color');
-      var col_0 = tmp_8.zq(tmp7_elvis_lhs == null ? '#3987e5' : tmp7_elvis_lhs);
-      this.ms_1.gk_1 = -14935010;
-      c.uj(x, draw$Y(y0, T0, hi, lo, h, B0, q[1]), 6 * d, this.ms_1);
-      this.ms_1.gk_1 = col_0;
-      c.uj(x, draw$Y(y0, T0, hi, lo, h, B0, q[1]), 4 * d, this.ms_1);
+      var col_0 = tmp_8.ar(tmp7_elvis_lhs == null ? '#3987e5' : tmp7_elvis_lhs);
+      this.ns_1.gk_1 = -14935010;
+      c.uj(x, draw$Y(y0, T0, hi, lo, h, B0, q[1]), 6 * d, this.ns_1);
+      this.ns_1.gk_1 = col_0;
+      c.uj(x, draw$Y(y0, T0, hi, lo, h, B0, q[1]), 4 * d, this.ns_1);
       // Inline function 'kotlin.collections.plusAssign' call
       var tmp_9 = Expr_getInstance();
       // Inline function 'kotlin.collections.get' call
       var tmp8_elvis_lhs = (isInterface(s_0, KtMap) ? s_0 : THROW_CCE()).w1('label');
-      var element_2 = new Triple(col_0, tmp_9.sn(tmp8_elvis_lhs == null ? '' : tmp8_elvis_lhs), Builtins_getInstance().tr(q[1], 1) + unit);
+      var element_2 = new Triple(col_0, tmp_9.sn(tmp8_elvis_lhs == null ? '' : tmp8_elvis_lhs), Builtins_getInstance().ur(q[1], 1) + unit);
       rows.f(element_2);
     }
     var title = Dates_getInstance().ce(end - start > 172800 ? 'EEE h:mm a' : 'h:mm a', numberToLong(t_0 * 1000));
@@ -14758,95 +14758,95 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Charts_instance;
   }
   function feedMsg($this, d) {
-    var tmp = (new JSONObject()).nf('type', 'pane/feed').nf('feed', Expr_getInstance().sn(Values_getInstance().pq(d.ca('feed'), $this.iq_1)));
+    var tmp = (new JSONObject()).nf('type', 'pane/feed').nf('feed', Expr_getInstance().sn(Values_getInstance().qq(d.ca('feed'), $this.jq_1)));
     var tmp0_elvis_lhs = d.yg('args');
     return tmp.nf('args', ev($this, tmp0_elvis_lhs == null ? new JSONObject() : tmp0_elvis_lhs));
   }
   function start($this, name) {
-    var d = $this.xp_1.dg(name);
+    var d = $this.yp_1.dg(name);
     if (d.jh('value')) {
       // Inline function 'kotlin.collections.set' call
-      $this.zp_1.t4(name, null);
+      $this.aq_1.t4(name, null);
       set($this, name, Expr_getInstance().qh(d.ca('value')));
       return Unit_instance;
     }
     if (d.jh('feed')) {
       if (!Ha_getInstance().oe_1) {
         // Inline function 'kotlin.collections.set' call
-        $this.zp_1.t4(name, null);
+        $this.aq_1.t4(name, null);
         return Unit_instance;
       }
       var r = HashSet_init_$Create$();
       var tmp$ret$1;
       $l$block: {
         // Inline function 'io.baldwin.pane.ml.Deps.track' call
-        var prev = Deps_instance.es(r);
+        var prev = Deps_instance.fs(r);
         try {
           // Inline function 'io.baldwin.pane.ml.Data.start.<anonymous>' call
           tmp$ret$1 = feedMsg(Data_getInstance(), d);
           break $l$block;
         }finally {
-          Deps_instance.es(prev);
+          Deps_instance.fs(prev);
         }
       }
       var msg = tmp$ret$1;
       // Inline function 'kotlin.collections.set' call
-      $this.cq_1.t4(name, r);
+      $this.dq_1.t4(name, r);
       // Inline function 'kotlin.collections.set' call
-      var this_0 = $this.dq_1;
+      var this_0 = $this.eq_1;
       var value = msg.toString();
       this_0.t4(name, value);
-      $this.fq_1.f(name);
+      $this.gq_1.f(name);
       // Inline function 'kotlin.collections.set' call
-      var this_1 = $this.aq_1;
+      var this_1 = $this.bq_1;
       var tmp = Ha_getInstance();
       var tmp_0 = Data$start$lambda(name);
       var value_0 = tmp.yh(msg, tmp_0, Data$start$lambda_0(name));
       this_1.t4(name, value_0);
       // Inline function 'kotlin.collections.set' call
-      $this.zp_1.t4(name, null);
+      $this.aq_1.t4(name, null);
       return Unit_instance;
     }
     if (d.jh('sub')) {
       if (!Ha_getInstance().oe_1) {
         // Inline function 'kotlin.collections.set' call
-        $this.zp_1.t4(name, null);
+        $this.aq_1.t4(name, null);
         return Unit_instance;
       }
       // Inline function 'kotlin.collections.set' call
-      var this_2 = $this.aq_1;
+      var this_2 = $this.bq_1;
       var tmp_1 = Ha_getInstance();
       var tmp_2 = JSONObject_init_$Create$(d.dg('sub').toString());
       var value_1 = tmp_1.gg(tmp_2, VOID, Data$start$lambda_1(d, name));
       this_2.t4(name, value_1);
       // Inline function 'kotlin.collections.set' call
-      $this.zp_1.t4(name, null);
+      $this.aq_1.t4(name, null);
       return Unit_instance;
     }
     if (d.jh('tpl')) {
       if (!Ha_getInstance().oe_1) {
         // Inline function 'kotlin.collections.set' call
-        $this.zp_1.t4(name, null);
+        $this.aq_1.t4(name, null);
         return Unit_instance;
       }
       // Inline function 'kotlin.collections.set' call
-      var this_3 = $this.aq_1;
+      var this_3 = $this.bq_1;
       var tmp_3 = Ha_getInstance();
       var tmp_4 = (new JSONObject()).nf('type', 'render_template').nf('template', d.ih('tpl')).nf('report_errors', true);
       var value_2 = tmp_3.gg(tmp_4, VOID, Data$start$lambda_2(name));
       this_3.t4(name, value_2);
       // Inline function 'kotlin.collections.set' call
-      $this.zp_1.t4(name, null);
+      $this.aq_1.t4(name, null);
       return Unit_instance;
     }
     var every = d.hh('every', 0.0);
     var tick = new Data$start$tick$1(name, every);
     // Inline function 'kotlin.collections.set' call
-    $this.zp_1.t4(name, tick);
+    $this.aq_1.t4(name, tick);
     Platform_getInstance().fg(tick);
   }
   function stop($this, name) {
-    var tmp0_safe_receiver = $this.zp_1.u4(name);
+    var tmp0_safe_receiver = $this.aq_1.u4(name);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -14854,7 +14854,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       Platform_getInstance().si(tmp0_safe_receiver);
     }
-    var tmp1_safe_receiver = $this.aq_1.u4(name);
+    var tmp1_safe_receiver = $this.bq_1.u4(name);
     if (tmp1_safe_receiver == null)
       null;
     else {
@@ -14865,14 +14865,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
   }
   function stopAll($this) {
-    var _iterator__ex2g4s = toList_0($this.zp_1.x1()).g();
+    var _iterator__ex2g4s = toList_0($this.aq_1.x1()).g();
     while (_iterator__ex2g4s.h()) {
       var n = _iterator__ex2g4s.i();
       stop($this, n);
     }
   }
   function fetch($this, name, onlyIfDifferent) {
-    var tmp0_elvis_lhs = $this.xp_1.yg(name);
+    var tmp0_elvis_lhs = $this.yp_1.yg(name);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -14884,10 +14884,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$6;
     $l$block: {
       // Inline function 'io.baldwin.pane.ml.Deps.track' call
-      var prev = Deps_instance.es(r);
+      var prev = Deps_instance.fs(r);
       try {
         // Inline function 'io.baldwin.pane.ml.Data.fetch.<anonymous>' call
-        var ok = !d.jh('when') || Expr_getInstance().mq(Values_getInstance().pq(d.ca('when'), Data_getInstance().iq_1));
+        var ok = !d.jh('when') || Expr_getInstance().nq(Values_getInstance().qq(d.ca('when'), Data_getInstance().jq_1));
         var tmp_0;
         if (!ok) {
           tmp_0 = null;
@@ -14911,7 +14911,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           } else if (d.jh('ws')) {
             tmp_1 = resolveDates(Data_getInstance(), ev(Data_getInstance(), d.dg('ws')));
           } else if (d.jh('http')) {
-            var tmp_7 = (new JSONObject()).nf('http', Expr_getInstance().sn(Values_getInstance().pq(d.ca('http'), Data_getInstance().iq_1)));
+            var tmp_7 = (new JSONObject()).nf('http', Expr_getInstance().sn(Values_getInstance().qq(d.ca('http'), Data_getInstance().jq_1)));
             var tmp2_safe_receiver = d.yg('headers');
             var tmp_8;
             if (tmp2_safe_receiver == null) {
@@ -14932,8 +14932,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
           // Inline function 'io.baldwin.pane.ml.Data.fetch.<anonymous>.<anonymous>' call
           if (!(this_0 == null) && d.jh('key')) {
             // Inline function 'kotlin.collections.set' call
-            var this_1 = Data_getInstance().gq_1;
-            var value = Expr_getInstance().sn(Values_getInstance().pq(d.ca('key'), Data_getInstance().iq_1));
+            var this_1 = Data_getInstance().hq_1;
+            var value = Expr_getInstance().sn(Values_getInstance().qq(d.ca('key'), Data_getInstance().jq_1));
             this_1.t4(name, value);
           }
           tmp_0 = this_0;
@@ -14941,7 +14941,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp$ret$6 = to(ok, tmp_0);
         break $l$block;
       }finally {
-        Deps_instance.es(prev);
+        Deps_instance.fs(prev);
       }
     }
     var ok_0 = tmp$ret$6.ob();
@@ -14966,7 +14966,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp_10;
         if (startsWith(element, '@data:')) {
           // Inline function 'kotlin.collections.contains' call
-          var this_2 = Data_getInstance().zp_1;
+          var this_2 = Data_getInstance().aq_1;
           // Inline function 'kotlin.text.substring' call
           // Inline function 'kotlin.js.asDynamic' call
           // Inline function 'kotlin.collections.containsKey' call
@@ -14984,7 +14984,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var newDeps = tmp$ret$7;
     // Inline function 'kotlin.collections.set' call
-    $this.cq_1.t4(name, r);
+    $this.dq_1.t4(name, r);
     if (newDeps) {
       var tmp_11 = Platform_getInstance();
       var tmp_12 = Data$fetch$lambda;
@@ -14996,7 +14996,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (!isHttp && !Ha_getInstance().oe_1)
       return Unit_instance;
     var tmp_13 = msg.toString();
-    var tmp1_safe_receiver = $this.gq_1.w1(name);
+    var tmp1_safe_receiver = $this.hq_1.w1(name);
     var tmp_14;
     if (tmp1_safe_receiver == null) {
       tmp_14 = null;
@@ -15008,24 +15008,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp2_elvis_lhs = tmp_14;
     var text = tmp_13 + (tmp2_elvis_lhs == null ? '' : tmp2_elvis_lhs);
-    if (onlyIfDifferent && $this.dq_1.w1(name) === text)
+    if (onlyIfDifferent && $this.eq_1.w1(name) === text)
       return Unit_instance;
     var keep = d.nm('keep', 0);
-    if (keep > 0 && !($this.dq_1.w1(name) === text)) {
+    if (keep > 0 && !($this.eq_1.w1(name) === text)) {
       // Inline function 'kotlin.collections.set' call
-      var this_3 = $this.yp_1;
-      var tmp3_safe_receiver = $this.eq_1.w1(name);
+      var this_3 = $this.zp_1;
+      var tmp3_safe_receiver = $this.fq_1.w1(name);
       var value_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.w1(text);
       this_3.t4(name, value_0);
     }
     // Inline function 'kotlin.collections.set' call
-    $this.dq_1.t4(name, text);
+    $this.eq_1.t4(name, text);
     // Inline function 'kotlin.collections.set' call
-    var this_4 = $this.bq_1;
+    var this_4 = $this.cq_1;
     var value_1 = wallClock();
     this_4.t4(name, value_1);
-    $this.fq_1.f(name);
-    var tmp4_safe_receiver = $this.hq_1;
+    $this.gq_1.f(name);
+    var tmp4_safe_receiver = $this.iq_1;
     if (tmp4_safe_receiver == null)
       null;
     else
@@ -15046,7 +15046,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         result.t4(element_0, tmp$ret$15);
       }
       var tmp_17 = result;
-      tmp_15.xs(tmp_16, tmp_17, Data$fetch$lambda_0(name, msg, text, keep));
+      tmp_15.ys(tmp_16, tmp_17, Data$fetch$lambda_0(name, msg, text, keep));
       return Unit_instance;
     }
     var tmp_18 = Ha_getInstance();
@@ -15057,7 +15057,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return fetch($this, name, onlyIfDifferent);
   }
   function ev($this, o) {
-    var tmp = Actions_getInstance().kp(Values_getInstance().hp(o, $this.iq_1));
+    var tmp = Actions_getInstance().lp(Values_getInstance().ip(o, $this.jq_1));
     var tmp0_elvis_lhs = tmp instanceof JSONObject ? tmp : null;
     return tmp0_elvis_lhs == null ? new JSONObject() : tmp0_elvis_lhs;
   }
@@ -15120,21 +15120,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function set($this, name, v) {
     // Inline function 'kotlin.collections.set' call
-    $this.yp_1.t4(name, v);
-    var tmp0_safe_receiver = $this.hq_1;
+    $this.zp_1.t4(name, v);
+    var tmp0_safe_receiver = $this.iq_1;
     if (tmp0_safe_receiver == null)
       null;
     else
       tmp0_safe_receiver(setOf('@data:' + name));
   }
   function sam$io_baldwin_pane_Runnable$0_7(function_0) {
-    this.ys_1 = function_0;
+    this.zs_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_7).ng = function () {
-    return this.ys_1();
+    return this.zs_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_7).s2 = function () {
-    return this.ys_1;
+    return this.zs_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_7).equals = function (other) {
     var tmp;
@@ -15155,13 +15155,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_8(function_0) {
-    this.zs_1 = function_0;
+    this.at_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_8).ng = function () {
-    return this.zs_1();
+    return this.at_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_8).s2 = function () {
-    return this.zs_1;
+    return this.at_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_8).equals = function (other) {
     var tmp;
@@ -15182,11 +15182,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function fetch$done($name, text, keep, v, failed) {
-    if (!(Data_getInstance().dq_1.w1($name) === text))
+    if (!(Data_getInstance().eq_1.w1($name) === text))
       return Unit_instance;
-    Data_getInstance().fq_1.z1($name);
+    Data_getInstance().gq_1.z1($name);
     if (failed) {
-      var tmp0_safe_receiver = Data_getInstance().hq_1;
+      var tmp0_safe_receiver = Data_getInstance().iq_1;
       if (tmp0_safe_receiver == null)
         null;
       else
@@ -15196,7 +15196,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (keep > 0) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.collections.getOrPut' call
-      var this_0 = Data_getInstance().eq_1;
+      var this_0 = Data_getInstance().fq_1;
       var value = this_0.w1($name);
       var tmp;
       if (value == null) {
@@ -15228,11 +15228,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return function (res) {
       var tmp;
       if (!res.th('success')) {
-        Data_getInstance().fq_1.z1($name);
+        Data_getInstance().gq_1.z1($name);
         var tmp_0 = Platform_getInstance().sf_1;
         var tmp0_safe_receiver = res.yg('error');
         tmp_0("feed '" + $name + "' failed: " + (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.mf('message')));
-        var tmp1_safe_receiver = Data_getInstance().hq_1;
+        var tmp1_safe_receiver = Data_getInstance().iq_1;
         if (tmp1_safe_receiver == null)
           null;
         else
@@ -15244,10 +15244,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Data$start$lambda_0($name) {
     return function (ev) {
-      Data_getInstance().fq_1.z1($name);
+      Data_getInstance().gq_1.z1($name);
       if (ev.jh('error')) {
         Platform_getInstance().sf_1("feed '" + $name + "': " + ev.mf('error'));
-        var tmp0_safe_receiver = Data_getInstance().hq_1;
+        var tmp0_safe_receiver = Data_getInstance().iq_1;
         if (tmp0_safe_receiver == null)
           null;
         else
@@ -15295,17 +15295,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     };
   }
   function Data$start$tick$1($name, $every) {
-    this.at_1 = $name;
-    this.bt_1 = $every;
+    this.bt_1 = $name;
+    this.ct_1 = $every;
   }
   protoOf(Data$start$tick$1).ng = function () {
-    fetch$default(Data_getInstance(), this.at_1);
-    if (this.bt_1 > 0) {
-      Platform_getInstance().eg(numberToLong(this.bt_1 * 1000), this);
+    fetch$default(Data_getInstance(), this.bt_1);
+    if (this.ct_1 > 0) {
+      Platform_getInstance().eg(numberToLong(this.ct_1 * 1000), this);
     }
   };
   function Data$fetch$lambda() {
-    Data_getInstance().ct(Data_getInstance().jq_1);
+    Data_getInstance().dt(Data_getInstance().kq_1);
     return Unit_instance;
   }
   function Data$fetch$lambda_0($name, $msg, $text, $keep) {
@@ -15368,47 +15368,47 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Data() {
     Data_instance = this;
-    this.xp_1 = new JSONObject();
-    this.yp_1 = HashMap_init_$Create$();
+    this.yp_1 = new JSONObject();
     this.zp_1 = HashMap_init_$Create$();
     this.aq_1 = HashMap_init_$Create$();
     this.bq_1 = HashMap_init_$Create$();
     this.cq_1 = HashMap_init_$Create$();
     this.dq_1 = HashMap_init_$Create$();
     this.eq_1 = HashMap_init_$Create$();
-    this.fq_1 = HashSet_init_$Create$();
-    this.gq_1 = HashMap_init_$Create$();
-    this.hq_1 = null;
+    this.fq_1 = HashMap_init_$Create$();
+    this.gq_1 = HashSet_init_$Create$();
+    this.hq_1 = HashMap_init_$Create$();
     this.iq_1 = null;
-    this.jq_1 = emptySet();
+    this.jq_1 = null;
+    this.kq_1 = emptySet();
   }
-  protoOf(Data).dt = function (doc) {
+  protoOf(Data).et = function (doc) {
     stopAll(this);
     var tmp = this;
-    tmp.xp_1 = doc == null ? new JSONObject() : doc;
-    this.yp_1.j4();
-    this.eq_1.j4();
-    this.dq_1.j4();
+    tmp.yp_1 = doc == null ? new JSONObject() : doc;
+    this.zp_1.j4();
     this.fq_1.j4();
+    this.eq_1.j4();
+    this.gq_1.j4();
   };
-  protoOf(Data).sr = function (name) {
-    Deps_instance.fr('@data:' + name);
-    return this.yp_1.w1(name);
+  protoOf(Data).tr = function (name) {
+    Deps_instance.gr('@data:' + name);
+    return this.zp_1.w1(name);
   };
-  protoOf(Data).mr = function (name) {
-    Deps_instance.fr('@data:' + name);
-    return this.fq_1.q(name);
+  protoOf(Data).nr = function (name) {
+    Deps_instance.gr('@data:' + name);
+    return this.gq_1.q(name);
   };
-  protoOf(Data).kq = function (name) {
+  protoOf(Data).lq = function (name) {
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
-    var this_0 = this.zp_1;
+    var this_0 = this.aq_1;
     if ((isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).u1(name)) {
       fetch$default(this, name);
     }
   };
-  protoOf(Data).ct = function (names) {
-    this.jq_1 = names;
+  protoOf(Data).dt = function (names) {
+    this.kq_1 = names;
     var all = HashSet_init_$Create$_0(names);
     var grew = true;
     while (grew) {
@@ -15416,7 +15416,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var _iterator__ex2g4s = toList_0(all).g();
       while (_iterator__ex2g4s.h()) {
         var n = _iterator__ex2g4s.i();
-        var tmp0_safe_receiver = this.cq_1.w1(n);
+        var tmp0_safe_receiver = this.dq_1.w1(n);
         if (tmp0_safe_receiver == null)
           null;
         else {
@@ -15440,7 +15440,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
       }
     }
-    var _iterator__ex2g4s_0 = toList_0(this.zp_1.x1()).g();
+    var _iterator__ex2g4s_0 = toList_0(this.aq_1.x1()).g();
     while (_iterator__ex2g4s_0.h()) {
       var n_0 = _iterator__ex2g4s_0.i();
       if (!all.q(n_0)) {
@@ -15453,9 +15453,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_0;
       // Inline function 'kotlin.collections.contains' call
       // Inline function 'kotlin.collections.containsKey' call
-      var this_0 = this.zp_1;
+      var this_0 = this.aq_1;
       if (!(isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).u1(n_1)) {
-        tmp_0 = this.xp_1.jh(n_1);
+        tmp_0 = this.yp_1.jh(n_1);
       } else {
         tmp_0 = false;
       }
@@ -15464,7 +15464,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
   };
-  protoOf(Data).et = function (names) {
+  protoOf(Data).ft = function (names) {
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.flatMapTo' call
     var destination = ArrayList_init_$Create$();
@@ -15472,7 +15472,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Data.triggerEntities.<anonymous>' call
-      var tmp0_safe_receiver = Data_getInstance().xp_1.yg(element);
+      var tmp0_safe_receiver = Data_getInstance().yp_1.yg(element);
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.lh('on');
       var tmp;
       if (tmp1_safe_receiver == null) {
@@ -15505,11 +15505,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return toSet_0(destination);
   };
-  protoOf(Data).ft = function (ids) {
-    var _iterator__ex2g4s = this.zp_1.x1().g();
+  protoOf(Data).gt = function (ids) {
+    var _iterator__ex2g4s = this.aq_1.x1().g();
     $l$loop: while (_iterator__ex2g4s.h()) {
       var n = _iterator__ex2g4s.i();
-      var tmp0_safe_receiver = this.xp_1.yg(n);
+      var tmp0_safe_receiver = this.yp_1.yg(n);
       var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.lh('on');
       var tmp;
       if (tmp1_elvis_lhs == null) {
@@ -15550,7 +15550,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       if (tmp$ret$0) {
         var tmp_1 = wallClock();
-        var tmp2_elvis_lhs = this.bq_1.w1(n);
+        var tmp2_elvis_lhs = this.cq_1.w1(n);
         var since = tmp_1.i2(tmp2_elvis_lhs == null ? new Long(0, 0) : tmp2_elvis_lhs);
         if (since.x(new Long(10000, 0)) > 0) {
           fetch$default(this, n);
@@ -15563,11 +15563,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
   };
-  protoOf(Data).gt = function (keys) {
-    var _iterator__ex2g4s = toList_0(this.zp_1.x1()).g();
+  protoOf(Data).ht = function (keys) {
+    var _iterator__ex2g4s = toList_0(this.aq_1.x1()).g();
     $l$loop: while (_iterator__ex2g4s.h()) {
       var n = _iterator__ex2g4s.i();
-      var tmp1_safe_receiver = this.cq_1.w1(n);
+      var tmp1_safe_receiver = this.dq_1.w1(n);
       var tmp;
       if (tmp1_safe_receiver == null) {
         tmp = null;
@@ -15599,7 +15599,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp = tmp$ret$0;
       }
       if (tmp === true) {
-        var tmp0_elvis_lhs = this.xp_1.yg(n);
+        var tmp0_elvis_lhs = this.yp_1.yg(n);
         var tmp_1;
         if (tmp0_elvis_lhs == null) {
           continue $l$loop;
@@ -15608,7 +15608,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
         var d = tmp_1;
         if (d.jh('feed')) {
-          if (!(feedMsg(this, d).toString() === this.dq_1.w1(n))) {
+          if (!(feedMsg(this, d).toString() === this.eq_1.w1(n))) {
             stop(this, n);
             start(this, n);
           }
@@ -15618,8 +15618,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
   };
-  protoOf(Data).ht = function () {
-    var _iterator__ex2g4s = toList_0(this.zp_1.x1()).g();
+  protoOf(Data).it = function () {
+    var _iterator__ex2g4s = toList_0(this.aq_1.x1()).g();
     while (_iterator__ex2g4s.h()) {
       var n = _iterator__ex2g4s.i();
       stop(this, n);
@@ -15633,13 +15633,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Data_instance;
   }
   function sam$io_baldwin_pane_ml_Ev$0(function_0) {
-    this.it_1 = function_0;
+    this.jt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0).jt = function (s) {
-    return this.it_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0).kt = function (s) {
+    return this.jt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0).s2 = function () {
-    return this.it_1;
+    return this.jt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0).equals = function (other) {
     var tmp;
@@ -15660,13 +15660,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_0(function_0) {
-    this.kt_1 = function_0;
+    this.lt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_0).jt = function (s) {
-    return this.kt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_0).kt = function (s) {
+    return this.lt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_0).s2 = function () {
-    return this.kt_1;
+    return this.lt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_0).equals = function (other) {
     var tmp;
@@ -15687,13 +15687,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_1(function_0) {
-    this.lt_1 = function_0;
+    this.mt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_1).jt = function (s) {
-    return this.lt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_1).kt = function (s) {
+    return this.mt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_1).s2 = function () {
-    return this.lt_1;
+    return this.mt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_1).equals = function (other) {
     var tmp;
@@ -15714,13 +15714,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_2(function_0) {
-    this.mt_1 = function_0;
+    this.nt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_2).jt = function (s) {
-    return this.mt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_2).kt = function (s) {
+    return this.nt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_2).s2 = function () {
-    return this.mt_1;
+    return this.nt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_2).equals = function (other) {
     var tmp;
@@ -15741,13 +15741,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_3(function_0) {
-    this.nt_1 = function_0;
+    this.ot_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_3).jt = function (s) {
-    return this.nt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_3).kt = function (s) {
+    return this.ot_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_3).s2 = function () {
-    return this.nt_1;
+    return this.ot_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_3).equals = function (other) {
     var tmp;
@@ -15768,13 +15768,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_4(function_0) {
-    this.ot_1 = function_0;
+    this.pt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_4).jt = function (s) {
-    return this.ot_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_4).kt = function (s) {
+    return this.pt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_4).s2 = function () {
-    return this.ot_1;
+    return this.pt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_4).equals = function (other) {
     var tmp;
@@ -15795,13 +15795,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_5(function_0) {
-    this.pt_1 = function_0;
+    this.qt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_5).jt = function (s) {
-    return this.pt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_5).kt = function (s) {
+    return this.qt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_5).s2 = function () {
-    return this.pt_1;
+    return this.qt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_5).equals = function (other) {
     var tmp;
@@ -15822,13 +15822,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_6(function_0) {
-    this.qt_1 = function_0;
+    this.rt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_6).jt = function (s) {
-    return this.qt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_6).kt = function (s) {
+    return this.rt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_6).s2 = function () {
-    return this.qt_1;
+    return this.rt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_6).equals = function (other) {
     var tmp;
@@ -15849,13 +15849,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_7(function_0) {
-    this.rt_1 = function_0;
+    this.st_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_7).jt = function (s) {
-    return this.rt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_7).kt = function (s) {
+    return this.st_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_7).s2 = function () {
-    return this.rt_1;
+    return this.st_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_7).equals = function (other) {
     var tmp;
@@ -15876,13 +15876,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_8(function_0) {
-    this.st_1 = function_0;
+    this.tt_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_8).jt = function (s) {
-    return this.st_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_8).kt = function (s) {
+    return this.tt_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_8).s2 = function () {
-    return this.st_1;
+    return this.tt_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_8).equals = function (other) {
     var tmp;
@@ -15903,13 +15903,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_ml_Ev$0_9(function_0) {
-    this.tt_1 = function_0;
+    this.ut_1 = function_0;
   }
-  protoOf(sam$io_baldwin_pane_ml_Ev$0_9).jt = function (s) {
-    return this.tt_1(s);
+  protoOf(sam$io_baldwin_pane_ml_Ev$0_9).kt = function (s) {
+    return this.ut_1(s);
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_9).s2 = function () {
-    return this.tt_1;
+    return this.ut_1;
   };
   protoOf(sam$io_baldwin_pane_ml_Ev$0_9).equals = function (other) {
     var tmp;
@@ -15931,41 +15931,41 @@ if (typeof String.prototype.startsWith === 'undefined') {
   };
   function Expr$Parser$ternary$lambda($c, $a, $b) {
     return function (it) {
-      return Expr_getInstance().mq($c.jt(it)) ? $a.jt(it) : $b.jt(it);
+      return Expr_getInstance().nq($c.kt(it)) ? $a.kt(it) : $b.kt(it);
     };
   }
   function Expr$Parser$nullish$lambda($a, $r) {
     return function (it) {
-      var tmp0_elvis_lhs = $a.jt(it);
-      return tmp0_elvis_lhs == null ? $r.jt(it) : tmp0_elvis_lhs;
+      var tmp0_elvis_lhs = $a.kt(it);
+      return tmp0_elvis_lhs == null ? $r.kt(it) : tmp0_elvis_lhs;
     };
   }
   function Expr$Parser$or$lambda($a, $r) {
     return function (it) {
-      var v = $a.jt(it);
-      return Expr_getInstance().mq(v) ? v : $r.jt(it);
+      var v = $a.kt(it);
+      return Expr_getInstance().nq(v) ? v : $r.kt(it);
     };
   }
   function Expr$Parser$and$lambda($a, $r) {
     return function (it) {
-      var v = $a.jt(it);
-      return !Expr_getInstance().mq(v) ? v : $r.jt(it);
+      var v = $a.kt(it);
+      return !Expr_getInstance().nq(v) ? v : $r.kt(it);
     };
   }
   function Expr$Parser$eq$lambda($a, $r) {
     return function (it) {
-      return Expr_getInstance().rh($a.jt(it), $r.jt(it));
+      return Expr_getInstance().rh($a.kt(it), $r.kt(it));
     };
   }
   function Expr$Parser$eq$lambda_0($a, $r) {
     return function (it) {
-      return !Expr_getInstance().rh($a.jt(it), $r.jt(it));
+      return !Expr_getInstance().rh($a.kt(it), $r.kt(it));
     };
   }
   function Expr$Parser$cmp$lambda($a, $r, $op) {
     return function (it) {
-      var x = $a.jt(it);
-      var y = $r.jt(it);
+      var x = $a.kt(it);
+      var y = $r.kt(it);
       var tmp;
       var tmp_0;
       if (!(x == null) ? typeof x === 'string' : false) {
@@ -15976,7 +15976,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       if (tmp_0) {
         tmp = compareTo(x, y);
       } else {
-        tmp = Expr_getInstance().lp(x) - Expr_getInstance().lp(y);
+        tmp = Expr_getInstance().mp(x) - Expr_getInstance().mp(y);
       }
       var c = tmp;
       var tmp_1;
@@ -16003,8 +16003,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Expr$Parser$add$lambda($a, $r) {
     return function (it) {
-      var x = $a.jt(it);
-      var y = $r.jt(it);
+      var x = $a.kt(it);
+      var y = $r.kt(it);
       var tmp;
       var tmp_0;
       if (!(x == null) ? typeof x === 'string' : false) {
@@ -16015,58 +16015,58 @@ if (typeof String.prototype.startsWith === 'undefined') {
       if (tmp_0) {
         tmp = Expr_getInstance().sn(x) + Expr_getInstance().sn(y);
       } else {
-        tmp = Expr_getInstance().lp(x) + Expr_getInstance().lp(y);
+        tmp = Expr_getInstance().mp(x) + Expr_getInstance().mp(y);
       }
       return tmp;
     };
   }
   function Expr$Parser$add$lambda_0($a, $r) {
     return function (it) {
-      return Expr_getInstance().lp($a.jt(it)) - Expr_getInstance().lp($r.jt(it));
+      return Expr_getInstance().mp($a.kt(it)) - Expr_getInstance().mp($r.kt(it));
     };
   }
   function Expr$Parser$mul$lambda($a, $r) {
     return function (it) {
-      return Expr_getInstance().lp($a.jt(it)) * Expr_getInstance().lp($r.jt(it));
+      return Expr_getInstance().mp($a.kt(it)) * Expr_getInstance().mp($r.kt(it));
     };
   }
   function Expr$Parser$mul$lambda_0($a, $r) {
     return function (it) {
-      return Expr_getInstance().lp($a.jt(it)) / Expr_getInstance().lp($r.jt(it));
+      return Expr_getInstance().mp($a.kt(it)) / Expr_getInstance().mp($r.kt(it));
     };
   }
   function Expr$Parser$mul$lambda_1($a, $r) {
     return function (it) {
-      return Expr_getInstance().lp($a.jt(it)) % Expr_getInstance().lp($r.jt(it));
+      return Expr_getInstance().mp($a.kt(it)) % Expr_getInstance().mp($r.kt(it));
     };
   }
   function Expr$Parser$unary$lambda($e) {
     return function (it) {
-      return !Expr_getInstance().mq($e.jt(it));
+      return !Expr_getInstance().nq($e.kt(it));
     };
   }
   function Expr$Parser$unary$lambda_0($e) {
     return function (it) {
-      return -Expr_getInstance().lp($e.jt(it));
+      return -Expr_getInstance().mp($e.kt(it));
     };
   }
   function Expr$Parser$postfix$lambda($o, $n) {
     return function (it) {
-      return Expr_getInstance().ut($o.jt(it), $n);
+      return Expr_getInstance().vt($o.kt(it), $n);
     };
   }
   function Expr$Parser$postfix$lambda_0($o, $k) {
     return function (it) {
-      return Expr_getInstance().ut($o.jt(it), $k.jt(it));
+      return Expr_getInstance().vt($o.kt(it), $k.kt(it));
     };
   }
   function Expr$Parser$postfix$lambda_1($o, this$0, $args) {
     return function (sc) {
-      var tmp = $o.jt(sc);
+      var tmp = $o.kt(sc);
       var tmp0_elvis_lhs = tmp instanceof Lambda ? tmp : null;
       var tmp_0;
       if (tmp0_elvis_lhs == null) {
-        throw new ExprError('not a function in: ' + this$0.vt_1);
+        throw new ExprError('not a function in: ' + this$0.wt_1);
       } else {
         tmp_0 = tmp0_elvis_lhs;
       }
@@ -16079,10 +16079,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Parser.postfix.<anonymous>.<anonymous>' call
-        var tmp$ret$0 = item.jt(sc);
+        var tmp$ret$0 = item.kt(sc);
         destination.f(tmp$ret$0);
       }
-      return tmp_1.vr(destination);
+      return tmp_1.wr(destination);
     };
   }
   function Expr$Parser$primary$lambda($ps, $body) {
@@ -16111,7 +16111,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var _iterator__ex2g4s = $parts.g();
       while (_iterator__ex2g4s.h()) {
         var p = _iterator__ex2g4s.i();
-        out.v7(Expr_getInstance().sn(p.jt(sc)));
+        out.v7(Expr_getInstance().sn(p.kt(sc)));
       }
       return out.toString();
     };
@@ -16132,7 +16132,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         index = tmp1 + 1 | 0;
         var j = checkIndexOverflow(tmp1);
         // Inline function 'kotlin.collections.set' call
-        var value = $vals.k(j).jt(sc);
+        var value = $vals.k(j).kt(sc);
         this_0.t4(item, value);
       }
       return this_0;
@@ -16148,7 +16148,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Parser.primary.<anonymous>.<anonymous>' call
-        var tmp$ret$0 = item.jt(s);
+        var tmp$ret$0 = item.kt(s);
         destination.f(tmp$ret$0);
       }
       return destination;
@@ -16183,7 +16183,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Parser.primary.<anonymous>.<anonymous>' call
-        var tmp$ret$0 = item.jt(sc);
+        var tmp$ret$0 = item.kt(sc);
         destination.f(tmp$ret$0);
       }
       return $f(destination);
@@ -16195,7 +16195,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp0_elvis_lhs = tmp instanceof Lambda ? tmp : null;
       var tmp_0;
       if (tmp0_elvis_lhs == null) {
-        throw new ExprError('unknown function ' + $name + '() in: ' + this$0.vt_1);
+        throw new ExprError('unknown function ' + $name + '() in: ' + this$0.wt_1);
       } else {
         tmp_0 = tmp0_elvis_lhs;
       }
@@ -16208,10 +16208,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var item = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Parser.primary.<anonymous>.<anonymous>' call
-        var tmp$ret$0 = item.jt(sc);
+        var tmp$ret$0 = item.kt(sc);
         destination.f(tmp$ret$0);
       }
-      return tmp_1.vr(destination);
+      return tmp_1.wr(destination);
     };
   }
   function Expr$Parser$primary$lambda_13($name) {
@@ -16220,91 +16220,91 @@ if (typeof String.prototype.startsWith === 'undefined') {
     };
   }
   function Parser(s) {
-    this.vt_1 = s;
-    this.wt_1 = 0;
+    this.wt_1 = s;
+    this.xt_1 = 0;
   }
-  protoOf(Parser).zt = function () {
-    var e = this.au();
-    this.bu();
-    if (this.wt_1 < this.vt_1.length)
-      throw new ExprError("unexpected '" + toString(charSequenceGet(this.vt_1, this.wt_1)) + "' at " + this.wt_1 + ' in: ' + this.vt_1);
+  protoOf(Parser).au = function () {
+    var e = this.bu();
+    this.cu();
+    if (this.xt_1 < this.wt_1.length)
+      throw new ExprError("unexpected '" + toString(charSequenceGet(this.wt_1, this.xt_1)) + "' at " + this.xt_1 + ' in: ' + this.wt_1);
     return e;
   };
-  protoOf(Parser).bu = function () {
-    while (this.wt_1 < this.vt_1.length && isWhitespace(charSequenceGet(this.vt_1, this.wt_1))) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+  protoOf(Parser).cu = function () {
+    while (this.xt_1 < this.wt_1.length && isWhitespace(charSequenceGet(this.wt_1, this.xt_1))) {
+      this.xt_1 = this.xt_1 + 1 | 0;
     }
   };
-  protoOf(Parser).cu = function (t) {
-    this.bu();
-    return startsWith_0(this.vt_1, t, this.wt_1);
-  };
   protoOf(Parser).du = function (t) {
-    if (this.cu(t)) {
-      this.wt_1 = this.wt_1 + t.length | 0;
+    this.cu();
+    return startsWith_0(this.wt_1, t, this.xt_1);
+  };
+  protoOf(Parser).eu = function (t) {
+    if (this.du(t)) {
+      this.xt_1 = this.xt_1 + t.length | 0;
       return true;
     }
     return false;
   };
-  protoOf(Parser).eu = function (t) {
-    if (!this.du(t))
-      throw new ExprError("expected '" + t + "' at " + this.wt_1 + ' in: ' + this.vt_1);
+  protoOf(Parser).fu = function (t) {
+    if (!this.eu(t))
+      throw new ExprError("expected '" + t + "' at " + this.xt_1 + ' in: ' + this.wt_1);
   };
-  protoOf(Parser).au = function () {
-    var c = this.fu();
-    if (this.du('?')) {
-      var a = this.au();
-      this.eu(':');
-      var b = this.au();
+  protoOf(Parser).bu = function () {
+    var c = this.gu();
+    if (this.eu('?')) {
+      var a = this.bu();
+      this.fu(':');
+      var b = this.bu();
       var tmp = Expr$Parser$ternary$lambda(c, a, b);
       return new sam$io_baldwin_pane_ml_Ev$0(tmp);
     }
     return c;
   };
-  protoOf(Parser).fu = function () {
-    var l = this.gu();
-    while (this.cu('??')) {
-      this.wt_1 = this.wt_1 + 2 | 0;
+  protoOf(Parser).gu = function () {
+    var l = this.hu();
+    while (this.du('??')) {
+      this.xt_1 = this.xt_1 + 2 | 0;
       var a = l;
-      var r = this.gu();
+      var r = this.hu();
       var tmp = Expr$Parser$nullish$lambda(a, r);
       l = new sam$io_baldwin_pane_ml_Ev$0_0(tmp);
     }
     return l;
   };
-  protoOf(Parser).gu = function () {
-    var l = this.hu();
-    while (this.cu('||')) {
-      this.wt_1 = this.wt_1 + 2 | 0;
+  protoOf(Parser).hu = function () {
+    var l = this.iu();
+    while (this.du('||')) {
+      this.xt_1 = this.xt_1 + 2 | 0;
       var a = l;
-      var r = this.hu();
+      var r = this.iu();
       var tmp = Expr$Parser$or$lambda(a, r);
       l = new sam$io_baldwin_pane_ml_Ev$0_1(tmp);
     }
     return l;
   };
-  protoOf(Parser).hu = function () {
-    var l = this.iu();
-    while (this.cu('&&')) {
-      this.wt_1 = this.wt_1 + 2 | 0;
+  protoOf(Parser).iu = function () {
+    var l = this.ju();
+    while (this.du('&&')) {
+      this.xt_1 = this.xt_1 + 2 | 0;
       var a = l;
-      var r = this.iu();
+      var r = this.ju();
       var tmp = Expr$Parser$and$lambda(a, r);
       l = new sam$io_baldwin_pane_ml_Ev$0_2(tmp);
     }
     return l;
   };
-  protoOf(Parser).iu = function () {
-    var l = this.ju();
+  protoOf(Parser).ju = function () {
+    var l = this.ku();
     while (true) {
       var a = l;
       var tmp;
-      if (this.du('===') || this.du('==')) {
-        var r = this.ju();
+      if (this.eu('===') || this.eu('==')) {
+        var r = this.ku();
         var tmp_0 = Expr$Parser$eq$lambda(a, r);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_3(tmp_0);
-      } else if (this.du('!==') || this.du('!=')) {
-        var r_0 = this.ju();
+      } else if (this.eu('!==') || this.eu('!=')) {
+        var r_0 = this.ku();
         var tmp_1 = Expr$Parser$eq$lambda_0(a, r_0);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_3(tmp_1);
       } else {
@@ -16313,41 +16313,41 @@ if (typeof String.prototype.startsWith === 'undefined') {
       l = tmp;
     }
   };
-  protoOf(Parser).ju = function () {
-    var l = this.ku();
-    while (true) {
-      var a = l;
-      var tmp;
-      if (this.du('<=')) {
-        tmp = '<=';
-      } else if (this.du('>=')) {
-        tmp = '>=';
-      } else if (this.du('<')) {
-        tmp = '<';
-      } else if (this.du('>')) {
-        tmp = '>';
-      } else {
-        return l;
-      }
-      var op = tmp;
-      var r = this.ku();
-      var tmp_0 = Expr$Parser$cmp$lambda(a, r, op);
-      l = new sam$io_baldwin_pane_ml_Ev$0_4(tmp_0);
-    }
-  };
   protoOf(Parser).ku = function () {
     var l = this.lu();
     while (true) {
       var a = l;
       var tmp;
-      if (this.cu('+')) {
-        this.wt_1 = this.wt_1 + 1 | 0;
-        var r = this.lu();
+      if (this.eu('<=')) {
+        tmp = '<=';
+      } else if (this.eu('>=')) {
+        tmp = '>=';
+      } else if (this.eu('<')) {
+        tmp = '<';
+      } else if (this.eu('>')) {
+        tmp = '>';
+      } else {
+        return l;
+      }
+      var op = tmp;
+      var r = this.lu();
+      var tmp_0 = Expr$Parser$cmp$lambda(a, r, op);
+      l = new sam$io_baldwin_pane_ml_Ev$0_4(tmp_0);
+    }
+  };
+  protoOf(Parser).lu = function () {
+    var l = this.mu();
+    while (true) {
+      var a = l;
+      var tmp;
+      if (this.du('+')) {
+        this.xt_1 = this.xt_1 + 1 | 0;
+        var r = this.mu();
         var tmp_0 = Expr$Parser$add$lambda(a, r);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_5(tmp_0);
-      } else if (this.cu('-')) {
-        this.wt_1 = this.wt_1 + 1 | 0;
-        var r_0 = this.lu();
+      } else if (this.du('-')) {
+        this.xt_1 = this.xt_1 + 1 | 0;
+        var r_0 = this.mu();
         var tmp_1 = Expr$Parser$add$lambda_0(a, r_0);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_5(tmp_1);
       } else {
@@ -16356,24 +16356,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
       l = tmp;
     }
   };
-  protoOf(Parser).lu = function () {
-    var l = this.mu();
+  protoOf(Parser).mu = function () {
+    var l = this.nu();
     while (true) {
       var a = l;
       var tmp;
-      if (this.cu('*')) {
-        this.wt_1 = this.wt_1 + 1 | 0;
-        var r = this.mu();
+      if (this.du('*')) {
+        this.xt_1 = this.xt_1 + 1 | 0;
+        var r = this.nu();
         var tmp_0 = Expr$Parser$mul$lambda(a, r);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_6(tmp_0);
-      } else if (this.cu('/')) {
-        this.wt_1 = this.wt_1 + 1 | 0;
-        var r_0 = this.mu();
+      } else if (this.du('/')) {
+        this.xt_1 = this.xt_1 + 1 | 0;
+        var r_0 = this.nu();
         var tmp_1 = Expr$Parser$mul$lambda_0(a, r_0);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_6(tmp_1);
-      } else if (this.cu('%')) {
-        this.wt_1 = this.wt_1 + 1 | 0;
-        var r_1 = this.mu();
+      } else if (this.du('%')) {
+        this.xt_1 = this.xt_1 + 1 | 0;
+        var r_1 = this.nu();
         var tmp_2 = Expr$Parser$mul$lambda_1(a, r_1);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_6(tmp_2);
       } else {
@@ -16382,48 +16382,48 @@ if (typeof String.prototype.startsWith === 'undefined') {
       l = tmp;
     }
   };
-  protoOf(Parser).mu = function () {
+  protoOf(Parser).nu = function () {
     var tmp;
-    if (this.cu('!') && !this.cu('!=')) {
-      this.wt_1 = this.wt_1 + 1 | 0;
-      var e = this.mu();
+    if (this.du('!') && !this.du('!=')) {
+      this.xt_1 = this.xt_1 + 1 | 0;
+      var e = this.nu();
       var tmp_0 = Expr$Parser$unary$lambda(e);
       tmp = new sam$io_baldwin_pane_ml_Ev$0_7(tmp_0);
-    } else if (this.cu('-')) {
-      this.wt_1 = this.wt_1 + 1 | 0;
-      var e_0 = this.mu();
+    } else if (this.du('-')) {
+      this.xt_1 = this.xt_1 + 1 | 0;
+      var e_0 = this.nu();
       var tmp_1 = Expr$Parser$unary$lambda_0(e_0);
       tmp = new sam$io_baldwin_pane_ml_Ev$0_7(tmp_1);
     } else {
-      tmp = this.ou(this.nu());
+      tmp = this.pu(this.ou());
     }
     return tmp;
   };
-  protoOf(Parser).ou = function (base) {
+  protoOf(Parser).pu = function (base) {
     var e = base;
     while (true) {
       var o = e;
       var tmp;
-      if (this.du('.')) {
-        var n = this.pu();
+      if (this.eu('.')) {
+        var n = this.qu();
         var tmp_0 = Expr$Parser$postfix$lambda(o, n);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_8(tmp_0);
-      } else if (this.du('[')) {
-        var k = this.au();
-        this.eu(']');
+      } else if (this.eu('[')) {
+        var k = this.bu();
+        this.fu(']');
         var tmp_1 = Expr$Parser$postfix$lambda_0(o, k);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_8(tmp_1);
-      } else if (this.du('(')) {
+      } else if (this.eu('(')) {
         // Inline function 'kotlin.collections.mutableListOf' call
         var args = ArrayList_init_$Create$();
-        if (!this.du(')')) {
+        if (!this.eu(')')) {
           do {
             // Inline function 'kotlin.collections.plusAssign' call
-            var element = this.au();
+            var element = this.bu();
             args.f(element);
           }
-           while (this.du(','));
-          this.eu(')');
+           while (this.eu(','));
+          this.fu(')');
         }
         var tmp_2 = Expr$Parser$postfix$lambda_1(o, this, args);
         tmp = new sam$io_baldwin_pane_ml_Ev$0_8(tmp_2);
@@ -16433,34 +16433,34 @@ if (typeof String.prototype.startsWith === 'undefined') {
       e = tmp;
     }
   };
-  protoOf(Parser).pu = function () {
-    this.bu();
-    var st = this.wt_1;
-    while (this.wt_1 < this.vt_1.length && (isLetterOrDigit(charSequenceGet(this.vt_1, this.wt_1)) || charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(95) || charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(36))) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+  protoOf(Parser).qu = function () {
+    this.cu();
+    var st = this.xt_1;
+    while (this.xt_1 < this.wt_1.length && (isLetterOrDigit(charSequenceGet(this.wt_1, this.xt_1)) || charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(95) || charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(36))) {
+      this.xt_1 = this.xt_1 + 1 | 0;
     }
-    if (st === this.wt_1)
-      throw new ExprError('expected name at ' + this.wt_1 + ' in: ' + this.vt_1);
+    if (st === this.xt_1)
+      throw new ExprError('expected name at ' + this.xt_1 + ' in: ' + this.wt_1);
     // Inline function 'kotlin.text.substring' call
-    var this_0 = this.vt_1;
-    var endIndex = this.wt_1;
+    var this_0 = this.wt_1;
+    var endIndex = this.xt_1;
     // Inline function 'kotlin.js.asDynamic' call
     return this_0.substring(st, endIndex);
   };
-  protoOf(Parser).nu = function () {
-    this.bu();
-    if (this.wt_1 >= this.vt_1.length)
-      throw new ExprError('unexpected end in: ' + this.vt_1);
-    var c = charSequenceGet(this.vt_1, this.wt_1);
+  protoOf(Parser).ou = function () {
+    this.cu();
+    if (this.xt_1 >= this.wt_1.length)
+      throw new ExprError('unexpected end in: ' + this.wt_1);
+    var c = charSequenceGet(this.wt_1, this.xt_1);
     if (c === _Char___init__impl__6a9atx(40)) {
-      var tmp0_safe_receiver = Expr_getInstance().oh_1.n9(this.vt_1, this.wt_1);
+      var tmp0_safe_receiver = Expr_getInstance().oh_1.n9(this.wt_1, this.xt_1);
       if (tmp0_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        this.wt_1 = tmp0_safe_receiver.q9().bd_1 + 1 | 0;
-        var body = this.au();
+        this.xt_1 = tmp0_safe_receiver.q9().bd_1 + 1 | 0;
+        var body = this.bu();
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.map' call
         var this_0 = split(tmp0_safe_receiver.na().k(1), charArrayOf([_Char___init__impl__6a9atx(44)]));
@@ -16489,38 +16489,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp = Expr$Parser$primary$lambda(ps, body);
         return new sam$io_baldwin_pane_ml_Ev$0_9(tmp);
       }
-      this.wt_1 = this.wt_1 + 1 | 0;
-      var e = this.au();
-      this.eu(')');
+      this.xt_1 = this.xt_1 + 1 | 0;
+      var e = this.bu();
+      this.fu(')');
       return e;
     }
     if (c === _Char___init__impl__6a9atx(39) || c === _Char___init__impl__6a9atx(34)) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+      this.xt_1 = this.xt_1 + 1 | 0;
       var sb = StringBuilder_init_$Create$_0();
-      while (this.wt_1 < this.vt_1.length && !(charSequenceGet(this.vt_1, this.wt_1) === c)) {
-        if (charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(92) && (this.wt_1 + 1 | 0) < this.vt_1.length) {
-          this.wt_1 = this.wt_1 + 1 | 0;
+      while (this.xt_1 < this.wt_1.length && !(charSequenceGet(this.wt_1, this.xt_1) === c)) {
+        if (charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(92) && (this.xt_1 + 1 | 0) < this.wt_1.length) {
+          this.xt_1 = this.xt_1 + 1 | 0;
         }
-        sb.w7(charSequenceGet(this.vt_1, this.wt_1));
-        this.wt_1 = this.wt_1 + 1 | 0;
+        sb.w7(charSequenceGet(this.wt_1, this.xt_1));
+        this.xt_1 = this.xt_1 + 1 | 0;
       }
-      this.eu(toString(c));
+      this.fu(toString(c));
       var v = sb.toString();
       var tmp_0 = Expr$Parser$primary$lambda_0(v);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_0);
     }
     if (c === _Char___init__impl__6a9atx(96)) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+      this.xt_1 = this.xt_1 + 1 | 0;
       // Inline function 'kotlin.collections.mutableListOf' call
       var parts = ArrayList_init_$Create$();
       var sb_0 = StringBuilder_init_$Create$_0();
-      $l$loop_0: while (this.wt_1 < this.vt_1.length && !(charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(96))) {
-        if (charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(92) && (this.wt_1 + 1 | 0) < this.vt_1.length) {
-          sb_0.w7(charSequenceGet(this.vt_1, this.wt_1 + 1 | 0));
-          this.wt_1 = this.wt_1 + 2 | 0;
+      $l$loop_0: while (this.xt_1 < this.wt_1.length && !(charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(96))) {
+        if (charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(92) && (this.xt_1 + 1 | 0) < this.wt_1.length) {
+          sb_0.w7(charSequenceGet(this.wt_1, this.xt_1 + 1 | 0));
+          this.xt_1 = this.xt_1 + 2 | 0;
           continue $l$loop_0;
         }
-        if (startsWith_0(this.vt_1, '${', this.wt_1)) {
+        if (startsWith_0(this.wt_1, '${', this.xt_1)) {
           // Inline function 'kotlin.text.isNotEmpty' call
           if (charSequenceLength(sb_0) > 0) {
             var t = sb_0.toString();
@@ -16530,15 +16530,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
             parts.f(element_0);
             sb_0.u8();
           }
-          this.wt_1 = this.wt_1 + 2 | 0;
+          this.xt_1 = this.xt_1 + 2 | 0;
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_1 = this.au();
+          var element_1 = this.bu();
           parts.f(element_1);
-          this.eu('}');
+          this.fu('}');
           continue $l$loop_0;
         }
-        sb_0.w7(charSequenceGet(this.vt_1, this.wt_1));
-        this.wt_1 = this.wt_1 + 1 | 0;
+        sb_0.w7(charSequenceGet(this.wt_1, this.xt_1));
+        this.xt_1 = this.xt_1 + 1 | 0;
       }
       // Inline function 'kotlin.text.isNotEmpty' call
       if (charSequenceLength(sb_0) > 0) {
@@ -16548,88 +16548,88 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var element_2 = new sam$io_baldwin_pane_ml_Ev$0_9(tmp_2);
         parts.f(element_2);
       }
-      this.eu('`');
+      this.fu('`');
       var tmp_3 = Expr$Parser$primary$lambda_3(parts);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_3);
     }
     if (c === _Char___init__impl__6a9atx(123)) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+      this.xt_1 = this.xt_1 + 1 | 0;
       // Inline function 'kotlin.collections.mutableListOf' call
       var keys = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.mutableListOf' call
       var vals = ArrayList_init_$Create$();
-      if (!this.du('}')) {
+      if (!this.eu('}')) {
         do {
-          this.bu();
+          this.cu();
           var tmp_4;
-          if (charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(39) || charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(34)) {
-            var q = charSequenceGet(this.vt_1, this.wt_1);
-            this.wt_1 = this.wt_1 + 1 | 0;
-            var st = this.wt_1;
-            while (this.wt_1 < this.vt_1.length && !(charSequenceGet(this.vt_1, this.wt_1) === q)) {
-              this.wt_1 = this.wt_1 + 1 | 0;
+          if (charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(39) || charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(34)) {
+            var q = charSequenceGet(this.wt_1, this.xt_1);
+            this.xt_1 = this.xt_1 + 1 | 0;
+            var st = this.xt_1;
+            while (this.xt_1 < this.wt_1.length && !(charSequenceGet(this.wt_1, this.xt_1) === q)) {
+              this.xt_1 = this.xt_1 + 1 | 0;
             }
             // Inline function 'kotlin.also' call
             // Inline function 'kotlin.text.substring' call
-            var this_1 = this.vt_1;
-            var endIndex = this.wt_1;
+            var this_1 = this.wt_1;
+            var endIndex = this.xt_1;
             // Inline function 'kotlin.js.asDynamic' call
             var this_2 = this_1.substring(st, endIndex);
             // Inline function 'kotlin.contracts.contract' call
             // Inline function 'io.baldwin.pane.ml.Parser.primary.<anonymous>' call
-            this.wt_1 = this.wt_1 + 1 | 0;
+            this.xt_1 = this.xt_1 + 1 | 0;
             tmp_4 = this_2;
           } else {
-            tmp_4 = this.pu();
+            tmp_4 = this.qu();
           }
           var k = tmp_4;
-          this.eu(':');
+          this.fu(':');
           // Inline function 'kotlin.collections.plusAssign' call
           keys.f(k);
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_3 = this.au();
+          var element_3 = this.bu();
           vals.f(element_3);
         }
-         while (this.du(','));
-        this.eu('}');
+         while (this.eu(','));
+        this.fu('}');
       }
       var tmp_5 = Expr$Parser$primary$lambda_4(keys, vals);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_5);
     }
     if (c === _Char___init__impl__6a9atx(91)) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+      this.xt_1 = this.xt_1 + 1 | 0;
       // Inline function 'kotlin.collections.mutableListOf' call
       var items = ArrayList_init_$Create$();
-      if (!this.du(']')) {
+      if (!this.eu(']')) {
         do {
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_4 = this.au();
+          var element_4 = this.bu();
           items.f(element_4);
         }
-         while (this.du(','));
-        this.eu(']');
+         while (this.eu(','));
+        this.fu(']');
       }
       var tmp_6 = Expr$Parser$primary$lambda_5(items);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_6);
     }
-    if (isDigit(c) || (c === _Char___init__impl__6a9atx(46) && (this.wt_1 + 1 | 0) < this.vt_1.length && isDigit(charSequenceGet(this.vt_1, this.wt_1 + 1 | 0)))) {
-      var st_0 = this.wt_1;
-      while (this.wt_1 < this.vt_1.length && (isDigit(charSequenceGet(this.vt_1, this.wt_1)) || charSequenceGet(this.vt_1, this.wt_1) === _Char___init__impl__6a9atx(46))) {
-        this.wt_1 = this.wt_1 + 1 | 0;
+    if (isDigit(c) || (c === _Char___init__impl__6a9atx(46) && (this.xt_1 + 1 | 0) < this.wt_1.length && isDigit(charSequenceGet(this.wt_1, this.xt_1 + 1 | 0)))) {
+      var st_0 = this.xt_1;
+      while (this.xt_1 < this.wt_1.length && (isDigit(charSequenceGet(this.wt_1, this.xt_1)) || charSequenceGet(this.wt_1, this.xt_1) === _Char___init__impl__6a9atx(46))) {
+        this.xt_1 = this.xt_1 + 1 | 0;
       }
       // Inline function 'kotlin.text.substring' call
-      var this_3 = this.vt_1;
-      var endIndex_0 = this.wt_1;
+      var this_3 = this.wt_1;
+      var endIndex_0 = this.xt_1;
       // Inline function 'kotlin.js.asDynamic' call
       var tmp$ret$19 = this_3.substring(st_0, endIndex_0);
       var v_0 = toDouble(tmp$ret$19);
       var tmp_7 = Expr$Parser$primary$lambda_6(v_0);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_7);
     }
-    var name = this.pu();
-    if (this.cu('=>')) {
-      this.wt_1 = this.wt_1 + 2 | 0;
-      var body_0 = this.au();
+    var name = this.qu();
+    if (this.du('=>')) {
+      this.xt_1 = this.xt_1 + 2 | 0;
+      var body_0 = this.bu();
       var ps_0 = listOf(name);
       var tmp_8 = Expr$Parser$primary$lambda_7(ps_0, body_0);
       return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_8);
@@ -16645,20 +16645,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp_11 = Expr$Parser$primary$lambda_10;
         return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_11);
     }
-    if (this.cu('(')) {
-      this.wt_1 = this.wt_1 + 1 | 0;
+    if (this.du('(')) {
+      this.xt_1 = this.xt_1 + 1 | 0;
       // Inline function 'kotlin.collections.mutableListOf' call
       var args = ArrayList_init_$Create$();
-      if (!this.du(')')) {
+      if (!this.eu(')')) {
         do {
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_5 = this.au();
+          var element_5 = this.bu();
           args.f(element_5);
         }
-         while (this.du(','));
-        this.eu(')');
+         while (this.eu(','));
+        this.fu(')');
       }
-      var f = Builtins_getInstance().cs(name);
+      var f = Builtins_getInstance().ds(name);
       if (!(f == null)) {
         var tmp_12 = Expr$Parser$primary$lambda_11(f, args);
         return new sam$io_baldwin_pane_ml_Ev$0_9(tmp_12);
@@ -16674,14 +16674,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     this.oh_1 = Regex_init_$Create$_0('\\(\\s*((?:[A-Za-z_]\\w*\\s*(?:,\\s*[A-Za-z_]\\w*\\s*)*)?)\\)\\s*=>');
     this.ph_1 = HashMap_init_$Create$();
   }
-  protoOf(Expr).qu = function (src) {
+  protoOf(Expr).ru = function (src) {
     // Inline function 'kotlin.collections.getOrPut' call
     var this_0 = this.ph_1;
     var value = this_0.w1(src);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.ml.Expr.compile.<anonymous>' call
-      var answer = (new Parser(src)).zt();
+      var answer = (new Parser(src)).au();
       this_0.t4(src, answer);
       tmp = answer;
     } else {
@@ -16689,7 +16689,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(Expr).mq = function (v) {
+  protoOf(Expr).nq = function (v) {
     var tmp;
     if (v == null) {
       tmp = false;
@@ -16711,7 +16711,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(Expr).lp = function (v) {
+  protoOf(Expr).mp = function (v) {
     var tmp;
     if (v == null) {
       tmp = NaN;
@@ -16795,10 +16795,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = tmp_2;
     }
     if (tmp_0)
-      return this.lp(a) === this.lp(b);
+      return this.mp(a) === this.mp(b);
     return equals(a, b);
   };
-  protoOf(Expr).ut = function (o, k) {
+  protoOf(Expr).vt = function (o, k) {
     var tmp;
     if (o instanceof JSONObject) {
       // Inline function 'kotlin.let' call
@@ -16811,7 +16811,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.Expr.member.<anonymous>' call
-        var it_0 = o.rm(numberToInt(this.lp(k)));
+        var it_0 = o.rm(numberToInt(this.mp(k)));
         tmp = Expr_getInstance().qh(it_0);
       } else {
         if (!(o == null) ? isInterface(o, KtMap) : false) {
@@ -16820,7 +16820,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp = (isInterface(o, KtMap) ? o : THROW_CCE()).w1(key);
         } else {
           if (!(o == null) ? isInterface(o, KtList) : false) {
-            tmp = equals(k, 'length') ? o.j() : getOrNull_0(o, numberToInt(this.lp(k)));
+            tmp = equals(k, 'length') ? o.j() : getOrNull_0(o, numberToInt(this.mp(k)));
           } else {
             if (o instanceof Entity) {
               var tmp_0;
@@ -16888,36 +16888,36 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Expr_instance;
   }
   function Lambda(params, body, scope) {
-    this.gr_1 = params;
-    this.hr_1 = body;
-    this.ir_1 = scope;
+    this.hr_1 = params;
+    this.ir_1 = body;
+    this.jr_1 = scope;
   }
-  protoOf(Lambda).ur = function (arg, index) {
+  protoOf(Lambda).vr = function (arg, index) {
     var m = HashMap_init_$Create$_0(4);
     // Inline function 'kotlin.collections.set' call
     m.t4('i', index);
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!this.gr_1.l()) {
+    if (!this.hr_1.l()) {
       // Inline function 'kotlin.collections.set' call
-      var key = this.gr_1.k(0);
+      var key = this.hr_1.k(0);
       m.t4(key, arg);
     }
-    if (this.gr_1.j() > 1) {
+    if (this.hr_1.j() > 1) {
       // Inline function 'kotlin.collections.set' call
-      var key_0 = this.gr_1.k(1);
+      var key_0 = this.hr_1.k(1);
       m.t4(key_0, index);
     }
-    return this.hr_1.jt(new Scope(m, this.ir_1));
+    return this.ir_1.kt(new Scope(m, this.jr_1));
   };
-  protoOf(Lambda).jr = function (arg, index, $super) {
+  protoOf(Lambda).kr = function (arg, index, $super) {
     index = index === VOID ? 0 : index;
-    return $super === VOID ? this.ur(arg, index) : $super.ur.call(this, arg, index);
+    return $super === VOID ? this.vr(arg, index) : $super.vr.call(this, arg, index);
   };
-  protoOf(Lambda).vr = function (args) {
-    var m = HashMap_init_$Create$_0(this.gr_1.j() + 1 | 0);
+  protoOf(Lambda).wr = function (args) {
+    var m = HashMap_init_$Create$_0(this.hr_1.j() + 1 | 0);
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
-    var tmp0_iterator = this.gr_1.g();
+    var tmp0_iterator = this.hr_1.g();
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Lambda.callN.<anonymous>' call
@@ -16928,82 +16928,82 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var value = getOrNull_0(args, k);
       m.t4(item, value);
     }
-    return this.hr_1.jt(new Scope(m, this.ir_1));
+    return this.ir_1.kt(new Scope(m, this.jr_1));
   };
   function Scope(vars, parent) {
     parent = parent === VOID ? null : parent;
-    this.xt_1 = vars;
-    this.yt_1 = parent;
+    this.yt_1 = vars;
+    this.zt_1 = parent;
   }
   protoOf(Scope).jh = function (name) {
-    return this.xt_1.u1(name);
+    return this.yt_1.u1(name);
   };
-  protoOf(Scope).ru = function (name) {
-    return this.xt_1.w1(name);
+  protoOf(Scope).su = function (name) {
+    return this.yt_1.w1(name);
   };
   protoOf(Scope).ca = function (name) {
     var s = this;
     while (!(s == null)) {
       if (s.jh(name))
-        return s.ru(name);
-      s = s.yt_1;
+        return s.su(name);
+      s = s.zt_1;
     }
-    return Builtins_getInstance().bs(name);
+    return Builtins_getInstance().cs(name);
   };
   function LetScope(defs, parent) {
     Scope.call(this, emptyMap(), parent);
-    this.uu_1 = defs;
-    this.vu_1 = HashMap_init_$Create$();
-    this.wu_1 = new Long(-1, -1);
-    this.xu_1 = HashSet_init_$Create$();
+    this.vu_1 = defs;
+    this.wu_1 = HashMap_init_$Create$();
+    this.xu_1 = new Long(-1, -1);
+    this.yu_1 = HashSet_init_$Create$();
   }
   protoOf(LetScope).jh = function (name) {
-    return this.uu_1.jh(name);
+    return this.vu_1.jh(name);
   };
-  protoOf(LetScope).ru = function (name) {
-    if (!this.wu_1.equals(Gen_getInstance().yu_1)) {
-      this.vu_1.j4();
-      this.wu_1 = Gen_getInstance().yu_1;
+  protoOf(LetScope).su = function (name) {
+    if (!this.xu_1.equals(Gen_getInstance().zu_1)) {
+      this.wu_1.j4();
+      this.xu_1 = Gen_getInstance().zu_1;
     }
-    if (this.vu_1.u1(name))
-      return this.vu_1.w1(name);
-    if (!this.xu_1.f(name))
+    if (this.wu_1.u1(name))
+      return this.wu_1.w1(name);
+    if (!this.yu_1.f(name))
       return null;
     try {
-      var raw = this.uu_1.ca(name);
+      var raw = this.vu_1.ca(name);
       var tmp;
       if (typeof raw === 'string') {
-        tmp = Expr_getInstance().qu(removePrefix(raw, '=')).jt(this);
+        tmp = Expr_getInstance().ru(removePrefix(raw, '=')).kt(this);
       } else {
-        tmp = Values_getInstance().pq(raw, this);
+        tmp = Values_getInstance().qq(raw, this);
       }
       var v = tmp;
       // Inline function 'kotlin.collections.set' call
-      this.vu_1.t4(name, v);
+      this.wu_1.t4(name, v);
       return v;
     }finally {
-      this.xu_1.z1(name);
+      this.yu_1.z1(name);
     }
   };
   function DeferredScope(target) {
     Scope.call(this, emptyMap(), null);
-    this.bv_1 = target;
+    this.cv_1 = target;
   }
   protoOf(DeferredScope).jh = function (name) {
-    var s = this.bv_1();
+    var s = this.cv_1();
     while (!(s == null)) {
       if (s.jh(name))
         return true;
-      s = s.yt_1;
+      s = s.zt_1;
     }
     return false;
   };
-  protoOf(DeferredScope).ru = function (name) {
-    var s = this.bv_1();
+  protoOf(DeferredScope).su = function (name) {
+    var s = this.cv_1();
     while (!(s == null)) {
       if (s.jh(name))
-        return s.ru(name);
-      s = s.yt_1;
+        return s.su(name);
+      s = s.zt_1;
     }
     return null;
   };
@@ -17015,7 +17015,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Gen() {
     Gen_instance = this;
-    this.yu_1 = new Long(0, 0);
+    this.zu_1 = new Long(0, 0);
   }
   var Gen_instance;
   function Gen_getInstance() {
@@ -17024,18 +17024,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Gen_instance;
   }
   function scan($this) {
-    $this.gv_1 = true;
-    var want = HashSet_init_$Create$_0($this.fv_1);
-    $this.fv_1.j4();
+    $this.hv_1 = true;
+    var want = HashSet_init_$Create$_0($this.gv_1);
+    $this.gv_1.j4();
     var tmp = Platform_getInstance().zf_1;
     tmp(want, Icons$scan$lambda(want));
   }
   function Icons$scan$lambda($want) {
     return function (got) {
-      Icons_getInstance().dv_1.j5(got);
-      Icons_getInstance().ev_1.c1(minus($want, got.x1()));
-      Icons_getInstance().gv_1 = false;
-      var tmp0_safe_receiver = Icons_getInstance().hv_1;
+      Icons_getInstance().ev_1.j5(got);
+      Icons_getInstance().fv_1.c1(minus($want, got.x1()));
+      Icons_getInstance().hv_1 = false;
+      var tmp0_safe_receiver = Icons_getInstance().iv_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -17054,7 +17054,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       var tmp;
       // Inline function 'kotlin.collections.isNotEmpty' call
-      if (!Icons_getInstance().fv_1.l()) {
+      if (!Icons_getInstance().gv_1.l()) {
         scan(Icons_getInstance());
         tmp = Unit_instance;
       }
@@ -17063,16 +17063,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Icons() {
     Icons_instance = this;
-    this.cv_1 = new JSONObject();
-    this.dv_1 = HashMap_init_$Create$();
-    this.ev_1 = HashSet_init_$Create$();
-    this.fv_1 = LinkedHashSet_init_$Create$();
-    this.gv_1 = false;
-    this.hv_1 = null;
+    this.dv_1 = new JSONObject();
+    this.ev_1 = HashMap_init_$Create$();
+    this.fv_1 = HashSet_init_$Create$();
+    this.gv_1 = LinkedHashSet_init_$Create$();
+    this.hv_1 = false;
+    this.iv_1 = null;
   }
-  protoOf(Icons).iv = function (name) {
+  protoOf(Icons).jv = function (name) {
     // Inline function 'kotlin.takeIf' call
-    var this_0 = this.cv_1.mf(name);
+    var this_0 = this.dv_1.mf(name);
     // Inline function 'kotlin.contracts.contract' call
     var tmp;
     // Inline function 'io.baldwin.pane.ml.Icons.path.<anonymous>' call
@@ -17090,7 +17090,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       return tmp0_safe_receiver;
     }
-    var tmp1_safe_receiver = this.dv_1.w1(name);
+    var tmp1_safe_receiver = this.ev_1.w1(name);
     if (tmp1_safe_receiver == null)
       null;
     else {
@@ -17098,12 +17098,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       return tmp1_safe_receiver;
     }
-    if (this.ev_1.q(name) || !startsWith(name, 'mdi:'))
+    if (this.fv_1.q(name) || !startsWith(name, 'mdi:'))
       return null;
-    Deps_instance.fr('@icon:' + name);
+    Deps_instance.gr('@icon:' + name);
     // Inline function 'kotlin.collections.plusAssign' call
-    this.fv_1.f(name);
-    if (!this.gv_1) {
+    this.gv_1.f(name);
+    if (!this.hv_1) {
       scan(this);
     }
     return null;
@@ -17118,17 +17118,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.LayoutEngine.sized.<anonymous>' call
-    var it = n.ss(key);
+    var it = n.ts(key);
     return !(it == null) && !equals(it, 'fill');
   }
   function fixed($this, n, key, parentSize) {
-    var v = n.ss(key);
+    var v = n.ts(key);
     var tmp;
     if (isNumber(v)) {
-      tmp = Style_getInstance().ps(numberToDouble(v));
+      tmp = Style_getInstance().qs(numberToDouble(v));
     } else {
       if (!(v == null) ? typeof v === 'number' : false) {
-        tmp = Style_getInstance().ps(v);
+        tmp = Style_getInstance().qs(v);
       } else {
         if (!(v == null) ? typeof v === 'string' : false) {
           var tmp_0;
@@ -17160,19 +17160,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function measureNode($this, n, availW, availH, ts) {
-    n.nn_1 = n.jv('show', true);
+    n.nn_1 = n.kv('show', true);
     if (!n.nn_1) {
       n.jn_1 = 0.0;
       n.kn_1 = 0.0;
       return Unit_instance;
     }
     if (n.ym_1 === 'list') {
-      Lists_instance.lv(n);
+      Lists_instance.mv(n);
     }
-    var st = Style_getInstance().mv(n, ts);
+    var st = Style_getInstance().nv(n, ts);
     var fw = fixed($this, n, 'w', availW);
     var fh = fixed($this, n, 'h', availH);
-    var p = $this.nv(n);
+    var p = $this.ov(n);
     var maxW_0 = maxW($this, n);
     var tmp;
     if (fw == null) {
@@ -17190,25 +17190,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
       case 'clock':
         var tmp_0;
         if (n.ym_1 === 'clock') {
-          var tmp_1 = ensureNotNull(Builtins_getInstance().cs('time'))(listOf(n.pv('format', 'HH:mm')));
+          var tmp_1 = ensureNotNull(Builtins_getInstance().ds('time'))(listOf(n.qv('format', 'HH:mm')));
           tmp_0 = (!(tmp_1 == null) ? typeof tmp_1 === 'string' : false) ? tmp_1 : THROW_CCE();
         } else {
-          tmp_0 = n.ov('text');
+          tmp_0 = n.pv('text');
         }
 
         var s = tmp_0;
-        var l = Platform_getInstance().oi().qv(s, st, numberToInt(innerW), numberToInt(n.qs('lines', 0.0)));
+        var l = Platform_getInstance().oi().rv(s, st, numberToInt(innerW), numberToInt(n.rs('lines', 0.0)));
         n.mn_1 = l;
-        cw = l.rv();
-        ch = l.gj() + Platform_getInstance().oi().sv(st);
+        cw = l.sv();
+        ch = l.gj() + Platform_getInstance().oi().tv(st);
         break;
       case 'icon':
-        var s_0 = Style_getInstance().ps(n.qs('size', 24.0));
+        var s_0 = Style_getInstance().qs(n.rs('size', 24.0));
         cw = s_0;
         ch = s_0;
         break;
       case 'vector':
-        var s_1 = Style_getInstance().ps(n.qs('size', 24.0));
+        var s_1 = Style_getInstance().qs(n.rs('size', 24.0));
         cw = s_1;
         ch = s_1;
         break;
@@ -17248,12 +17248,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
         break;
       case 'input':
         cw = 0.0;
-        ch = Style_getInstance().ps(n.qs('size', 16.0)) * 1.5;
-        n.ov('hint');
+        ch = Style_getInstance().qs(n.rs('size', 16.0)) * 1.5;
+        n.pv('hint');
         break;
       case 'grid':
         var cols = colFractions($this, n);
-        var gap = Style_getInstance().ps(n.qs('gap', 0.0));
+        var gap = Style_getInstance().qs(n.rs('gap', 0.0));
         var colW = (innerW - gap * (cols.j() - 1 | 0)) / cols.j();
         // Inline function 'kotlin.let' call
 
@@ -17262,7 +17262,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
 
         var it = n.zm_1.hh('rowH', NaN);
-        var rowH = isNaN_0(it) ? null : Style_getInstance().ps(it);
+        var rowH = isNaN_0(it) ? null : Style_getInstance().qs(it);
         var col = 0;
         var rowMax = 0.0;
         var total = 0.0;
@@ -17270,7 +17270,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s = n.an_1.g();
         while (_iterator__ex2g4s.h()) {
           var c = _iterator__ex2g4s.i();
-          var span = coerceIn_0(numberToInt(c.qs('span', 1.0)), 1, cols.j());
+          var span = coerceIn_0(numberToInt(c.rs('span', 1.0)), 1, cols.j());
           if ((col + span | 0) > cols.j()) {
             var tmp_3 = total;
             total = tmp_3 + (rowH == null ? rowMax : rowH);
@@ -17279,7 +17279,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
             rowMax = 0.0;
           }
           var w = innerW * sum_0(cols.r1(col, col + span | 0)) / sum_0(cols) - (span < cols.j() ? gap * (cols.j() - span | 0) / cols.j() : 0.0);
-          $this.tv(c, w, rowH == null ? innerH : rowH, st);
+          $this.uv(c, w, rowH == null ? innerH : rowH, st);
           // Inline function 'kotlin.comparisons.maxOf' call
           var a = rowMax;
           var b = c.kn_1;
@@ -17304,7 +17304,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s_0 = n.an_1.g();
         while (_iterator__ex2g4s_0.h()) {
           var c_0 = _iterator__ex2g4s_0.i();
-          $this.tv(c_0, innerW, innerH, st);
+          $this.uv(c_0, innerW, innerH, st);
           // Inline function 'kotlin.comparisons.maxOf' call
           var a_0 = cw;
           var b_0 = c_0.jn_1;
@@ -17317,13 +17317,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
 
         break;
       default:
-        if (n.pv('dir', 'col') === 'row' && n.jv('wrap', false)) {
-          var gap_0 = Style_getInstance().ps(n.qs('gap', 0.0));
-          var rowGap = Style_getInstance().ps(n.qs('rowGap', n.qs('gap', 0.0)));
+        if (n.qv('dir', 'col') === 'row' && n.kv('wrap', false)) {
+          var gap_0 = Style_getInstance().qs(n.rs('gap', 0.0));
+          var rowGap = Style_getInstance().qs(n.rs('rowGap', n.rs('gap', 0.0)));
           var _iterator__ex2g4s_1 = n.an_1.g();
           while (_iterator__ex2g4s_1.h()) {
             var c_1 = _iterator__ex2g4s_1.i();
-            $this.tv(c_1, innerW, innerH, st);
+            $this.uv(c_1, innerW, innerH, st);
           }
           // Inline function 'kotlin.collections.filter' call
           // Inline function 'kotlin.collections.filterTo' call
@@ -17354,7 +17354,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
               // Inline function 'kotlin.math.abs' call
               var x = alloc[i] - item.jn_1;
               if (Math.abs(x) > 0.5) {
-                LayoutEngine_instance.tv(item, alloc[i], innerH, st);
+                LayoutEngine_instance.uv(item, alloc[i], innerH, st);
               }
             }
             // Inline function 'kotlin.comparisons.maxOf' call
@@ -17387,9 +17387,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
             ch = tmp_6 + maxValue;
           }
           ch = ch + rowGap * coerceAtLeast(lines_0.j() - 1 | 0, 0);
-          if (n.jv('scroll', false)) {
+          if (n.kv('scroll', false)) {
             // Inline function 'kotlin.collections.set' call
-            var this_2 = Scrolls_getInstance().uv_1;
+            var this_2 = Scrolls_getInstance().vv_1;
             var value = ch;
             this_2.t4(n, value);
             // Inline function 'kotlin.takeIf' call
@@ -17410,18 +17410,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'kotlin.comparisons.minOf' call
               var a_4 = ch;
-              var b_3 = Style_getInstance().ps(tmp7_safe_receiver) - p[0] - p[2];
+              var b_3 = Style_getInstance().qs(tmp7_safe_receiver) - p[0] - p[2];
               ch = Math.min(a_4, b_3);
             }
           }
         } else {
-          var row = n.pv('dir', 'col') === 'row';
-          var gap_1 = Style_getInstance().ps(n.qs('gap', 0.0));
-          var scroll = n.jv('scroll', false);
+          var row = n.qv('dir', 'col') === 'row';
+          var gap_1 = Style_getInstance().qs(n.rs('gap', 0.0));
+          var scroll = n.kv('scroll', false);
           var _iterator__ex2g4s_3 = n.an_1.g();
           while (_iterator__ex2g4s_3.h()) {
             var c_2 = _iterator__ex2g4s_3.i();
-            $this.tv(c_2, innerW, scroll ? 1000000.0 : innerH, st);
+            $this.uv(c_2, innerW, scroll ? 1000000.0 : innerH, st);
           }
           if (row && innerW > 0) {
             // Inline function 'kotlin.collections.filter' call
@@ -17450,7 +17450,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
               // Inline function 'kotlin.math.abs' call
               var x_0 = alloc_0[i_0] - item_0.jn_1;
               if (Math.abs(x_0) > 0.5) {
-                LayoutEngine_instance.tv(item_0, alloc_0[i_0], innerH, st);
+                LayoutEngine_instance.uv(item_0, alloc_0[i_0], innerH, st);
               }
             }
           }
@@ -17487,7 +17487,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           }
           if (scroll) {
             // Inline function 'kotlin.collections.set' call
-            var this_5 = Scrolls_getInstance().uv_1;
+            var this_5 = Scrolls_getInstance().vv_1;
             var value_0 = ch;
             this_5.t4(n, value_0);
             // Inline function 'kotlin.takeIf' call
@@ -17508,7 +17508,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'kotlin.comparisons.minOf' call
               var a_7 = ch;
-              var b_6 = Style_getInstance().ps(tmp8_safe_receiver) - p[0] - p[2];
+              var b_6 = Style_getInstance().qs(tmp8_safe_receiver) - p[0] - p[2];
               ch = Math.min(a_7, b_6);
             }
           }
@@ -17517,7 +17517,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         break;
     }
     if (fh == null && !(n.ym_1 === 'image') && !(n.ym_1 === 'camera') && n.jh('aspect')) {
-      var asp = n.qs('aspect', 0.0);
+      var asp = n.rs('aspect', 0.0);
       if (asp > 0) {
         // Inline function 'kotlin.comparisons.maxOf' call
         var a_8 = cw;
@@ -17534,12 +17534,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     } else {
       tmp_10 = fw;
     }
-    tmp_9.jn_1 = coerceAtLeast_2(tmp_10, Style_getInstance().ps(n.qs('minW', 0.0)));
+    tmp_9.jn_1 = coerceAtLeast_2(tmp_10, Style_getInstance().qs(n.rs('minW', 0.0)));
     var tmp_11 = n;
-    tmp_11.kn_1 = coerceAtLeast_2(fh == null ? ch + p[0] + p[2] : fh, Style_getInstance().ps(n.qs('minH', 0.0)));
+    tmp_11.kn_1 = coerceAtLeast_2(fh == null ? ch + p[0] + p[2] : fh, Style_getInstance().qs(n.rs('minH', 0.0)));
   }
   function maxW($this, n) {
-    return n.jh('maxW') ? Style_getInstance().ps(n.qs('maxW', 0.0)) : 3.4028235E38;
+    return n.jh('maxW') ? Style_getInstance().qs(n.rs('maxW', 0.0)) : 3.4028235E38;
   }
   function kind($this, n) {
     return n.ym_1 === 'list' ? n.jh('cols') ? 'grid' : 'box' : n.ym_1;
@@ -17551,7 +17551,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var it = n.zm_1.nh('cols');
     var tmp;
     if (!(it == null) ? typeof it === 'string' : false) {
-      tmp = n.ss('cols');
+      tmp = n.ts('cols');
     } else {
       tmp = it;
     }
@@ -17610,8 +17610,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     n.in_1 = h;
     if (!n.nn_1)
       return Unit_instance;
-    var st = Style_getInstance().mv(n, ts);
-    var p = $this.nv(n);
+    var st = Style_getInstance().nv(n, ts);
+    var p = $this.ov(n);
     var ix = x + p[3];
     var iy = y + p[0];
     var iw = w - p[1] - p[3];
@@ -17633,10 +17633,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (tmp) {
           var tmp_1;
           if (n.ym_1 === 'clock') {
-            var tmp_2 = ensureNotNull(Builtins_getInstance().cs('time'))(listOf(n.pv('format', 'HH:mm')));
+            var tmp_2 = ensureNotNull(Builtins_getInstance().ds('time'))(listOf(n.qv('format', 'HH:mm')));
             tmp_1 = (!(tmp_2 == null) ? typeof tmp_2 === 'string' : false) ? tmp_2 : THROW_CCE();
           } else {
-            tmp_1 = n.ov('text');
+            tmp_1 = n.pv('text');
           }
           var s = tmp_1;
           var tmp_3 = n;
@@ -17644,13 +17644,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
           // Inline function 'kotlin.math.ceil' call
           var x_1 = iw - 0.01;
           var tmp$ret$2 = Math.ceil(x_1);
-          tmp_3.mn_1 = tmp_4.qv(s, st, numberToInt(tmp$ret$2), numberToInt(n.qs('lines', 0.0)));
+          tmp_3.mn_1 = tmp_4.rv(s, st, numberToInt(tmp$ret$2), numberToInt(n.rs('lines', 0.0)));
         }
 
         break;
       case 'grid':
         var cols = colFractions($this, n);
-        var gap = Style_getInstance().ps(n.qs('gap', 0.0));
+        var gap = Style_getInstance().qs(n.rs('gap', 0.0));
         var fr = sum_0(cols);
         // Inline function 'kotlin.let' call
 
@@ -17659,7 +17659,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'io.baldwin.pane.ml.LayoutEngine.arrangeNode.<anonymous>' call
 
         var it = n.zm_1.hh('rowH', NaN);
-        var rowH = isNaN_0(it) ? null : Style_getInstance().ps(it);
+        var rowH = isNaN_0(it) ? null : Style_getInstance().qs(it);
         var usable = iw - gap * (cols.j() - 1 | 0);
         // Inline function 'kotlin.collections.mutableListOf' call
 
@@ -17668,7 +17668,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s = n.an_1.g();
         while (_iterator__ex2g4s.h()) {
           var c = _iterator__ex2g4s.i();
-          var span = coerceIn_0(numberToInt(c.qs('span', 1.0)), 1, cols.j());
+          var span = coerceIn_0(numberToInt(c.rs('span', 1.0)), 1, cols.j());
           if (rowsOf.l() || (col + span | 0) > cols.j()) {
             // Inline function 'kotlin.collections.mutableListOf' call
             var tmp$ret$6 = ArrayList_init_$Create$();
@@ -17726,10 +17726,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
             var _destruct__k2r9zo = _iterator__ex2g4s_1.i();
             var c_0 = _destruct__k2r9zo.ob();
             var c0 = _destruct__k2r9zo.pb();
-            var span_0 = coerceIn_0(numberToInt(c_0.qs('span', 1.0)), 1, cols.j());
+            var span_0 = coerceIn_0(numberToInt(c_0.rs('span', 1.0)), 1, cols.j());
             var cx = ix + usable * sum_0(cols.r1(0, c0)) / fr + gap * c0;
             var cw = usable * sum_0(cols.r1(c0, c0 + span_0 | 0)) / fr + gap * (span_0 - 1 | 0);
-            $this.wv(c_0, cx, cy, cw, sized($this, c_0, 'h') ? c_0.kn_1 : rh, st);
+            $this.xv(c_0, cx, cy, cw, sized($this, c_0, 'h') ? c_0.kn_1 : rh, st);
           }
           cy = cy + (rh + gap);
         }
@@ -17739,10 +17739,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var _iterator__ex2g4s_2 = n.an_1.g();
         $l$loop: while (_iterator__ex2g4s_2.h()) {
           var c_1 = _iterator__ex2g4s_2.i();
-          var L = c_1.ss('left');
-          var T = c_1.ss('top');
-          var R = c_1.ss('right');
-          var B = c_1.ss('bottom');
+          var L = c_1.ts('left');
+          var T = c_1.ts('top');
+          var R = c_1.ts('right');
+          var B = c_1.ts('bottom');
           if (!(L == null) || !(T == null) || !(R == null) || !(B == null)) {
             var tmp_6;
             if (!(L == null) && !(R == null) && !sized($this, c_1, 'w')) {
@@ -17768,7 +17768,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
             var ch = tmp_7;
             var cx_0 = !(L == null) ? ix + arrangeNode$d(L) : !(R == null) ? ix + iw - arrangeNode$d(R) - cw_0 : ix;
             var cy_0 = !(T == null) ? iy + arrangeNode$d(T) : !(B == null) ? iy + ih - arrangeNode$d(B) - ch : iy;
-            $this.wv(c_1, cx_0, cy_0, cw_0, ch, st);
+            $this.xv(c_1, cx_0, cy_0, cw_0, ch, st);
             continue $l$loop;
           }
           var tmp_8;
@@ -17790,7 +17790,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           }
           var ch_0 = tmp_9;
           var f;
-          switch (c_1.pv('self', 'start')) {
+          switch (c_1.qv('self', 'start')) {
             case 'center':
               f = 0.5;
               break;
@@ -17801,7 +17801,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
               f = 0.0;
               break;
           }
-          $this.wv(c_1, ix + (iw - cw_1) * f, iy + (ih - ch_0) * f, cw_1, ch_0, st);
+          $this.xv(c_1, ix + (iw - cw_1) * f, iy + (ih - ch_0) * f, cw_1, ch_0, st);
         }
 
         break;
@@ -17815,18 +17815,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
       case 'input':
         break;
       default:
-        if (n.jv('scroll', false)) {
-          var tmp4_elvis_lhs = Scrolls_getInstance().uv_1.w1(n);
+        if (n.kv('scroll', false)) {
+          var tmp4_elvis_lhs = Scrolls_getInstance().vv_1.w1(n);
           var content = tmp4_elvis_lhs == null ? ih : tmp4_elvis_lhs;
           // Inline function 'kotlin.comparisons.maxOf' call
           var tmp$ret$18 = Math.max(ih, content);
           arrangeBox($this, n, ix, iy, iw, tmp$ret$18, st);
-          var off = Scrolls_getInstance().xv(n);
+          var off = Scrolls_getInstance().yv(n);
           if (off > 0) {
             var _iterator__ex2g4s_3 = n.an_1.g();
             while (_iterator__ex2g4s_3.h()) {
               var k = _iterator__ex2g4s_3.i();
-              k.yv(LayoutEngine$arrangeNode$lambda(off));
+              k.zv(LayoutEngine$arrangeNode$lambda(off));
             }
           }
         } else {
@@ -17844,7 +17844,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp < tmp_0) {
       var tmp_2 = tmp;
       var c = kids.k(tmp_2);
-      tmp_1[tmp_2] = c.jh('basis') ? Style_getInstance().ps(c.qs('basis', 0.0)) : row ? c.jn_1 : c.kn_1;
+      tmp_1[tmp_2] = c.jh('basis') ? Style_getInstance().qs(c.rs('basis', 0.0)) : row ? c.jn_1 : c.kn_1;
       tmp = tmp + 1 | 0;
     }
     var sizes = tmp_1;
@@ -17855,7 +17855,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.LayoutEngine.allocate.<anonymous>' call
-      var tmp$ret$1 = item.ov(key) === 'fill' ? 1.0 : item.qs('grow', 0.0);
+      var tmp$ret$1 = item.pv(key) === 'fill' ? 1.0 : item.rs('grow', 0.0);
       destination.f(tmp$ret$1);
     }
     var grows = destination;
@@ -17890,7 +17890,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           // Inline function 'io.baldwin.pane.ml.LayoutEngine.allocate.<anonymous>' call
           var it_0 = element_0;
-          if (kids.k(it_0).ss(key) == null && kids.k(it_0).qs('shrink', 1.0) > 0) {
+          if (kids.k(it_0).ts(key) == null && kids.k(it_0).rs('shrink', 1.0) > 0) {
             destination_0.f(element_0);
           }
         }
@@ -17903,7 +17903,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var element_1 = tmp0_iterator_0.i();
         var tmp_3 = sum_0;
         // Inline function 'io.baldwin.pane.ml.LayoutEngine.allocate.<anonymous>' call
-        sum_0 = tmp_3 + sizes[element_1] * kids.k(element_1).qs('shrink', 1.0);
+        sum_0 = tmp_3 + sizes[element_1] * kids.k(element_1).rs('shrink', 1.0);
       }
       var total = sum_0;
       if (total > 0) {
@@ -17912,7 +17912,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         while (tmp0_iterator_1.h()) {
           var element_2 = tmp0_iterator_1.i();
           // Inline function 'io.baldwin.pane.ml.LayoutEngine.allocate.<anonymous>' call
-          sizes[element_2] = coerceAtLeast_2(sizes[element_2] + free * sizes[element_2] * kids.k(element_2).qs('shrink', 1.0) / total, 0.0);
+          sizes[element_2] = coerceAtLeast_2(sizes[element_2] + free * sizes[element_2] * kids.k(element_2).rs('shrink', 1.0) / total, 0.0);
         }
       }
     }
@@ -17925,7 +17925,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var _iterator__ex2g4s = kids.g();
     while (_iterator__ex2g4s.h()) {
       var c = _iterator__ex2g4s.i();
-      var cw = c.jh('basis') ? Style_getInstance().ps(c.qs('basis', 0.0)) : c.jn_1;
+      var cw = c.jh('basis') ? Style_getInstance().qs(c.rs('basis', 0.0)) : c.jn_1;
       var tmp;
       // Inline function 'kotlin.collections.isNotEmpty' call
       if (!cur.l()) {
@@ -17953,10 +17953,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return out;
   }
   function arrangeBox($this, n, ix, iy, iw, ih, st) {
-    var row = n.pv('dir', 'col') === 'row';
-    var gap = Style_getInstance().ps(n.qs('gap', 0.0));
-    if (row && n.jv('wrap', false)) {
-      var rowGap = Style_getInstance().ps(n.qs('rowGap', n.qs('gap', 0.0)));
+    var row = n.qv('dir', 'col') === 'row';
+    var gap = Style_getInstance().qs(n.rs('gap', 0.0));
+    if (row && n.kv('wrap', false)) {
+      var rowGap = Style_getInstance().qs(n.rs('rowGap', n.rs('gap', 0.0)));
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
       var this_0 = n.an_1;
@@ -17993,7 +17993,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         sum = tmp + maxValue;
       }
       var total = sum + rowGap * coerceAtLeast(lines_0.j() - 1 | 0, 0);
-      var tmp0_subject = n.pv('alignContent', 'start');
+      var tmp0_subject = n.qv('alignContent', 'start');
       var y = iy + coerceAtLeast_2(tmp0_subject === 'center' ? (ih - total) / 2 : tmp0_subject === 'end' ? ih - total : 0.0, 0.0);
       var _iterator__ex2g4s = lines_0.g();
       while (_iterator__ex2g4s.h()) {
@@ -18037,7 +18037,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var sizes = allocate($this, kids, row, mainAvail, gap);
     var used = sum(sizes) + gap * coerceAtLeast(kids.j() - 1 | 0, 0);
     var free = mainAvail - used;
-    var justify = n.pv('justify', 'start');
+    var justify = n.qv('justify', 'start');
     var tmp;
     switch (justify) {
       case 'center':
@@ -18091,7 +18091,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         break;
     }
     var extraGap = tmp_1;
-    var align = n.pv('align', 'stretch');
+    var align = n.qv('align', 'stretch');
     // Inline function 'kotlin.collections.forEachIndexed' call
     var index = 0;
     var tmp0_iterator = kids.g();
@@ -18101,7 +18101,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp1 = index;
       index = tmp1 + 1 | 0;
       var i = checkIndexOverflow(tmp1);
-      var selfAlign = item.pv('self', align);
+      var selfAlign = item.qv('self', align);
       var cFixed = sized(LayoutEngine_instance, item, row ? 'h' : 'w');
       var tmp_3;
       if (selfAlign === 'stretch' && !cFixed) {
@@ -18125,15 +18125,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
           break;
       }
       if (row) {
-        LayoutEngine_instance.wv(item, ix + pos, iy + crossPos, sizes[i], crossSize, st);
+        LayoutEngine_instance.xv(item, ix + pos, iy + crossPos, sizes[i], crossSize, st);
       } else {
-        LayoutEngine_instance.wv(item, ix + crossPos, iy + pos, crossSize, sizes[i], st);
+        LayoutEngine_instance.xv(item, ix + crossPos, iy + pos, crossSize, sizes[i], st);
       }
       pos = pos + (sizes[i] + gap + extraGap);
     }
   }
   function arrangeNode$d(v) {
-    return Style_getInstance().ps(Expr_getInstance().lp(v));
+    return Style_getInstance().qs(Expr_getInstance().mp(v));
   }
   function LayoutEngine$arrangeNode$lambda($off) {
     return function (it) {
@@ -18143,7 +18143,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function LayoutEngine() {
   }
-  protoOf(LayoutEngine).nv = function (n) {
+  protoOf(LayoutEngine).ov = function (n) {
     var tmp0_elvis_lhs = n.zm_1.nh('pad');
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -18157,7 +18157,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.LayoutEngine.pad.<anonymous>' call
-      var it = Style_getInstance().ps(numberToDouble(p));
+      var it = Style_getInstance().qs(numberToDouble(p));
       // Inline function 'kotlin.floatArrayOf' call
       tmp_0 = new Float32Array([it, it, it, it]);
     } else {
@@ -18167,14 +18167,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
           case 2:
             // Inline function 'kotlin.floatArrayOf' call
 
-            tmp_1 = new Float32Array([Style_getInstance().ps(p.xm(0)), Style_getInstance().ps(p.xm(1)), Style_getInstance().ps(p.xm(0)), Style_getInstance().ps(p.xm(1))]);
+            tmp_1 = new Float32Array([Style_getInstance().qs(p.xm(0)), Style_getInstance().qs(p.xm(1)), Style_getInstance().qs(p.xm(0)), Style_getInstance().qs(p.xm(1))]);
             break;
           case 4:
             var tmp_2 = 0;
             var tmp_3 = new Float32Array(4);
             while (tmp_2 < 4) {
               var tmp_4 = tmp_2;
-              tmp_3[tmp_4] = Style_getInstance().ps(p.xm(tmp_4));
+              tmp_3[tmp_4] = Style_getInstance().qs(p.xm(tmp_4));
               tmp_2 = tmp_2 + 1 | 0;
             }
 
@@ -18191,7 +18191,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp_0;
   };
-  protoOf(LayoutEngine).tv = function (n, availW, availH, ts) {
+  protoOf(LayoutEngine).uv = function (n, availW, availH, ts) {
     var tmp0_elvis_lhs = n.ln_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -18200,21 +18200,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var r = tmp;
-    r.jw_1 = availW;
-    r.kw_1 = availH;
-    r.lw_1 = ts;
-    var _unary__edvuaz = Gen_getInstance().yu_1;
-    Gen_getInstance().yu_1 = _unary__edvuaz.m2();
-    var prev = Deps_instance.es(r.cw_1);
-    Deps_instance.ds(r.dw_1);
+    r.kw_1 = availW;
+    r.lw_1 = availH;
+    r.mw_1 = ts;
+    var _unary__edvuaz = Gen_getInstance().zu_1;
+    Gen_getInstance().zu_1 = _unary__edvuaz.m2();
+    var prev = Deps_instance.fs(r.dw_1);
+    Deps_instance.es(r.ew_1);
     try {
       measureNode(this, n, availW, availH, ts);
     }finally {
-      Deps_instance.es(prev);
-      Deps_instance.ds(null);
+      Deps_instance.fs(prev);
+      Deps_instance.es(null);
     }
   };
-  protoOf(LayoutEngine).wv = function (n, x, y, w, h, ts) {
+  protoOf(LayoutEngine).xv = function (n, x, y, w, h, ts) {
     var tmp0_elvis_lhs = n.ln_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -18223,13 +18223,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var r = tmp;
-    var _unary__edvuaz = Gen_getInstance().yu_1;
-    Gen_getInstance().yu_1 = _unary__edvuaz.m2();
-    var prev = Deps_instance.es(r.cw_1);
+    var _unary__edvuaz = Gen_getInstance().zu_1;
+    Gen_getInstance().zu_1 = _unary__edvuaz.m2();
+    var prev = Deps_instance.fs(r.dw_1);
     try {
       arrangeNode(this, n, x, y, w, h, ts);
     }finally {
-      Deps_instance.es(prev);
+      Deps_instance.fs(prev);
     }
   };
   var LayoutEngine_instance;
@@ -18237,10 +18237,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return LayoutEngine_instance;
   }
   function Lists() {
-    this.kv_1 = null;
+    this.lv_1 = null;
   }
-  protoOf(Lists).lv = function (n) {
-    var tmp0_elvis_lhs = this.kv_1;
+  protoOf(Lists).mv = function (n) {
+    var tmp0_elvis_lhs = this.lv_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -18248,7 +18248,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var d = tmp;
-    var items = Builtins_getInstance().tp(n.ss('items'));
+    var items = Builtins_getInstance().up(n.ts('items'));
     // Inline function 'kotlin.takeIf' call
     var this_0 = n.zm_1.nm('limit', 0);
     // Inline function 'kotlin.contracts.contract' call
@@ -18290,7 +18290,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.Lists.build.<anonymous>' call
-        tmp_3 = d.yw(tmp3_safe_receiver, n.rn(), n);
+        tmp_3 = d.zw(tmp3_safe_receiver, n.rn(), n);
       }
       tmp_2 = listOfNotNull(tmp_3);
     } else {
@@ -18306,7 +18306,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp1 = index;
         index = tmp1 + 1 | 0;
         var i = checkIndexOverflow(tmp1);
-        var tmp$ret$5 = d.yw(JSONObject_init_$Create$(tpl.toString()), new Scope(mapOf_0([to(name, item), to('index', i), to('last', i === (items.j() - 1 | 0))]), n.rn()), n);
+        var tmp$ret$5 = d.zw(JSONObject_init_$Create$(tpl.toString()), new Scope(mapOf_0([to(name, item), to('index', i), to('last', i === (items.j() - 1 | 0))]), n.rn()), n);
         destination.f(tmp$ret$5);
       }
       tmp_2 = destination;
@@ -18393,10 +18393,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
   }
   function Slots(caller, scope, outer) {
-    this.zw_1 = caller;
-    this.ax_1 = scope;
-    this.bx_1 = outer;
-    this.cx_1 = null;
+    this.ax_1 = caller;
+    this.bx_1 = scope;
+    this.cx_1 = outer;
+    this.dx_1 = null;
   }
   function build($this, j0, sc, depth, slots) {
     if (depth > 64)
@@ -18443,9 +18443,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
           // Inline function 'io.baldwin.pane.ml.Doc.kids.<anonymous>' call
           var tmp_1;
           if (name === 'children') {
-            tmp_1 = slots.zw_1.lh('children');
+            tmp_1 = slots.ax_1.lh('children');
           } else {
-            var tmp0_safe_receiver = slots.zw_1.yg('slots');
+            var tmp0_safe_receiver = slots.ax_1.yg('slots');
             tmp_1 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.lh(name);
           }
           tmp_0 = tmp_1;
@@ -18456,7 +18456,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           var callerScope = new DeferredScope(Doc$kids$lambda(s));
           // Inline function 'kotlin.collections.plusAssign' call
           // Inline function 'kotlin.collections.map' call
-          var this_0 = kids($this, given, s.ax_1, depth, s.bx_1);
+          var this_0 = kids($this, given, s.bx_1, depth, s.cx_1);
           // Inline function 'kotlin.collections.mapTo' call
           var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
           var tmp0_iterator = this_0.g();
@@ -18478,7 +18478,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function expand($this, j, sc, depth, slots) {
     var name = j.ih('use');
-    var tmp0_elvis_lhs = $this.pw_1.yg(name);
+    var tmp0_elvis_lhs = $this.qw_1.yg(name);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       throw IllegalStateException_init_$Create$_0("unknown component '" + name + "'");
@@ -18498,7 +18498,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (_iterator__ex2g4s.h()) {
         var k = _iterator__ex2g4s.i();
         // Inline function 'kotlin.collections.set' call
-        var value = Values_getInstance().pq(tmp1_safe_receiver.ca(k), sc);
+        var value = Values_getInstance().qq(tmp1_safe_receiver.ca(k), sc);
         params.t4(k, value);
       }
     }
@@ -18522,7 +18522,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (tmp_1) {
           tmp_0 = it;
         } else {
-          tmp_0 = Values_getInstance().pq(it, sc);
+          tmp_0 = Values_getInstance().qq(it, sc);
         }
         var value_0 = tmp_0;
         params.t4(k_0, value_0);
@@ -18530,7 +18530,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp_2 = subst($this, def.dg('body'), params);
     var body = at($this, tmp_2 instanceof JSONObject ? tmp_2 : THROW_CCE());
-    var _iterator__ex2g4s_1 = Companion_getInstance_14().dx_1.g();
+    var _iterator__ex2g4s_1 = Companion_getInstance_14().ex_1.g();
     while (_iterator__ex2g4s_1.h()) {
       var k_1 = _iterator__ex2g4s_1.i();
       var tmp_3;
@@ -18553,14 +18553,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var this_0 = expand($this, body, scope, depth + 1 | 0, inner);
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Doc.expand.<anonymous>' call
-      inner.cx_1 = this_0;
+      inner.dx_1 = this_0;
       return this_0;
     }
     // Inline function 'kotlin.also' call
     var this_1 = new Node(body.lm('type', 'box'), body, kids($this, body.lh('children'), scope, depth, inner), scope);
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Doc.expand.<anonymous>' call
-    inner.cx_1 = this_1;
+    inner.dx_1 = this_1;
     return this_1;
   }
   function subst($this, v, p) {
@@ -18657,16 +18657,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp2_elvis_lhs == null ? j : tmp2_elvis_lhs;
   }
   function holds($this, cond) {
-    return startsWith(cond, '=') ? Expr_getInstance().mq(Values_getInstance().pq(cond, $this.xw_1)) : $this.mw_1.q(cond);
+    return startsWith(cond, '=') ? Expr_getInstance().nq(Values_getInstance().qq(cond, $this.yw_1)) : $this.nw_1.q(cond);
   }
   function Companion_14() {
     Companion_instance_14 = this;
-    this.dx_1 = listOf_0(['grow', 'span', 'w', 'h', 'minW', 'minH', 'show', 'margin', 'region', 'watch']);
-    this.ex_1 = linkedMapOf([to('phone', 'deviceW < 600'), to('tablet', 'deviceW >= 600 && deviceW < 1200'), to('desktop', 'deviceW >= 1200'), to('portrait', 'deviceH > deviceW'), to('landscape', 'deviceW >= deviceH')]);
+    this.ex_1 = listOf_0(['grow', 'span', 'w', 'h', 'minW', 'minH', 'show', 'margin', 'region', 'watch']);
+    this.fx_1 = linkedMapOf([to('phone', 'deviceW < 600'), to('tablet', 'deviceW >= 600 && deviceW < 1200'), to('desktop', 'deviceW >= 1200'), to('portrait', 'deviceH > deviceW'), to('landscape', 'deviceW >= deviceH')]);
   }
-  protoOf(Companion_14).fx = function (src) {
+  protoOf(Companion_14).gx = function (src) {
     var out = LinkedHashSet_init_$Create$();
-    var bp = LinkedHashMap_init_$Create$_1(this.ex_1);
+    var bp = LinkedHashMap_init_$Create$_1(this.fx_1);
     var tmp0_safe_receiver = src.yg('breakpoints');
     if (tmp0_safe_receiver == null)
       null;
@@ -18704,13 +18704,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
       } else {
         tmp_1 = v;
       }
-      if (tmp.mq(tmp_0.pq(tmp_1, null))) {
+      if (tmp.nq(tmp_0.qq(tmp_1, null))) {
         // Inline function 'kotlin.collections.plusAssign' call
         out.f(k_0);
       }
     }
     // Inline function 'kotlin.takeIf' call
-    var this_0 = Builtins_getInstance().qp_1;
+    var this_0 = Builtins_getInstance().rp_1;
     // Inline function 'kotlin.contracts.contract' call
     var tmp_3;
     // Inline function 'io.baldwin.pane.ml.Companion.active.<anonymous>' call
@@ -18729,7 +18729,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       out.f(tmp1_safe_receiver);
     }
     // Inline function 'kotlin.takeIf' call
-    var this_1 = Builtins_getInstance().rp_1;
+    var this_1 = Builtins_getInstance().sp_1;
     // Inline function 'kotlin.contracts.contract' call
     var tmp_4;
     // Inline function 'io.baldwin.pane.ml.Companion.active.<anonymous>' call
@@ -18757,26 +18757,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Doc$kids$lambda($s) {
     return function () {
-      var tmp0_safe_receiver = $s.cx_1;
+      var tmp0_safe_receiver = $s.dx_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.en_1;
       var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.rn();
-      return tmp2_elvis_lhs == null ? $s.ax_1 : tmp2_elvis_lhs;
+      return tmp2_elvis_lhs == null ? $s.bx_1 : tmp2_elvis_lhs;
     };
   }
   function Doc(source, active) {
     Companion_getInstance_14();
     active = active === VOID ? emptySet() : active;
-    this.mw_1 = active;
-    this.nw_1 = source;
-    this.ow_1 = variantOf(Companion_getInstance_14(), source, this.mw_1);
+    this.nw_1 = active;
+    this.ow_1 = source;
+    this.pw_1 = variantOf(Companion_getInstance_14(), source, this.nw_1);
     var tmp = this;
-    var tmp0_elvis_lhs = this.ow_1.yg('components');
-    tmp.pw_1 = tmp0_elvis_lhs == null ? new JSONObject() : tmp0_elvis_lhs;
+    var tmp0_elvis_lhs = this.pw_1.yg('components');
+    tmp.qw_1 = tmp0_elvis_lhs == null ? new JSONObject() : tmp0_elvis_lhs;
     var tmp_0 = this;
-    var tmp0_elvis_lhs_0 = this.ow_1.yg('icons');
-    tmp_0.qw_1 = tmp0_elvis_lhs_0 == null ? new JSONObject() : tmp0_elvis_lhs_0;
+    var tmp0_elvis_lhs_0 = this.pw_1.yg('icons');
+    tmp_0.rw_1 = tmp0_elvis_lhs_0 == null ? new JSONObject() : tmp0_elvis_lhs_0;
     var tmp_1 = this;
-    var tmp0_safe_receiver = this.ow_1.yg('theme');
+    var tmp0_safe_receiver = this.pw_1.yg('theme');
     var tmp_2;
     if (tmp0_safe_receiver == null) {
       tmp_2 = null;
@@ -18798,24 +18798,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_2 = result;
     }
     var tmp1_elvis_lhs = tmp_2;
-    tmp_1.rw_1 = tmp1_elvis_lhs == null ? emptyMap() : tmp1_elvis_lhs;
+    tmp_1.sw_1 = tmp1_elvis_lhs == null ? emptyMap() : tmp1_elvis_lhs;
     var tmp_3 = this;
-    var tmp0_elvis_lhs_1 = this.ow_1.yg('popups');
-    tmp_3.sw_1 = tmp0_elvis_lhs_1 == null ? new JSONObject() : tmp0_elvis_lhs_1;
+    var tmp0_elvis_lhs_1 = this.pw_1.yg('popups');
+    tmp_3.tw_1 = tmp0_elvis_lhs_1 == null ? new JSONObject() : tmp0_elvis_lhs_1;
     var tmp_4 = this;
-    var tmp0_elvis_lhs_2 = this.ow_1.yg('vectors');
-    tmp_4.tw_1 = tmp0_elvis_lhs_2 == null ? new JSONObject() : tmp0_elvis_lhs_2;
+    var tmp0_elvis_lhs_2 = this.pw_1.yg('vectors');
+    tmp_4.uw_1 = tmp0_elvis_lhs_2 == null ? new JSONObject() : tmp0_elvis_lhs_2;
     var tmp_5 = this;
-    var tmp0_elvis_lhs_3 = this.ow_1.yg('data');
-    tmp_5.uw_1 = tmp0_elvis_lhs_3 == null ? new JSONObject() : tmp0_elvis_lhs_3;
+    var tmp0_elvis_lhs_3 = this.pw_1.yg('data');
+    tmp_5.vw_1 = tmp0_elvis_lhs_3 == null ? new JSONObject() : tmp0_elvis_lhs_3;
     var tmp_6 = this;
-    var tmp0_elvis_lhs_4 = this.ow_1.lh('notices');
-    tmp_6.vw_1 = tmp0_elvis_lhs_4 == null ? new JSONArray() : tmp0_elvis_lhs_4;
+    var tmp0_elvis_lhs_4 = this.pw_1.lh('notices');
+    tmp_6.ww_1 = tmp0_elvis_lhs_4 == null ? new JSONArray() : tmp0_elvis_lhs_4;
     var tmp_7 = this;
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Doc.pages.<anonymous>' call
-    var a = this.ow_1.lh('pages');
+    var a = this.pw_1.lh('pages');
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.map' call
     var tmp1_elvis_lhs_0 = a == null ? null : a.ug();
@@ -18843,9 +18843,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$8 = to(item_0.lm('id', 'page'), item_0);
       destination_0.f(tmp$ret$8);
     }
-    tmp_7.ww_1 = destination_0;
+    tmp_7.xw_1 = destination_0;
     var tmp_8 = this;
-    var tmp0_safe_receiver_0 = this.ow_1.yg('let');
+    var tmp0_safe_receiver_0 = this.pw_1.yg('let');
     var tmp_9;
     if (tmp0_safe_receiver_0 == null) {
       tmp_9 = null;
@@ -18855,19 +18855,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'io.baldwin.pane.ml.Doc.globals.<anonymous>' call
       tmp_9 = new LetScope(tmp0_safe_receiver_0, null);
     }
-    tmp_8.xw_1 = tmp_9;
+    tmp_8.yw_1 = tmp_9;
   }
-  protoOf(Doc).gx = function () {
-    return Companion_getInstance_14().fx(this.nw_1);
+  protoOf(Doc).hx = function () {
+    return Companion_getInstance_14().gx(this.ow_1);
   };
-  protoOf(Doc).hx = function (now) {
-    return equals(now, this.mw_1) ? this : new Doc(this.nw_1, now);
+  protoOf(Doc).ix = function (now) {
+    return equals(now, this.nw_1) ? this : new Doc(this.ow_1, now);
   };
-  protoOf(Doc).ix = function (id) {
+  protoOf(Doc).jx = function (id) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = this.ww_1.g();
+      var tmp0_iterator = this.xw_1.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Doc.buildPage.<anonymous>' call
@@ -18879,7 +18879,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp$ret$1 = null;
     }
     var tmp0_elvis_lhs = tmp$ret$1;
-    var tmp1_elvis_lhs = tmp0_elvis_lhs == null ? firstOrNull(this.ww_1) : tmp0_elvis_lhs;
+    var tmp1_elvis_lhs = tmp0_elvis_lhs == null ? firstOrNull(this.xw_1) : tmp0_elvis_lhs;
     var tmp;
     if (tmp1_elvis_lhs == null) {
       return null;
@@ -18887,15 +18887,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp1_elvis_lhs;
     }
     var p = tmp;
-    var n = build(this, p.nb_1.dg('body'), this.xw_1, 0, null);
-    var root = !(this.xw_1 == null) && n.bn_1 == null ? new Node(n.ym_1, n.zm_1, n.an_1, this.xw_1) : n;
+    var n = build(this, p.nb_1.dg('body'), this.yw_1, 0, null);
+    var root = !(this.yw_1 == null) && n.bn_1 == null ? new Node(n.ym_1, n.zm_1, n.an_1, this.yw_1) : n;
     // Inline function 'kotlin.also' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Doc.buildPage.<anonymous>' call
     link(this, root, null);
     return root;
   };
-  protoOf(Doc).yw = function (j, sc, parent) {
+  protoOf(Doc).zw = function (j, sc, parent) {
     var n = build(this, j, sc == null ? new Scope(emptyMap()) : sc, 0, null);
     var wrapped = !(sc == null) && n.bn_1 == null ? new Node(n.ym_1, n.zm_1, n.an_1, sc) : n;
     link(this, wrapped, parent);
@@ -18950,7 +18950,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (!(root.en_1 == null))
       root = ensureNotNull(root.en_1);
     var tmp0_safe_receiver = root.ln_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.bw_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.cw_1;
     var tmp;
     if (tmp1_safe_receiver == null) {
       tmp = null;
@@ -18958,7 +18958,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Node.stateKey0.<anonymous>' call
-      tmp = (tmp1_safe_receiver.lx_1 ? 'popup:' : 'page:') + tmp1_safe_receiver.jx_1;
+      tmp = (tmp1_safe_receiver.mx_1 ? 'popup:' : 'page:') + tmp1_safe_receiver.kx_1;
     }
     var tmp2_elvis_lhs = tmp;
     var where = tmp2_elvis_lhs == null ? '?' : tmp2_elvis_lhs;
@@ -18974,7 +18974,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_2 = Values_getInstance();
       var tmp0_safe_receiver_0 = $this.en_1;
       var tmp1_elvis_lhs = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.rn();
-      tmp_0 = tmp_1.sn(tmp_2.pq(tmp3_safe_receiver, tmp1_elvis_lhs == null ? $this.bn_1 : tmp1_elvis_lhs));
+      tmp_0 = tmp_1.sn(tmp_2.qq(tmp3_safe_receiver, tmp1_elvis_lhs == null ? $this.bn_1 : tmp1_elvis_lhs));
     }
     var tmp4_elvis_lhs = tmp_0;
     var tmp_3;
@@ -19054,10 +19054,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     this.pn_1 = null;
     this.qn_1 = null;
   }
-  protoOf(Node).tx = function () {
-    return this.en_1 == null || ((this.zm_1.th('region') || this.zm_1.jh('watch') || this.ux()) && !_get_inScroll__qauhjb(this));
-  };
   protoOf(Node).ux = function () {
+    return this.en_1 == null || ((this.zm_1.th('region') || this.zm_1.jh('watch') || this.vx()) && !_get_inScroll__qauhjb(this));
+  };
+  protoOf(Node).vx = function () {
     // Inline function 'kotlin.getValue' call
     var this_0 = this.on_1;
     animated$factory();
@@ -19066,7 +19066,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   protoOf(Node).jh = function (k) {
     return this.zm_1.jh(k);
   };
-  protoOf(Node).vx = function () {
+  protoOf(Node).wx = function () {
     var p = this;
     while (!(p == null)) {
       if (!p.nn_1)
@@ -19075,18 +19075,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return true;
   };
-  protoOf(Node).wx = function (key, sc) {
-    return Values_getInstance().pq(this.zm_1.nh(key), sc);
+  protoOf(Node).xx = function (key, sc) {
+    return Values_getInstance().qq(this.zm_1.nh(key), sc);
   };
-  protoOf(Node).ss = function (key, sc, $super) {
+  protoOf(Node).ts = function (key, sc, $super) {
     sc = sc === VOID ? this.rn() : sc;
-    return $super === VOID ? this.wx(key, sc) : $super.wx.call(this, key, sc);
+    return $super === VOID ? this.xx(key, sc) : $super.xx.call(this, key, sc);
   };
-  protoOf(Node).rs = function (key) {
-    return Values_getInstance().hp(this.zm_1.nh(key), this.rn());
+  protoOf(Node).ss = function (key) {
+    return Values_getInstance().ip(this.zm_1.nh(key), this.rn());
   };
-  protoOf(Node).pv = function (key, def) {
-    var tmp0_safe_receiver = this.ss(key);
+  protoOf(Node).qv = function (key, def) {
+    var tmp0_safe_receiver = this.ts(key);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -19099,12 +19099,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp1_elvis_lhs = tmp;
     return tmp1_elvis_lhs == null ? def : tmp1_elvis_lhs;
   };
-  protoOf(Node).ov = function (key, def, $super) {
+  protoOf(Node).pv = function (key, def, $super) {
     def = def === VOID ? '' : def;
-    return $super === VOID ? this.pv(key, def) : $super.pv.call(this, key, def);
+    return $super === VOID ? this.qv(key, def) : $super.qv.call(this, key, def);
   };
-  protoOf(Node).qs = function (key, def) {
-    var tmp0_safe_receiver = this.ss(key);
+  protoOf(Node).rs = function (key, def) {
+    var tmp0_safe_receiver = this.ts(key);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -19112,7 +19112,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Node.num.<anonymous>' call
-      tmp = Expr_getInstance().lp(tmp0_safe_receiver);
+      tmp = Expr_getInstance().mp(tmp0_safe_receiver);
     }
     var tmp1_safe_receiver = tmp;
     var tmp_0;
@@ -19133,10 +19133,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp2_elvis_lhs = tmp_0;
     return tmp2_elvis_lhs == null ? def : tmp2_elvis_lhs;
   };
-  protoOf(Node).jv = function (key, def) {
-    return this.zm_1.jh(key) ? Expr_getInstance().mq(this.ss(key)) : def;
+  protoOf(Node).kv = function (key, def) {
+    return this.zm_1.jh(key) ? Expr_getInstance().nq(this.ts(key)) : def;
   };
-  protoOf(Node).xx = function () {
+  protoOf(Node).yx = function () {
     var tmp0_elvis_lhs = this.qn_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -19167,49 +19167,49 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return null;
   };
-  protoOf(Node).yv = function (fn) {
+  protoOf(Node).zv = function (fn) {
     fn(this);
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = this.an_1.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.Node.walk.<anonymous>' call
-      element.yv(fn);
+      element.zv(fn);
     }
   };
   function Region(node, index, layer) {
-    this.zv_1 = node;
-    this.aw_1 = index;
-    this.bw_1 = layer;
-    this.cw_1 = HashSet_init_$Create$();
+    this.aw_1 = node;
+    this.bw_1 = index;
+    this.cw_1 = layer;
     this.dw_1 = HashSet_init_$Create$();
-    this.ew_1 = null;
-    this.fw_1 = new Long(0, 0);
+    this.ew_1 = HashSet_init_$Create$();
+    this.fw_1 = null;
     this.gw_1 = new Long(0, 0);
     this.hw_1 = new Long(0, 0);
     this.iw_1 = new Long(0, 0);
-    this.jw_1 = 0.0;
+    this.jw_1 = new Long(0, 0);
     this.kw_1 = 0.0;
-    this.lw_1 = null;
+    this.lw_1 = 0.0;
+    this.mw_1 = null;
   }
-  protoOf(Region).yx = function () {
+  protoOf(Region).zx = function () {
     // Inline function 'kotlin.text.ifEmpty' call
-    var this_0 = this.zv_1.zm_1.mf('id');
+    var this_0 = this.aw_1.zm_1.mf('id');
     // Inline function 'kotlin.contracts.contract' call
     var tmp;
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(this_0) === 0) {
       // Inline function 'io.baldwin.pane.ml.Region.<get-label>.<anonymous>' call
-      tmp = this.zv_1.ym_1 + '#' + this.aw_1;
+      tmp = this.aw_1.ym_1 + '#' + this.bw_1;
     } else {
       tmp = this_0;
     }
     return tmp;
   };
-  protoOf(Region).zx = function () {
-    return plus(this.cw_1, this.dw_1);
+  protoOf(Region).ay = function () {
+    return plus(this.dw_1, this.ew_1);
   };
-  protoOf(Region).ay = function (changed) {
+  protoOf(Region).by = function (changed) {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
@@ -19227,7 +19227,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.Region.reads.<anonymous>' call
-        if (this.cw_1.q(element) || this.dw_1.q(element)) {
+        if (this.dw_1.q(element) || this.ew_1.q(element)) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -19252,8 +19252,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.text.substring' call
         // Inline function 'kotlin.js.asDynamic' call
         var tmp$ret$1 = raw.substring(1);
-        var tmp_2 = tmp_1.qu(tmp$ret$1);
-        tmp = tmp_2.jt(sc == null ? new Scope(emptyMap()) : sc);
+        var tmp_2 = tmp_1.ru(tmp$ret$1);
+        tmp = tmp_2.kt(sc == null ? new Scope(emptyMap()) : sc);
       } else {
         var tmp_3;
         if (raw instanceof JSONObject) {
@@ -19283,11 +19283,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
               while (_iterator__ex2g4s.h()) {
                 var k = _iterator__ex2g4s.i();
                 // Inline function 'kotlin.collections.set' call
-                var value = Values_getInstance().pq(tmp1_safe_receiver.ca(k), sc);
+                var value = Values_getInstance().qq(tmp1_safe_receiver.ca(k), sc);
                 vars.t4(k, value);
               }
             }
-            tmp = Expr_getInstance().qu(raw.ih('expr')).jt(new Scope(vars, sc));
+            tmp = Expr_getInstance().ru(raw.ih('expr')).kt(new Scope(vars, sc));
           } else {
             var tmp_5;
             var tmp_6;
@@ -19313,8 +19313,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function entity($this, o, sc) {
-    var id = Expr_getInstance().sn($this.pq(o.ca('$'), sc));
-    Deps_instance.fr(id);
+    var id = Expr_getInstance().sn($this.qq(o.ca('$'), sc));
+    Deps_instance.gr(id);
     var e = Ha_getInstance().ne_1.w1(id);
     var tmp;
     if (o.jh('attr')) {
@@ -19334,13 +19334,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = Ha_getInstance().bi(id);
     }
     var v = tmp;
-    return o.jh('is') ? Expr_getInstance().rh(v, $this.pq(o.ca('is'), sc)) : o.th('num') ? Expr_getInstance().lp(v) : v;
+    return o.jh('is') ? Expr_getInstance().rh(v, $this.qq(o.ca('is'), sc)) : o.th('num') ? Expr_getInstance().mp(v) : v;
   }
   function Values() {
     Values_instance = this;
-    this.gp_1 = HashSet_init_$Create$();
+    this.hp_1 = HashSet_init_$Create$();
   }
-  protoOf(Values).pq = function (raw, sc) {
+  protoOf(Values).qq = function (raw, sc) {
     var tmp;
     try {
       tmp = eval0(this, raw, sc);
@@ -19349,9 +19349,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
       if ($p instanceof ExprError) {
         var e = $p;
         var tmp_1;
-        if (this.gp_1.j() < 200) {
+        if (this.hp_1.j() < 200) {
           var tmp0_elvis_lhs = e.message;
-          tmp_1 = this.gp_1.f(tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs);
+          tmp_1 = this.hp_1.f(tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs);
         } else {
           tmp_1 = false;
         }
@@ -19365,7 +19365,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(Values).hp = function (raw, sc) {
+  protoOf(Values).ip = function (raw, sc) {
     var tmp;
     var tmp_0;
     var tmp_1;
@@ -19389,7 +19389,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (_iterator__ex2g4s.h()) {
         var k = _iterator__ex2g4s.i();
         // Inline function 'kotlin.collections.set' call
-        var value = Values_getInstance().hp(raw.ca(k), sc);
+        var value = Values_getInstance().ip(raw.ca(k), sc);
         this_0.t4(k, value);
       }
       tmp = this_0;
@@ -19407,13 +19407,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
             inductionVariable = inductionVariable + 1 | 0;
             // Inline function 'io.baldwin.pane.ml.Values.deep.<anonymous>' call
             var it = item;
-            var tmp$ret$2 = Values_getInstance().hp(raw.k(it), sc);
+            var tmp$ret$2 = Values_getInstance().ip(raw.k(it), sc);
             destination.f(tmp$ret$2);
           }
            while (!(item === last));
         tmp = destination;
       } else {
-        tmp = this.pq(raw, sc);
+        tmp = this.qq(raw, sc);
       }
     }
     return tmp;
@@ -19426,7 +19426,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function StateScope$local$lambda(this$0) {
     return function () {
-      var tmp0_safe_receiver = this$0.dy_1.zm_1.yg('state');
+      var tmp0_safe_receiver = this$0.ey_1.zm_1.yg('state');
       var tmp;
       if (tmp0_safe_receiver == null) {
         tmp = null;
@@ -19434,7 +19434,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.StateScope.local.<anonymous>.<anonymous>' call
-        var tmp_0 = Values_getInstance().hp(tmp0_safe_receiver, this$0.yt_1);
+        var tmp_0 = Values_getInstance().ip(tmp0_safe_receiver, this$0.zt_1);
         tmp = (!(tmp_0 == null) ? isInterface(tmp_0, KtMap) : false) ? tmp_0 : null;
       }
       var tmp1_elvis_lhs = tmp;
@@ -19443,16 +19443,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function StateScope(holder, parent) {
     Scope.call(this, emptyMap(), parent);
-    this.dy_1 = holder;
+    this.ey_1 = holder;
   }
   protoOf(StateScope).jh = function (name) {
     return name === 'state';
   };
-  protoOf(StateScope).ru = function (name) {
-    var key = this.dy_1.xx();
-    Deps_instance.fr('@state:' + key);
+  protoOf(StateScope).su = function (name) {
+    var key = this.ey_1.yx();
+    Deps_instance.gr('@state:' + key);
     var tmp = States_getInstance();
-    return tmp.ey(key, StateScope$local$lambda(this));
+    return tmp.fy(key, StateScope$local$lambda(this));
   };
   function States$set$lambda($holder) {
     return function () {
@@ -19466,7 +19466,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'io.baldwin.pane.ml.States.set.<anonymous>.<anonymous>' call
         var tmp_0 = Values_getInstance();
         var tmp0_safe_receiver_0 = $holder.en_1;
-        var tmp_1 = tmp_0.hp(tmp0_safe_receiver, tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.rn());
+        var tmp_1 = tmp_0.ip(tmp0_safe_receiver, tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.rn());
         tmp = (!(tmp_1 == null) ? isInterface(tmp_1, KtMap) : false) ? tmp_1 : null;
       }
       var tmp1_elvis_lhs = tmp;
@@ -19475,18 +19475,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function States() {
     States_instance = this;
-    this.xo_1 = LinkedHashMap_init_$Create$();
-    this.yo_1 = null;
+    this.yo_1 = LinkedHashMap_init_$Create$();
+    this.zo_1 = null;
   }
-  protoOf(States).ey = function (key, init) {
+  protoOf(States).fy = function (key, init) {
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.xo_1;
+    var this_0 = this.yo_1;
     var value = this_0.w1(key);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.ml.States.of.<anonymous>' call
-      if (States_getInstance().xo_1.j() > 500) {
-        States_getInstance().xo_1.u4(first_0(States_getInstance().xo_1.x1()));
+      if (States_getInstance().yo_1.j() > 500) {
+        States_getInstance().yo_1.u4(first_0(States_getInstance().yo_1.x1()));
       }
       // Inline function 'kotlin.also' call
       var this_1 = LinkedHashMap_init_$Create$();
@@ -19514,9 +19514,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(States).ap = function (holder, values) {
-    var key = holder.xx();
-    var tmp = this.ey(key, States$set$lambda(holder));
+  protoOf(States).bp = function (holder, values) {
+    var key = holder.yx();
+    var tmp = this.fy(key, States$set$lambda(holder));
     var m = tmp instanceof LinkedHashMap ? tmp : THROW_CCE();
     var changed = false;
     // Inline function 'kotlin.collections.iterator' call
@@ -19534,14 +19534,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
     if (changed) {
-      var tmp0_safe_receiver = this.yo_1;
+      var tmp0_safe_receiver = this.zo_1;
       if (tmp0_safe_receiver == null)
         null;
       else
         tmp0_safe_receiver(setOf('@state:' + key));
     }
   };
-  protoOf(States).zo = function (n) {
+  protoOf(States).ap = function (n) {
     var p = n;
     while (!(p == null)) {
       var tmp = p.zm_1.nh('state');
@@ -19559,7 +19559,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function animated$factory() {
     return getPropertyCallableRef('animated', 1, KProperty1, function (receiver) {
-      return receiver.ux();
+      return receiver.vx();
     }, null);
   }
   var properties_initialized_Node_kt_x2gnwk;
@@ -19574,19 +19574,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function connect($this) {
     // Inline function 'kotlin.text.isEmpty' call
-    var this_0 = $this.fy_1;
+    var this_0 = $this.gy_1;
     if (charSequenceLength(this_0) === 0)
       return Unit_instance;
-    $this.ky_1 = false;
-    $this.ny_1 = '';
-    var msg = (new JSONObject()).nf('type', 'pane/screen/connect').nf('screen_id', $this.fy_1).nf('name', Builtins_getInstance().rp_1).nf('device', Builtins_getInstance().qp_1).nf('version', $this.gy_1).nf('w', numberToInt(Builtins_getInstance().op_1)).nf('h', numberToInt(Builtins_getInstance().pp_1));
-    Platform_getInstance().si($this.qy_1);
+    $this.ly_1 = false;
+    $this.oy_1 = '';
+    var msg = (new JSONObject()).nf('type', 'pane/screen/connect').nf('screen_id', $this.gy_1).nf('name', Builtins_getInstance().sp_1).nf('device', Builtins_getInstance().rp_1).nf('version', $this.hy_1).nf('w', numberToInt(Builtins_getInstance().pp_1)).nf('h', numberToInt(Builtins_getInstance().qp_1));
+    Platform_getInstance().si($this.ry_1);
     var tmp = Ha_getInstance();
     var tmp_0 = PaneLink$connect$lambda;
     tmp.yh(msg, tmp_0, PaneLink$connect$lambda_0);
   }
   function layout($this) {
-    var tmp0_elvis_lhs = $this.jy_1;
+    var tmp0_elvis_lhs = $this.ky_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -19595,13 +19595,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var apply = tmp;
     // Inline function 'kotlin.text.ifEmpty' call
-    var this_0 = Builtins_getInstance().rp_1;
+    var this_0 = Builtins_getInstance().sp_1;
     // Inline function 'kotlin.contracts.contract' call
     var tmp_0;
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(this_0) === 0) {
       // Inline function 'io.baldwin.pane.ml.PaneLink.layout.<anonymous>' call
-      tmp_0 = PaneLink_getInstance().fy_1;
+      tmp_0 = PaneLink_getInstance().gy_1;
     } else {
       tmp_0 = this_0;
     }
@@ -19611,19 +19611,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     tmp_1.bg(tmp_2, PaneLink$layout$lambda(apply));
   }
   function handle_0($this, ev) {
-    var c = $this.ly_1;
+    var c = $this.my_1;
     switch (ev.mf('cmd')) {
       case 'page':
-        $this.sy_1('page');
+        $this.ty_1('page');
         if (c == null)
           null;
         else {
-          c.fp(ev.mf('page'));
+          c.gp(ev.mf('page'));
         }
 
         break;
       case 'popup':
-        $this.sy_1('popup');
+        $this.ty_1('popup');
         if (c == null)
           null;
         else {
@@ -19644,7 +19644,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
             }
             tmp_0 = tmp_1;
           }
-          c.wo(tmp, tmp_0);
+          c.xo(tmp, tmp_0);
         }
 
         break;
@@ -19652,41 +19652,41 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (c == null)
           null;
         else {
-          c.p10(ev.nh('action'));
+          c.q10(ev.nh('action'));
         }
 
         break;
       case 'layout':
-        $this.q10();
+        $this.r10();
         break;
       case 'timers':
-        Timers_getInstance().r10(ev);
+        Timers_getInstance().s10(ev);
         break;
       case 'recipe':
-        Recipes_getInstance().r10(ev);
+        Recipes_getInstance().s10(ev);
         break;
       case 'photo':
-        Photos_getInstance().r10(ev);
+        Photos_getInstance().s10(ev);
         break;
       default:
-        if (!$this.iy_1(ev))
+        if (!$this.jy_1(ev))
           Platform_getInstance().sf_1('pane: unknown command ' + ev.mf('cmd'));
         break;
     }
   }
   function beat($this) {
-    Platform_getInstance().si($this.wy_1);
-    Platform_getInstance().eg(new Long(60000, 0), $this.wy_1);
+    Platform_getInstance().si($this.xy_1);
+    Platform_getInstance().eg(new Long(60000, 0), $this.xy_1);
   }
   function send($this) {
-    if (!$this.ky_1)
+    if (!$this.ly_1)
       return Unit_instance;
-    var c = $this.ly_1;
-    var m = (new JSONObject()).nf('type', 'pane/screen/state').nf('screen_id', $this.fy_1);
-    var tmp1_elvis_lhs = c == null ? null : c.zy_1;
+    var c = $this.my_1;
+    var m = (new JSONObject()).nf('type', 'pane/screen/state').nf('screen_id', $this.gy_1);
+    var tmp1_elvis_lhs = c == null ? null : c.az_1;
     m.nf('page', tmp1_elvis_lhs == null ? Companion_getInstance_13().wg_1 : tmp1_elvis_lhs);
-    var tmp3_safe_receiver = c == null ? null : c.yy_1;
-    var tmp4_safe_receiver = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.ww_1;
+    var tmp3_safe_receiver = c == null ? null : c.zy_1;
+    var tmp4_safe_receiver = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.xw_1;
     var tmp;
     if (tmp4_safe_receiver == null) {
       tmp = null;
@@ -19706,7 +19706,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp5_elvis_lhs = tmp;
     m.nf('pages', JSONArray_init_$Create$(tmp5_elvis_lhs == null ? emptyList() : tmp5_elvis_lhs));
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = $this.hy_1().y1().g();
+    var _iterator__ex2g4s = $this.iy_1().y1().g();
     while (_iterator__ex2g4s.h()) {
       var _destruct__k2r9zo = _iterator__ex2g4s.i();
       // Inline function 'kotlin.collections.component1' call
@@ -19719,20 +19719,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var text = m.toString();
     var now = wallClock();
-    if (text === $this.ny_1 && now.i2($this.vy_1).x(new Long(55000, 0)) < 0)
+    if (text === $this.oy_1 && now.i2($this.wy_1).x(new Long(55000, 0)) < 0)
       return Unit_instance;
-    $this.ny_1 = text;
-    $this.vy_1 = now;
+    $this.oy_1 = text;
+    $this.wy_1 = now;
     Ha_getInstance().xh(m);
   }
   function sam$io_baldwin_pane_Runnable$0_9(function_0) {
-    this.s10_1 = function_0;
+    this.t10_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_9).ng = function () {
-    return this.s10_1();
+    return this.t10_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_9).s2 = function () {
-    return this.s10_1;
+    return this.t10_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_9).equals = function (other) {
     var tmp;
@@ -19753,13 +19753,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_10(function_0) {
-    this.t10_1 = function_0;
+    this.u10_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_10).ng = function () {
-    return this.t10_1();
+    return this.u10_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_10).s2 = function () {
-    return this.t10_1;
+    return this.u10_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_10).equals = function (other) {
     var tmp;
@@ -19780,13 +19780,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_11(function_0) {
-    this.u10_1 = function_0;
+    this.v10_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_11).ng = function () {
-    return this.u10_1();
+    return this.v10_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_11).s2 = function () {
-    return this.u10_1;
+    return this.v10_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_11).equals = function (other) {
     var tmp;
@@ -19807,13 +19807,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_12(function_0) {
-    this.v10_1 = function_0;
+    this.w10_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_12).ng = function () {
-    return this.v10_1();
+    return this.w10_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_12).s2 = function () {
-    return this.v10_1;
+    return this.w10_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_12).equals = function (other) {
     var tmp;
@@ -19850,32 +19850,32 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Unit_instance;
   }
   function PaneLink$connect$lambda(r) {
-    PaneLink_getInstance().ky_1 = r.th('success');
-    if (!PaneLink_getInstance().ky_1) {
-      Platform_getInstance().eg(PaneLink_getInstance().ry_1, PaneLink_getInstance().qy_1);
+    PaneLink_getInstance().ly_1 = r.th('success');
+    if (!PaneLink_getInstance().ly_1) {
+      Platform_getInstance().eg(PaneLink_getInstance().sy_1, PaneLink_getInstance().ry_1);
       var tmp = PaneLink_getInstance();
       // Inline function 'kotlin.Long.times' call
-      var tmp$ret$0 = PaneLink_getInstance().ry_1.j2(toLong(2));
-      tmp.ry_1 = coerceAtMost_0(tmp$ret$0, new Long(300000, 0));
+      var tmp$ret$0 = PaneLink_getInstance().sy_1.j2(toLong(2));
+      tmp.sy_1 = coerceAtMost_0(tmp$ret$0, new Long(300000, 0));
       return Unit_instance;
     }
-    PaneLink_getInstance().ry_1 = new Long(10000, 0);
-    if (PaneLink_getInstance().ky_1) {
+    PaneLink_getInstance().sy_1 = new Long(10000, 0);
+    if (PaneLink_getInstance().ly_1) {
       var tmp_0 = Platform_getInstance().sf_1;
       // Inline function 'kotlin.text.ifEmpty' call
-      var this_0 = Builtins_getInstance().rp_1;
+      var this_0 = Builtins_getInstance().sp_1;
       // Inline function 'kotlin.contracts.contract' call
       var tmp_1;
       // Inline function 'kotlin.text.isEmpty' call
       if (charSequenceLength(this_0) === 0) {
         // Inline function 'io.baldwin.pane.ml.PaneLink.connect.<anonymous>.<anonymous>' call
-        tmp_1 = PaneLink_getInstance().fy_1;
+        tmp_1 = PaneLink_getInstance().gy_1;
       } else {
         tmp_1 = this_0;
       }
       tmp_0("pane integration: linked as '" + tmp_1 + "'");
-      PaneLink_getInstance().w10();
-      PaneLink_getInstance().py_1 = null;
+      PaneLink_getInstance().x10();
+      PaneLink_getInstance().qy_1 = null;
       layout(PaneLink_getInstance());
       beat(PaneLink_getInstance());
     }
@@ -19886,7 +19886,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Unit_instance;
   }
   function PaneLink$retry$lambda() {
-    if (Ha_getInstance().oe_1 && !PaneLink_getInstance().ky_1) {
+    if (Ha_getInstance().oe_1 && !PaneLink_getInstance().ly_1) {
       connect(PaneLink_getInstance());
     }
     return Unit_instance;
@@ -19910,7 +19910,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       var res = tmp_0;
       var name = res.mf('name');
-      PaneLink_getInstance().uy_1 = name;
+      PaneLink_getInstance().vy_1 = name;
       var tmp1_elvis_lhs = res.yg('layout');
       var tmp_1;
       if (tmp1_elvis_lhs == null) {
@@ -19923,12 +19923,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_3;
       // Inline function 'kotlin.text.isNotEmpty' call
       if (charSequenceLength(name) > 0) {
-        tmp_3 = !(name === PaneLink_getInstance().py_1);
+        tmp_3 = !(name === PaneLink_getInstance().qy_1);
       } else {
         tmp_3 = false;
       }
       if (tmp_3) {
-        PaneLink_getInstance().py_1 = name;
+        PaneLink_getInstance().qy_1 = name;
         var tmp_4 = Ha_getInstance();
         var tmp_5 = (new JSONObject()).nf('type', 'pane/layout/subscribe').nf('name', name);
         tmp_4.gg(tmp_5, VOID, PaneLink$layout$lambda$lambda);
@@ -19936,10 +19936,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       var text = doc.toString();
       var tmp_6;
-      if (text === PaneLink_getInstance().oy_1) {
+      if (text === PaneLink_getInstance().py_1) {
         return Unit_instance;
       }
-      PaneLink_getInstance().oy_1 = text;
+      PaneLink_getInstance().py_1 = text;
       Platform_getInstance().sf_1("pane integration: layout '" + name + "'");
       $apply(doc);
       return Unit_instance;
@@ -19959,57 +19959,57 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function PaneLink() {
     PaneLink_instance = this;
-    this.fy_1 = '';
     this.gy_1 = '';
+    this.hy_1 = '';
     var tmp = this;
-    tmp.hy_1 = PaneLink$device$lambda;
+    tmp.iy_1 = PaneLink$device$lambda;
     var tmp_0 = this;
-    tmp_0.iy_1 = PaneLink$command$lambda;
-    this.jy_1 = null;
-    this.ky_1 = false;
-    this.ly_1 = null;
-    this.my_1 = false;
-    this.ny_1 = '';
+    tmp_0.jy_1 = PaneLink$command$lambda;
+    this.ky_1 = null;
+    this.ly_1 = false;
+    this.my_1 = null;
+    this.ny_1 = false;
     this.oy_1 = '';
-    this.py_1 = null;
+    this.py_1 = '';
+    this.qy_1 = null;
     var tmp_1 = this;
     var tmp_2 = PaneLink$retry$lambda;
-    tmp_1.qy_1 = new sam$io_baldwin_pane_Runnable$0_10(tmp_2);
-    this.ry_1 = new Long(10000, 0);
+    tmp_1.ry_1 = new sam$io_baldwin_pane_Runnable$0_10(tmp_2);
+    this.sy_1 = new Long(10000, 0);
     var tmp_3 = this;
-    tmp_3.sy_1 = PaneLink$woke$lambda;
+    tmp_3.ty_1 = PaneLink$woke$lambda;
     var tmp_4 = this;
     var tmp_5 = PaneLink$reportTask$lambda;
-    tmp_4.ty_1 = new sam$io_baldwin_pane_Runnable$0_11(tmp_5);
-    this.uy_1 = '';
-    this.vy_1 = new Long(0, 0);
+    tmp_4.uy_1 = new sam$io_baldwin_pane_Runnable$0_11(tmp_5);
+    this.vy_1 = '';
+    this.wy_1 = new Long(0, 0);
     var tmp_6 = this;
     var tmp_7 = PaneLink$heartbeat$lambda;
-    tmp_6.wy_1 = new sam$io_baldwin_pane_Runnable$0_12(tmp_7);
+    tmp_6.xy_1 = new sam$io_baldwin_pane_Runnable$0_12(tmp_7);
   }
-  protoOf(PaneLink).x10 = function (core) {
+  protoOf(PaneLink).y10 = function (core) {
     if (!(core == null))
-      this.ly_1 = core;
-    if (this.my_1)
+      this.my_1 = core;
+    if (this.ny_1)
       return Unit_instance;
-    this.my_1 = true;
+    this.ny_1 = true;
     var tmp = Ha_getInstance();
     tmp.vh(PaneLink$start$lambda);
     if (Ha_getInstance().oe_1) {
       connect(this);
     }
   };
-  protoOf(PaneLink).q10 = function () {
-    this.oy_1 = '';
-    if (this.ky_1) {
+  protoOf(PaneLink).r10 = function () {
+    this.py_1 = '';
+    if (this.ly_1) {
       layout(this);
     }
   };
-  protoOf(PaneLink).w10 = function () {
-    if (!this.ky_1)
+  protoOf(PaneLink).x10 = function () {
+    if (!this.ly_1)
       return Unit_instance;
-    Platform_getInstance().si(this.ty_1);
-    Platform_getInstance().eg(new Long(300, 0), this.ty_1);
+    Platform_getInstance().si(this.uy_1);
+    Platform_getInstance().eg(new Long(300, 0), this.uy_1);
   };
   var PaneLink_instance;
   function PaneLink_getInstance() {
@@ -20018,7 +20018,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return PaneLink_instance;
   }
   function P() {
-    this.y10_1 = 99.0;
+    this.z10_1 = 99.0;
   }
   function rnd($this, a, b) {
     return a + Default_getInstance().sc() * (b - a);
@@ -20027,14 +20027,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return l.k(coerceAtMost(numberToInt(Default_getInstance().sc() * l.j()), l.j() - 1 | 0));
   }
   function full($this) {
-    return ($this.b11_1.j() + $this.c11_1.j() | 0) > 500;
+    return ($this.c11_1.j() + $this.d11_1.j() | 0) > 500;
   }
   function sprite($this, emoji, size) {
     // Inline function 'kotlin.math.round' call
     var tmp$ret$0 = round(size);
     var px = numberToInt(tmp$ret$0);
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = $this.g11_1;
+    var this_0 = $this.h11_1;
     var key = emoji + '@' + px;
     var value = this_0.w1(key);
     var tmp;
@@ -20050,13 +20050,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function balloon($this, col) {
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = $this.g11_1;
-    var key = 'balloon:' + col + '@' + $this.f11_1;
+    var this_0 = $this.h11_1;
+    var key = 'balloon:' + col + '@' + $this.g11_1;
     var value = this_0.w1(key);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.ml.Particles.balloon.<anonymous>' call
-      var answer = new BalloonSprite(col, $this.f11_1);
+      var answer = new BalloonSprite(col, $this.g11_1);
       this_0.t4(key, answer);
       tmp = answer;
     } else {
@@ -20071,13 +20071,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var x = dx * dx + dy * dy;
     var len = Math.sqrt(x);
     if (len < 0.01)
-      return s.h11(x1, y1, halfW, 0.0, 0.0, halfW, SolidSprite_getInstance(), col);
+      return s.i11(x1, y1, halfW, 0.0, 0.0, halfW, SolidSprite_getInstance(), col);
     var nx = dx / len;
     var ny = dy / len;
-    s.h11((x0 + x1) / 2, (y0 + y1) / 2, dx / 2, dy / 2, -ny * halfW, nx * halfW, SolidSprite_getInstance(), col);
+    s.i11((x0 + x1) / 2, (y0 + y1) / 2, dx / 2, dy / 2, -ny * halfW, nx * halfW, SolidSprite_getInstance(), col);
   }
   function confetti($this, r, n, pal) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20089,14 +20089,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (full($this))
           return Unit_instance;
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = $this.b11_1;
+        var this_0 = $this.c11_1;
         var element = new Particles$confetti$1($this, r, u, pal);
         this_0.f(element);
       }
        while (inductionVariable < n);
   }
   function balloons($this, r, n, pal) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20110,14 +20110,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var c = pick($this, pal);
         var img = balloon($this, c);
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = $this.b11_1;
+        var this_0 = $this.c11_1;
         var element = new Particles$balloons$1($this, r, u, img);
         this_0.f(element);
       }
        while (inductionVariable < n);
   }
   function sprites($this, r, emojis, n, mode) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20132,14 +20132,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var img = sprite($this, pick($this, emojis), 40.0 * u);
         var sc = size / 40.0;
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = $this.b11_1;
+        var this_0 = $this.c11_1;
         var element = new Particles$sprites$1($this, r, u, mode, img, sc);
         this_0.f(element);
       }
        while (inductionVariable < n);
   }
   function snow($this, r, n) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20151,14 +20151,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         if (full($this))
           return Unit_instance;
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = $this.b11_1;
+        var this_0 = $this.c11_1;
         var element = new Particles$snow$1(r, $this, u);
         this_0.f(element);
       }
        while (inductionVariable < n);
   }
   function fireworks($this, r, n, pal, spill) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     // Inline function 'kotlin.repeat' call
     // Inline function 'kotlin.contracts.contract' call
     var inductionVariable = 0;
@@ -20174,41 +20174,41 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var x1 = x0 + rnd($this, -0.3, 0.3) * r.dj();
         var y1 = r.wi_1 - spill * u * rnd($this, 0.1, 1.0) + r.ej() * rnd($this, 0.0, 0.5);
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = $this.b11_1;
+        var this_0 = $this.c11_1;
         var element = new Particles$fireworks$1($this, x0, y0, x1, y1, pal, u);
         this_0.f(element);
       }
        while (inductionVariable < n);
   }
   function spark($this, x1, y1, col) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     return new Particles$spark$1($this, u, x1, y1, col);
   }
   function flyby($this, emoji, size) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     var img = sprite($this, emoji, size * u);
     var N = 260.0;
-    var y0 = rnd($this, $this.e11_1 * 0.15, $this.e11_1 * 0.4);
+    var y0 = rnd($this, $this.f11_1 * 0.15, $this.f11_1 * 0.4);
     // Inline function 'kotlin.collections.plusAssign' call
-    var this_0 = $this.b11_1;
+    var this_0 = $this.c11_1;
     var element = new Particles$flyby$element$1(N, $this, u, y0, img);
     this_0.f(element);
   }
   function sparkle($this, x0, y0) {
-    var u = $this.f11_1;
+    var u = $this.g11_1;
     return new Particles$sparkle$1(x0, y0, $this, u);
   }
   function Companion_15() {
     Companion_instance_15 = this;
-    this.i11_1 = 2.5;
-    this.j11_1 = 40.0;
-    this.k11_1 = 19.0;
-    this.l11_1 = 1.125;
-    this.m11_1 = -1;
-    this.n11_1 = -637534209;
-    this.o11_1 = -6476;
-    this.p11_1 = -1929386316;
-    this.q11_1 = 3.0;
+    this.j11_1 = 2.5;
+    this.k11_1 = 40.0;
+    this.l11_1 = 19.0;
+    this.m11_1 = 1.125;
+    this.n11_1 = -1;
+    this.o11_1 = -637534209;
+    this.p11_1 = -6476;
+    this.q11_1 = -1929386316;
+    this.r11_1 = 3.0;
     var tmp = this;
     // Inline function 'kotlin.collections.map' call
     var this_0 = listOf_0([new Long(-45747, 0), new Long(-10929, 0), new Long(-11549705, 0), new Long(-9834322, 0), new Long(-2080517, 0), new Long(-28416, 0), new Long(-32597, 0), new Long(-1, 0)]);
@@ -20221,7 +20221,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$0 = item.z();
       destination.f(tmp$ret$0);
     }
-    tmp.r11_1 = destination;
+    tmp.s11_1 = destination;
     var tmp_0 = this;
     // Inline function 'kotlin.collections.map' call
     var this_1 = listOf_0([new Long(-45747, 0), new Long(-10929, 0), new Long(-11549705, 0), new Long(-9834322, 0), new Long(-2080517, 0), new Long(-32597, 0)]);
@@ -20234,12 +20234,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$3 = item_0.z();
       destination_0.f(tmp$ret$3);
     }
-    tmp_0.s11_1 = destination_0;
+    tmp_0.t11_1 = destination_0;
   }
-  protoOf(Companion_15).t11 = function (argb, a) {
+  protoOf(Companion_15).u11 = function (argb, a) {
     return argb & 16777215 | ((imul(argb >>> 24 | 0, coerceIn_0(a, 0, 255)) + 127 | 0) / 255 | 0) << 24;
   };
-  protoOf(Companion_15).u11 = function (list, spawn) {
+  protoOf(Companion_15).v11 = function (list, spawn) {
     var tmp0_elvis_lhs = list instanceof JSONArray ? list : null;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -20291,100 +20291,100 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Companion_instance_15;
   }
   function Particles$confetti$1(this$0, $r, $u, $pal) {
-    this.h12_1 = this$0;
-    this.i12_1 = $u;
+    this.i12_1 = this$0;
+    this.j12_1 = $u;
     P.call(this);
-    this.w11_1 = rnd(this$0, $r.vi_1, $r.xi_1);
-    this.x11_1 = $r.wi_1 + rnd(this$0, 0.0, $r.ej() * 0.4);
-    this.y11_1 = rnd(this$0, -3.0, 3.0) * $u;
-    this.z11_1 = rnd(this$0, -9.0, -4.0) * $u;
-    this.a12_1 = rnd(this$0, 0.0, 6.0);
-    this.b12_1 = 0;
-    this.c12_1 = rnd(this$0, -0.25, 0.25);
-    this.d12_1 = pick(this$0, $pal);
-    this.e12_1 = rnd(this$0, 6.0, 10.0) * $u;
-    this.f12_1 = rnd(this$0, 3.0, 6.0) * $u;
-    this.g12_1 = rnd(this$0, 110.0, 170.0);
+    this.x11_1 = rnd(this$0, $r.vi_1, $r.xi_1);
+    this.y11_1 = $r.wi_1 + rnd(this$0, 0.0, $r.ej() * 0.4);
+    this.z11_1 = rnd(this$0, -3.0, 3.0) * $u;
+    this.a12_1 = rnd(this$0, -9.0, -4.0) * $u;
+    this.b12_1 = rnd(this$0, 0.0, 6.0);
+    this.c12_1 = 0;
+    this.d12_1 = rnd(this$0, -0.25, 0.25);
+    this.e12_1 = pick(this$0, $pal);
+    this.f12_1 = rnd(this$0, 6.0, 10.0) * $u;
+    this.g12_1 = rnd(this$0, 3.0, 6.0) * $u;
+    this.h12_1 = rnd(this$0, 110.0, 170.0);
   }
-  protoOf(Particles$confetti$1).z10 = function () {
-    this.y11_1 = this.y11_1 * 0.985;
-    this.z11_1 = this.z11_1 * 0.985 + 0.16 * this.i12_1;
-    this.w11_1 = this.w11_1 + this.y11_1;
+  protoOf(Particles$confetti$1).a11 = function () {
+    this.z11_1 = this.z11_1 * 0.985;
+    this.a12_1 = this.a12_1 * 0.985 + 0.16 * this.j12_1;
     this.x11_1 = this.x11_1 + this.z11_1;
-    this.a12_1 = this.a12_1 + this.c12_1;
+    this.y11_1 = this.y11_1 + this.a12_1;
+    this.b12_1 = this.b12_1 + this.d12_1;
     var tmp = this;
     // Inline function 'kotlin.math.abs' call
-    var x = this.y11_1;
+    var x = this.z11_1;
     var tmp_0 = Math.abs(x);
     // Inline function 'kotlin.math.abs' call
-    var x_0 = this.z11_1;
-    tmp.y10_1 = tmp_0 + Math.abs(x_0);
+    var x_0 = this.a12_1;
+    tmp.z10_1 = tmp_0 + Math.abs(x_0);
     var tmp_1;
-    this.b12_1 = this.b12_1 + 1 | 0;
-    if (this.b12_1 < this.g12_1) {
-      tmp_1 = this.x11_1 < this.h12_1.e11_1 + 20 * this.i12_1;
+    this.c12_1 = this.c12_1 + 1 | 0;
+    if (this.c12_1 < this.h12_1) {
+      tmp_1 = this.y11_1 < this.i12_1.f11_1 + 20 * this.j12_1;
     } else {
       tmp_1 = false;
     }
     return tmp_1;
   };
-  protoOf(Particles$confetti$1).a11 = function (s) {
+  protoOf(Particles$confetti$1).b11 = function (s) {
     // Inline function 'kotlin.math.abs' call
     // Inline function 'kotlin.math.cos' call
-    var x = this.b12_1 / 6.0;
+    var x = this.c12_1 / 6.0;
     var x_0 = Math.cos(x);
     var flip = Math.abs(x_0);
     // Inline function 'kotlin.math.cos' call
-    var x_1 = this.a12_1;
+    var x_1 = this.b12_1;
     var co = Math.cos(x_1);
     // Inline function 'kotlin.math.sin' call
-    var x_2 = this.a12_1;
+    var x_2 = this.b12_1;
     var si = Math.sin(x_2);
     // Inline function 'kotlin.comparisons.minOf' call
-    var b = (this.g12_1 - this.b12_1) / 30;
+    var b = (this.h12_1 - this.c12_1) / 30;
     var tmp$ret$4 = Math.min(1.0, b);
     var a = numberToInt(tmp$ret$4 * 255);
-    s.h11(this.w11_1, this.x11_1, co * this.e12_1 / 2, si * this.e12_1 / 2, -si * flip * this.f12_1 / 2, co * flip * this.f12_1 / 2, SolidSprite_getInstance(), Companion_getInstance_15().t11(this.d12_1, a));
+    s.i11(this.x11_1, this.y11_1, co * this.f12_1 / 2, si * this.f12_1 / 2, -si * flip * this.g12_1 / 2, co * flip * this.g12_1 / 2, SolidSprite_getInstance(), Companion_getInstance_15().u11(this.e12_1, a));
   };
   function Particles$balloons$1(this$0, $r, $u, $img) {
-    this.q12_1 = $u;
-    this.r12_1 = $img;
+    this.r12_1 = $u;
+    this.s12_1 = $img;
     P.call(this);
-    this.k12_1 = rnd(this$0, $r.vi_1 + 20.0 * $u, $r.xi_1 - 20.0 * $u);
-    this.l12_1 = $r.yi_1 + rnd(this$0, 0.0, 40.0) * $u;
-    this.m12_1 = rnd(this$0, 0.0, 6.0);
-    this.n12_1 = rnd(this$0, -1.8, -1.1) * $u;
-    this.o12_1 = rnd(this$0, 13.0, 19.0) * $u;
-    this.p12_1 = this.k12_1;
+    this.l12_1 = rnd(this$0, $r.vi_1 + 20.0 * $u, $r.xi_1 - 20.0 * $u);
+    this.m12_1 = $r.yi_1 + rnd(this$0, 0.0, 40.0) * $u;
+    this.n12_1 = rnd(this$0, 0.0, 6.0);
+    this.o12_1 = rnd(this$0, -1.8, -1.1) * $u;
+    this.p12_1 = rnd(this$0, 13.0, 19.0) * $u;
+    this.q12_1 = this.l12_1;
   }
-  protoOf(Particles$balloons$1).z10 = function () {
-    this.l12_1 = this.l12_1 + this.n12_1;
-    this.m12_1 = this.m12_1 + 0.03;
+  protoOf(Particles$balloons$1).a11 = function () {
+    this.m12_1 = this.m12_1 + this.o12_1;
+    this.n12_1 = this.n12_1 + 0.03;
     var tmp = this;
     // Inline function 'kotlin.math.sin' call
-    var x = this.m12_1;
+    var x = this.n12_1;
     var tmp$ret$0 = Math.sin(x);
-    tmp.p12_1 = this.k12_1 + tmp$ret$0 * 10 * this.q12_1;
+    tmp.q12_1 = this.l12_1 + tmp$ret$0 * 10 * this.r12_1;
     var tmp_0 = this;
     // Inline function 'kotlin.math.abs' call
-    var x_0 = this.n12_1;
-    tmp_0.y10_1 = Math.abs(x_0) + 0.3 * this.q12_1;
-    return this.l12_1 > -this.o12_1 * 4;
+    var x_0 = this.o12_1;
+    tmp_0.z10_1 = Math.abs(x_0) + 0.3 * this.r12_1;
+    return this.m12_1 > -this.p12_1 * 4;
   };
-  protoOf(Particles$balloons$1).a11 = function (s) {
-    var k = this.o12_1 / (19.0 * this.q12_1);
-    s.h11(this.p12_1, this.l12_1 + this.r12_1.v12_1 * k, this.r12_1.t12_1 / 2 * k, 0.0, 0.0, this.r12_1.u12_1 / 2 * k, this.r12_1, -1);
+  protoOf(Particles$balloons$1).b11 = function (s) {
+    var k = this.p12_1 / (19.0 * this.r12_1);
+    s.i11(this.q12_1, this.m12_1 + this.s12_1.w12_1 * k, this.s12_1.u12_1 / 2 * k, 0.0, 0.0, this.s12_1.v12_1 / 2 * k, this.s12_1, -1);
   };
   function Particles$sprites$1(this$0, $r, $u, $mode, $img, $sc) {
-    this.f13_1 = $u;
-    this.g13_1 = $mode;
-    this.h13_1 = $img;
-    this.i13_1 = $sc;
+    this.g13_1 = $u;
+    this.h13_1 = $mode;
+    this.i13_1 = $img;
+    this.j13_1 = $sc;
     P.call(this);
-    this.x12_1 = rnd(this$0, $r.vi_1 + 20.0 * $u, $r.xi_1 - 20.0 * $u);
-    this.y12_1 = $mode === 'float' ? $r.yi_1 - 10.0 * $u : rnd(this$0, $r.wi_1, $r.yi_1);
-    this.z12_1 = rnd(this$0, 0.0, 6.0);
-    this.a13_1 = 0;
+    this.y12_1 = rnd(this$0, $r.vi_1 + 20.0 * $u, $r.xi_1 - 20.0 * $u);
+    this.z12_1 = $mode === 'float' ? $r.yi_1 - 10.0 * $u : rnd(this$0, $r.wi_1, $r.yi_1);
+    this.a13_1 = rnd(this$0, 0.0, 6.0);
+    this.b13_1 = 0;
     var tmp = this;
     var tmp_0;
     switch ($mode) {
@@ -20405,285 +20405,285 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_0 = rnd(this$0, -0.6, 0.6);
         break;
     }
-    tmp.b13_1 = tmp_0 * $u;
-    this.c13_1 = ($mode === 'flap' ? rnd(this$0, -3.5, -1.2) : $mode === 'pop' ? rnd(this$0, -9.0, -5.0) : rnd(this$0, -1.6, -0.9)) * $u;
+    tmp.c13_1 = tmp_0 * $u;
+    this.d13_1 = ($mode === 'flap' ? rnd(this$0, -3.5, -1.2) : $mode === 'pop' ? rnd(this$0, -9.0, -5.0) : rnd(this$0, -1.6, -0.9)) * $u;
     switch ($mode) {
       case 'flap':
-        this.d13_1 = rnd(this$0, 140.0, 220.0);
+        this.e13_1 = rnd(this$0, 140.0, 220.0);
         break;
       case 'pop':
-        this.d13_1 = rnd(this$0, 70.0, 100.0);
+        this.e13_1 = rnd(this$0, 70.0, 100.0);
         break;
       default:
-        this.d13_1 = rnd(this$0, 200.0, 280.0);
+        this.e13_1 = rnd(this$0, 200.0, 280.0);
         break;
     }
-    this.e13_1 = 1.0;
+    this.f13_1 = 1.0;
   }
-  protoOf(Particles$sprites$1).z10 = function () {
-    this.a13_1 = this.a13_1 + 1 | 0;
-    this.z12_1 = this.z12_1 + (this.g13_1 === 'flap' ? 0.45 : 0.05);
-    switch (this.g13_1) {
+  protoOf(Particles$sprites$1).a11 = function () {
+    this.b13_1 = this.b13_1 + 1 | 0;
+    this.a13_1 = this.a13_1 + (this.h13_1 === 'flap' ? 0.45 : 0.05);
+    switch (this.h13_1) {
       case 'flap':
         var tmp = this;
-        var tmp_0 = this.x12_1;
-        var tmp_1 = this.b13_1;
+        var tmp_0 = this.y12_1;
+        var tmp_1 = this.c13_1;
         // Inline function 'kotlin.math.sin' call
 
-        var x = this.z12_1 / 3;
-        tmp.x12_1 = tmp_0 + (tmp_1 + Math.sin(x) * 1.5 * this.f13_1);
+        var x = this.a13_1 / 3;
+        tmp.y12_1 = tmp_0 + (tmp_1 + Math.sin(x) * 1.5 * this.g13_1);
         var tmp_2 = this;
-        var tmp_3 = this.y12_1;
-        var tmp_4 = this.c13_1;
+        var tmp_3 = this.z12_1;
+        var tmp_4 = this.d13_1;
         // Inline function 'kotlin.math.cos' call
 
-        var x_0 = this.z12_1 / 2;
-        tmp_2.y12_1 = tmp_3 + (tmp_4 + Math.cos(x_0) * this.f13_1);
+        var x_0 = this.a13_1 / 2;
+        tmp_2.z12_1 = tmp_3 + (tmp_4 + Math.cos(x_0) * this.g13_1);
         break;
       case 'pop':
-        this.c13_1 = this.c13_1 + 0.25 * this.f13_1;
-        this.x12_1 = this.x12_1 + this.b13_1;
+        this.d13_1 = this.d13_1 + 0.25 * this.g13_1;
         this.y12_1 = this.y12_1 + this.c13_1;
+        this.z12_1 = this.z12_1 + this.d13_1;
         break;
       default:
         var tmp_5 = this;
-        var tmp_6 = this.x12_1;
-        var tmp_7 = this.b13_1;
+        var tmp_6 = this.y12_1;
+        var tmp_7 = this.c13_1;
         // Inline function 'kotlin.math.sin' call
 
-        var x_1 = this.z12_1;
-        tmp_5.x12_1 = tmp_6 + (tmp_7 + Math.sin(x_1) * 0.8 * this.f13_1);
-        this.y12_1 = this.y12_1 + this.c13_1;
+        var x_1 = this.a13_1;
+        tmp_5.y12_1 = tmp_6 + (tmp_7 + Math.sin(x_1) * 0.8 * this.g13_1);
+        this.z12_1 = this.z12_1 + this.d13_1;
         break;
     }
     var tmp_8 = this;
     var tmp_9;
-    if (this.g13_1 === 'flap') {
+    if (this.h13_1 === 'flap') {
       // Inline function 'kotlin.math.abs' call
       // Inline function 'kotlin.math.sin' call
-      var x_2 = this.z12_1;
+      var x_2 = this.a13_1;
       var x_3 = Math.sin(x_2);
       tmp_9 = 0.45 + Math.abs(x_3) * 0.55;
     } else {
       tmp_9 = 1.0;
     }
-    tmp_8.e13_1 = tmp_9;
+    tmp_8.f13_1 = tmp_9;
     var tmp_10 = this;
     var tmp_11;
-    if (this.g13_1 === 'flap') {
+    if (this.h13_1 === 'flap') {
       tmp_11 = 99.0;
     } else {
       // Inline function 'kotlin.math.abs' call
-      var x_4 = this.b13_1;
+      var x_4 = this.c13_1;
       var tmp_12 = Math.abs(x_4);
       // Inline function 'kotlin.math.abs' call
-      var x_5 = this.c13_1;
+      var x_5 = this.d13_1;
       tmp_11 = tmp_12 + Math.abs(x_5);
     }
-    tmp_10.y10_1 = tmp_11;
-    return this.a13_1 < this.d13_1;
+    tmp_10.z10_1 = tmp_11;
+    return this.b13_1 < this.e13_1;
   };
-  protoOf(Particles$sprites$1).a11 = function (s) {
+  protoOf(Particles$sprites$1).b11 = function (s) {
     // Inline function 'kotlin.comparisons.minOf' call
-    var b = (this.d13_1 - this.a13_1) / 40;
+    var b = (this.e13_1 - this.b13_1) / 40;
     var tmp$ret$0 = Math.min(1.0, b);
     var a = numberToInt(tmp$ret$0 * 255);
-    s.h11(this.x12_1, this.y12_1, this.h13_1.t12_1 / 2 * this.i13_1, 0.0, 0.0, this.h13_1.u12_1 / 2 * this.i13_1 * this.e13_1, this.h13_1, Companion_getInstance_15().t11(-1, a));
+    s.i11(this.y12_1, this.z12_1, this.i13_1.u12_1 / 2 * this.j13_1, 0.0, 0.0, this.i13_1.v12_1 / 2 * this.j13_1 * this.f13_1, this.i13_1, Companion_getInstance_15().u11(-1, a));
   };
   function Particles$snow$1($r, this$0, $u) {
-    this.p13_1 = this$0;
-    this.q13_1 = $u;
+    this.q13_1 = this$0;
+    this.r13_1 = $u;
     P.call(this);
-    this.k13_1 = $r == null ? rnd(this$0, 0.0, this$0.d11_1) : rnd(this$0, $r.vi_1, $r.xi_1);
-    this.l13_1 = $r == null ? rnd(this$0, -this$0.e11_1 * 0.3, 0.0) : $r.wi_1 + rnd(this$0, 0.0, $r.ej());
-    this.m13_1 = rnd(this$0, 0.0, 6.0);
-    this.n13_1 = rnd(this$0, 0.6, 1.6) * $u;
-    this.o13_1 = rnd(this$0, 1.5, 3.5) * $u * 1.125;
+    this.l13_1 = $r == null ? rnd(this$0, 0.0, this$0.e11_1) : rnd(this$0, $r.vi_1, $r.xi_1);
+    this.m13_1 = $r == null ? rnd(this$0, -this$0.f11_1 * 0.3, 0.0) : $r.wi_1 + rnd(this$0, 0.0, $r.ej());
+    this.n13_1 = rnd(this$0, 0.0, 6.0);
+    this.o13_1 = rnd(this$0, 0.6, 1.6) * $u;
+    this.p13_1 = rnd(this$0, 1.5, 3.5) * $u * 1.125;
   }
-  protoOf(Particles$snow$1).z10 = function () {
-    this.m13_1 = this.m13_1 + 0.02;
-    this.l13_1 = this.l13_1 + this.n13_1;
+  protoOf(Particles$snow$1).a11 = function () {
+    this.n13_1 = this.n13_1 + 0.02;
+    this.m13_1 = this.m13_1 + this.o13_1;
     var tmp = this;
-    var tmp_0 = this.k13_1;
+    var tmp_0 = this.l13_1;
     // Inline function 'kotlin.math.sin' call
-    var x = this.m13_1;
-    tmp.k13_1 = tmp_0 + Math.sin(x) * 0.6 * this.q13_1;
-    this.y10_1 = this.n13_1;
-    return this.l13_1 < this.p13_1.e11_1 + 10 * this.q13_1;
+    var x = this.n13_1;
+    tmp.l13_1 = tmp_0 + Math.sin(x) * 0.6 * this.r13_1;
+    this.z10_1 = this.o13_1;
+    return this.m13_1 < this.q13_1.f11_1 + 10 * this.r13_1;
   };
-  protoOf(Particles$snow$1).a11 = function (s) {
-    return s.h11(this.k13_1, this.l13_1, this.o13_1, 0.0, 0.0, this.o13_1, DotSprite_getInstance(), Companion_getInstance_15().n11_1);
+  protoOf(Particles$snow$1).b11 = function (s) {
+    return s.i11(this.l13_1, this.m13_1, this.p13_1, 0.0, 0.0, this.p13_1, DotSprite_getInstance(), Companion_getInstance_15().o11_1);
   };
   function Particles$fireworks$1(this$0, $x0, $y0, $x1, $y1, $pal, $u) {
-    this.y13_1 = this$0;
-    this.z13_1 = $x0;
-    this.a14_1 = $y0;
-    this.b14_1 = $x1;
-    this.c14_1 = $y1;
-    this.d14_1 = $pal;
-    this.e14_1 = $u;
+    this.z13_1 = this$0;
+    this.a14_1 = $x0;
+    this.b14_1 = $y0;
+    this.c14_1 = $x1;
+    this.d14_1 = $y1;
+    this.e14_1 = $pal;
+    this.f14_1 = $u;
     P.call(this);
-    this.s13_1 = 0;
-    this.t13_1 = rnd(this$0, 30.0, 42.0);
-    this.u13_1 = $x0;
-    this.v13_1 = $y0;
-    this.w13_1 = 0.0;
+    this.t13_1 = 0;
+    this.u13_1 = rnd(this$0, 30.0, 42.0);
+    this.v13_1 = $x0;
+    this.w13_1 = $y0;
     this.x13_1 = 0.0;
+    this.y13_1 = 0.0;
   }
-  protoOf(Particles$fireworks$1).z10 = function () {
-    this.s13_1 = this.s13_1 + 1 | 0;
-    var f = this.s13_1 / this.t13_1;
+  protoOf(Particles$fireworks$1).a11 = function () {
+    this.t13_1 = this.t13_1 + 1 | 0;
+    var f = this.t13_1 / this.u13_1;
     var e = 1 - (1 - f) * (1 - f);
-    var nx = this.z13_1 + (this.b14_1 - this.z13_1) * e;
-    var ny = this.a14_1 + (this.c14_1 - this.a14_1) * e;
-    this.w13_1 = nx - this.u13_1;
-    this.x13_1 = ny - this.v13_1;
-    this.u13_1 = nx;
-    this.v13_1 = ny;
+    var nx = this.a14_1 + (this.c14_1 - this.a14_1) * e;
+    var ny = this.b14_1 + (this.d14_1 - this.b14_1) * e;
+    this.x13_1 = nx - this.v13_1;
+    this.y13_1 = ny - this.w13_1;
+    this.v13_1 = nx;
+    this.w13_1 = ny;
     var tmp = this;
     // Inline function 'kotlin.math.sqrt' call
-    var x = this.w13_1 * this.w13_1 + this.x13_1 * this.x13_1;
-    tmp.y10_1 = Math.sqrt(x) / 3.0;
+    var x = this.x13_1 * this.x13_1 + this.y13_1 * this.y13_1;
+    tmp.z10_1 = Math.sqrt(x) / 3.0;
     if (f < 1)
       return true;
-    var c1 = pick(this.y13_1, this.d14_1);
-    var c2 = pick(this.y13_1, this.d14_1);
+    var c1 = pick(this.z13_1, this.e14_1);
+    var c2 = pick(this.z13_1, this.e14_1);
     var inductionVariable = 0;
     if (inductionVariable < 50)
       do {
         var k = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        if (!full(this.y13_1)) {
+        if (!full(this.z13_1)) {
           // Inline function 'kotlin.collections.plusAssign' call
-          var this_0 = this.y13_1.c11_1;
-          var element = spark(this.y13_1, this.b14_1, this.c14_1, !((k % 4 | 0) === 0) ? c1 : c2);
+          var this_0 = this.z13_1.d11_1;
+          var element = spark(this.z13_1, this.c14_1, this.d14_1, !((k % 4 | 0) === 0) ? c1 : c2);
           this_0.f(element);
         }
       }
        while (inductionVariable < 50);
     return false;
   };
-  protoOf(Particles$fireworks$1).a11 = function (s) {
-    line(this.y13_1, s, this.u13_1 - this.w13_1 * 3.0, this.v13_1 - this.x13_1 * 3.0, this.u13_1, this.v13_1, 0.75 * this.e14_1, Companion_getInstance_15().p11_1);
-    var h = 1.5 * this.e14_1;
-    s.h11(this.u13_1, this.v13_1, h, 0.0, 0.0, h, SolidSprite_getInstance(), Companion_getInstance_15().o11_1);
+  protoOf(Particles$fireworks$1).b11 = function (s) {
+    line(this.z13_1, s, this.v13_1 - this.x13_1 * 3.0, this.w13_1 - this.y13_1 * 3.0, this.v13_1, this.w13_1, 0.75 * this.f14_1, Companion_getInstance_15().q11_1);
+    var h = 1.5 * this.f14_1;
+    s.i11(this.v13_1, this.w13_1, h, 0.0, 0.0, h, SolidSprite_getInstance(), Companion_getInstance_15().p11_1);
   };
   function Particles$spark$1(this$0, $u, $x1, $y1, $col) {
-    this.p14_1 = this$0;
-    this.q14_1 = $u;
-    this.r14_1 = $col;
+    this.q14_1 = this$0;
+    this.r14_1 = $u;
+    this.s14_1 = $col;
     P.call(this);
-    this.g14_1 = rnd(this$0, 0.0, 6.283);
-    this.h14_1 = rnd(this$0, 1.3, 4.2) * $u;
-    this.i14_1 = $x1;
-    this.j14_1 = $y1;
+    this.h14_1 = rnd(this$0, 0.0, 6.283);
+    this.i14_1 = rnd(this$0, 1.3, 4.2) * $u;
+    this.j14_1 = $x1;
+    this.k14_1 = $y1;
     var tmp = this;
     // Inline function 'kotlin.math.cos' call
-    var x = this.g14_1;
-    tmp.k14_1 = Math.cos(x) * this.h14_1;
+    var x = this.h14_1;
+    tmp.l14_1 = Math.cos(x) * this.i14_1;
     var tmp_0 = this;
     // Inline function 'kotlin.math.sin' call
-    var x_0 = this.g14_1;
-    tmp_0.l14_1 = Math.sin(x_0) * this.h14_1;
-    this.m14_1 = 0;
-    this.n14_1 = rnd(this$0, 50.0, 80.0);
-    this.o14_1 = 1.0;
+    var x_0 = this.h14_1;
+    tmp_0.m14_1 = Math.sin(x_0) * this.i14_1;
+    this.n14_1 = 0;
+    this.o14_1 = rnd(this$0, 50.0, 80.0);
+    this.p14_1 = 1.0;
   }
-  protoOf(Particles$spark$1).z10 = function () {
-    this.k14_1 = this.k14_1 * 0.975;
-    this.l14_1 = this.l14_1 * 0.975 + 0.06 * this.q14_1;
-    this.i14_1 = this.i14_1 + this.k14_1;
+  protoOf(Particles$spark$1).a11 = function () {
+    this.l14_1 = this.l14_1 * 0.975;
+    this.m14_1 = this.m14_1 * 0.975 + 0.06 * this.r14_1;
     this.j14_1 = this.j14_1 + this.l14_1;
+    this.k14_1 = this.k14_1 + this.m14_1;
     var tmp = this;
     // Inline function 'kotlin.math.abs' call
-    var x = this.k14_1;
+    var x = this.l14_1;
     var tmp_0 = Math.abs(x);
     // Inline function 'kotlin.math.abs' call
-    var x_0 = this.l14_1;
-    tmp.y10_1 = (tmp_0 + Math.abs(x_0)) / 1.8;
+    var x_0 = this.m14_1;
+    tmp.z10_1 = (tmp_0 + Math.abs(x_0)) / 1.8;
     var tmp_1 = this;
-    this.m14_1 = this.m14_1 + 1 | 0;
-    tmp_1.o14_1 = 1 - this.m14_1 / this.n14_1;
-    return this.o14_1 > 0;
+    this.n14_1 = this.n14_1 + 1 | 0;
+    tmp_1.p14_1 = 1 - this.n14_1 / this.o14_1;
+    return this.p14_1 > 0;
   };
-  protoOf(Particles$spark$1).a11 = function (s) {
-    return line(this.p14_1, s, this.i14_1 - this.k14_1 * 1.8, this.j14_1 - this.l14_1 * 1.8, this.i14_1, this.j14_1, this.q14_1, Companion_getInstance_15().t11(this.r14_1, numberToInt(this.o14_1 * 255)));
+  protoOf(Particles$spark$1).b11 = function (s) {
+    return line(this.q14_1, s, this.j14_1 - this.l14_1 * 1.8, this.k14_1 - this.m14_1 * 1.8, this.j14_1, this.k14_1, this.r14_1, Companion_getInstance_15().u11(this.s14_1, numberToInt(this.p14_1 * 255)));
   };
   function Particles$flyby$element$1($N, this$0, $u, $y0, $img) {
-    this.w14_1 = $N;
-    this.x14_1 = this$0;
-    this.y14_1 = $u;
-    this.z14_1 = $y0;
-    this.a15_1 = $img;
+    this.x14_1 = $N;
+    this.y14_1 = this$0;
+    this.z14_1 = $u;
+    this.a15_1 = $y0;
+    this.b15_1 = $img;
     P.call(this);
-    this.t14_1 = 0;
-    this.u14_1 = 0.0;
+    this.u14_1 = 0;
     this.v14_1 = 0.0;
+    this.w14_1 = 0.0;
   }
-  protoOf(Particles$flyby$element$1).z10 = function () {
-    this.t14_1 = this.t14_1 + 1 | 0;
-    var f = this.t14_1 / this.w14_1;
-    this.u14_1 = this.x14_1.d11_1 + 80 * this.y14_1 - (this.x14_1.d11_1 + 160 * this.y14_1) * f;
+  protoOf(Particles$flyby$element$1).a11 = function () {
+    this.u14_1 = this.u14_1 + 1 | 0;
+    var f = this.u14_1 / this.x14_1;
+    this.v14_1 = this.y14_1.e11_1 + 80 * this.z14_1 - (this.y14_1.e11_1 + 160 * this.z14_1) * f;
     var tmp = this;
     // Inline function 'kotlin.math.sin' call
     var x = f * 3.141592653589793;
     var tmp$ret$0 = Math.sin(x);
-    var tmp_0 = this.z14_1 - tmp$ret$0 * 60 * this.y14_1;
+    var tmp_0 = this.a15_1 - tmp$ret$0 * 60 * this.z14_1;
     // Inline function 'kotlin.math.sin' call
-    var x_0 = this.t14_1 / 8.0;
-    tmp.v14_1 = tmp_0 + Math.sin(x_0) * 6 * this.y14_1;
-    if ((this.t14_1 % 3 | 0) === 0 && !full(this.x14_1)) {
+    var x_0 = this.u14_1 / 8.0;
+    tmp.w14_1 = tmp_0 + Math.sin(x_0) * 6 * this.z14_1;
+    if ((this.u14_1 % 3 | 0) === 0 && !full(this.y14_1)) {
       // Inline function 'kotlin.collections.plusAssign' call
-      var this_0 = this.x14_1.c11_1;
-      var element = sparkle(this.x14_1, this.u14_1 + this.a15_1.t12_1 * 0.35, this.v14_1 + this.a15_1.u12_1 * 0.2);
+      var this_0 = this.y14_1.d11_1;
+      var element = sparkle(this.y14_1, this.v14_1 + this.b15_1.u12_1 * 0.35, this.w14_1 + this.b15_1.v12_1 * 0.2);
       this_0.f(element);
     }
-    return this.t14_1 < this.w14_1;
+    return this.u14_1 < this.x14_1;
   };
-  protoOf(Particles$flyby$element$1).a11 = function (s) {
-    return s.h11(this.u14_1, this.v14_1, this.a15_1.t12_1 / 2, 0.0, 0.0, this.a15_1.u12_1 / 2, this.a15_1, -1);
+  protoOf(Particles$flyby$element$1).b11 = function (s) {
+    return s.i11(this.v14_1, this.w14_1, this.b15_1.u12_1 / 2, 0.0, 0.0, this.b15_1.v12_1 / 2, this.b15_1, -1);
   };
   function Particles$sparkle$1($x0, $y0, this$0, $u) {
-    this.j15_1 = $u;
+    this.k15_1 = $u;
     P.call(this);
-    this.c15_1 = $x0;
-    this.d15_1 = $y0;
-    this.e15_1 = 0;
-    this.f15_1 = 40;
-    this.g15_1 = pick(this$0, listOf_0([-10929, -1, -2080517]));
-    this.h15_1 = rnd(this$0, 0.3, 1.2) * $u;
-    this.i15_1 = rnd(this$0, -0.4, 0.8) * $u;
+    this.d15_1 = $x0;
+    this.e15_1 = $y0;
+    this.f15_1 = 0;
+    this.g15_1 = 40;
+    this.h15_1 = pick(this$0, listOf_0([-10929, -1, -2080517]));
+    this.i15_1 = rnd(this$0, 0.3, 1.2) * $u;
+    this.j15_1 = rnd(this$0, -0.4, 0.8) * $u;
   }
-  protoOf(Particles$sparkle$1).z10 = function () {
-    this.c15_1 = this.c15_1 + this.h15_1;
+  protoOf(Particles$sparkle$1).a11 = function () {
     this.d15_1 = this.d15_1 + this.i15_1;
+    this.e15_1 = this.e15_1 + this.j15_1;
     var tmp = this;
     // Inline function 'kotlin.math.abs' call
-    var x = this.h15_1;
+    var x = this.i15_1;
     var tmp_0 = Math.abs(x);
     // Inline function 'kotlin.math.abs' call
-    var x_0 = this.i15_1;
-    tmp.y10_1 = tmp_0 + Math.abs(x_0);
-    this.e15_1 = this.e15_1 + 1 | 0;
-    return this.e15_1 < this.f15_1;
+    var x_0 = this.j15_1;
+    tmp.z10_1 = tmp_0 + Math.abs(x_0);
+    this.f15_1 = this.f15_1 + 1 | 0;
+    return this.f15_1 < this.g15_1;
   };
-  protoOf(Particles$sparkle$1).a11 = function (s) {
-    var h = 1.25 * this.j15_1;
-    s.h11(this.c15_1 + h, this.d15_1 + h, h, 0.0, 0.0, h, SolidSprite_getInstance(), Companion_getInstance_15().t11(this.g15_1, numberToInt((1 - this.e15_1 / this.f15_1) * 255)));
+  protoOf(Particles$sparkle$1).b11 = function (s) {
+    var h = 1.25 * this.k15_1;
+    s.i11(this.d15_1 + h, this.e15_1 + h, h, 0.0, 0.0, h, SolidSprite_getInstance(), Companion_getInstance_15().u11(this.h15_1, numberToInt((1 - this.f15_1 / this.g15_1) * 255)));
   };
   function Particles() {
     Companion_getInstance_15();
-    this.b11_1 = ArrayList_init_$Create$();
     this.c11_1 = ArrayList_init_$Create$();
-    this.d11_1 = 0.0;
+    this.d11_1 = ArrayList_init_$Create$();
     this.e11_1 = 0.0;
-    this.f11_1 = 1.0;
-    this.g11_1 = HashMap_init_$Create$();
+    this.f11_1 = 0.0;
+    this.g11_1 = 1.0;
+    this.h11_1 = HashMap_init_$Create$();
   }
-  protoOf(Particles).k15 = function () {
-    return this.b11_1.l();
+  protoOf(Particles).l15 = function () {
+    return this.c11_1.l();
   };
-  protoOf(Particles).l15 = function (o, r) {
+  protoOf(Particles).m15 = function (o, r) {
     var kind = o.mf('fx');
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
@@ -20711,22 +20711,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
           inductionVariable = inductionVariable + 1 | 0;
           // Inline function 'kotlin.collections.MutableList.<anonymous>' call
           // Inline function 'io.baldwin.pane.ml.Particles.spawn.<anonymous>.<anonymous>' call
-          var tmp$ret$2 = Style_getInstance().zq(tmp0_safe_receiver.vg(index));
+          var tmp$ret$2 = Style_getInstance().ar(tmp0_safe_receiver.vg(index));
           list.f(tmp$ret$2);
         }
          while (inductionVariable < size);
       tmp = list;
     }
     var pal = tmp;
-    var rr = r == null ? new RectF(0.0, 0.0, this.d11_1, this.e11_1) : r;
+    var rr = r == null ? new RectF(0.0, 0.0, this.e11_1, this.f11_1) : r;
     switch (kind) {
       case 'confetti':
         var tmp_0 = n == null ? 60 : n;
-        confetti(this, rr, tmp_0, pal == null ? Companion_getInstance_15().r11_1 : pal);
+        confetti(this, rr, tmp_0, pal == null ? Companion_getInstance_15().s11_1 : pal);
         break;
       case 'balloons':
         var tmp_1 = n == null ? 3 : n;
-        balloons(this, rr, tmp_1, pal == null ? Companion_getInstance_15().s11_1 : pal);
+        balloons(this, rr, tmp_1, pal == null ? Companion_getInstance_15().t11_1 : pal);
         break;
       case 'sprites':
         var tmp7_safe_receiver = o.lh('emojis');
@@ -20767,57 +20767,57 @@ if (typeof String.prototype.startsWith === 'undefined') {
         break;
       case 'fireworks':
         var tmp_5 = n == null ? 1 : n;
-        fireworks(this, rr, tmp_5, pal == null ? Companion_getInstance_15().r11_1 : pal, o.hh('spill', 160.0));
+        fireworks(this, rr, tmp_5, pal == null ? Companion_getInstance_15().s11_1 : pal, o.hh('spill', 160.0));
         break;
       case 'flyby':
         flyby(this, o.lm('emoji', '\uD83E\uDDD9\u200D\u2640\uFE0F'), o.hh('size', 64.0));
         break;
     }
   };
-  protoOf(Particles).m15 = function () {
+  protoOf(Particles).n15 = function () {
     var alive = 0;
     var inductionVariable = 0;
-    var last = this.b11_1.j();
+    var last = this.c11_1.j();
     if (inductionVariable < last)
       do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        var p = this.b11_1.k(i);
-        if (p.z10()) {
+        var p = this.c11_1.k(i);
+        if (p.a11()) {
           var _unary__edvuaz = alive;
           alive = _unary__edvuaz + 1 | 0;
-          this.b11_1.c3(_unary__edvuaz, p);
+          this.c11_1.c3(_unary__edvuaz, p);
         }
       }
        while (inductionVariable < last);
-    while (this.b11_1.j() > alive) {
-      this.b11_1.q3(this.b11_1.j() - 1 | 0);
+    while (this.c11_1.j() > alive) {
+      this.c11_1.q3(this.c11_1.j() - 1 | 0);
     }
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!this.c11_1.l()) {
-      this.b11_1.c1(this.c11_1);
-      this.c11_1.j4();
+    if (!this.d11_1.l()) {
+      this.c11_1.c1(this.d11_1);
+      this.d11_1.j4();
     }
   };
-  protoOf(Particles).a11 = function (s) {
-    var _iterator__ex2g4s = this.b11_1.g();
+  protoOf(Particles).b11 = function (s) {
+    var _iterator__ex2g4s = this.c11_1.g();
     while (_iterator__ex2g4s.h()) {
       var p = _iterator__ex2g4s.i();
-      p.a11(s);
+      p.b11(s);
     }
   };
   function Sprite(key, w, h, cy) {
     cy = cy === VOID ? 0.0 : cy;
-    this.s12_1 = key;
-    this.t12_1 = w;
-    this.u12_1 = h;
-    this.v12_1 = cy;
+    this.t12_1 = key;
+    this.u12_1 = w;
+    this.v12_1 = h;
+    this.w12_1 = cy;
   }
   function SolidSprite() {
     SolidSprite_instance = this;
     Sprite.call(this, 'solid', 8.0, 8.0);
   }
-  protoOf(SolidSprite).n15 = function (c) {
+  protoOf(SolidSprite).o15 = function (c) {
     // Inline function 'kotlin.apply' call
     var this_0 = new Paint();
     // Inline function 'kotlin.contracts.contract' call
@@ -20868,25 +20868,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var x_0 = px * 1.3;
     var tmp$ret$1 = Math.ceil(x_0);
     Sprite.call(this, tmp, tmp_0, coerceAtLeast_0(tmp$ret$1, 2.0));
-    this.w15_1 = emoji;
-    this.x15_1 = px;
+    this.x15_1 = emoji;
+    this.y15_1 = px;
   }
-  protoOf(EmojiSprite).n15 = function (c) {
-    var d = this.t12_1;
-    if (startsWith(this.w15_1, 'gerbera:')) {
-      var p = split(this.w15_1, charArrayOf([_Char___init__impl__6a9atx(58)]));
-      gerbera(this, c, d / 2, d / 2, this.x15_1 / 2.0, Style_getInstance().zq(p.k(1)), Style_getInstance().zq(p.k(2)));
+  protoOf(EmojiSprite).o15 = function (c) {
+    var d = this.u12_1;
+    if (startsWith(this.x15_1, 'gerbera:')) {
+      var p = split(this.x15_1, charArrayOf([_Char___init__impl__6a9atx(58)]));
+      gerbera(this, c, d / 2, d / 2, this.y15_1 / 2.0, Style_getInstance().ar(p.k(1)), Style_getInstance().ar(p.k(2)));
       return Unit_instance;
     }
     // Inline function 'kotlin.apply' call
     var this_0 = new Paint();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.EmojiSprite.paint.<anonymous>' call
-    this_0.nk_1 = this.x15_1;
+    this_0.nk_1 = this.y15_1;
     this_0.ok_1 = Align_CENTER_getInstance();
     var tp = this_0;
     var fm = c.ak(tp);
-    c.yj(this.w15_1, d / 2, d / 2 - (fm[0] + fm[1]) / 2 + this.x15_1 * 0.06, tp);
+    c.yj(this.x15_1, d / 2, d / 2 - (fm[0] + fm[1]) / 2 + this.y15_1 * 0.06, tp);
   };
   function BalloonSprite(col, u) {
     var tmp = 'balloon:' + col + '@' + u;
@@ -20900,32 +20900,32 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var x_1 = 19.0 * u * 1.05 + 19.0 * u * 3.2;
     var tmp$ret$2 = Math.ceil(x_1);
     Sprite.call(this, tmp, tmp_0, tmp_1, tmp$ret$2 / 2.0 - 19.0 * u * 1.05);
-    this.c16_1 = col;
-    this.d16_1 = u;
+    this.d16_1 = col;
+    this.e16_1 = u;
   }
-  protoOf(BalloonSprite).n15 = function (c) {
-    var r = 19.0 * this.d16_1;
-    var x = this.t12_1 / 2;
+  protoOf(BalloonSprite).o15 = function (c) {
+    var r = 19.0 * this.e16_1;
+    var x = this.u12_1 / 2;
     var y = r * 1.05;
     // Inline function 'kotlin.apply' call
     var this_0 = Companion_instance_11.ek();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.BalloonSprite.paint.<anonymous>' call
     this_0.gk_1 = -1929379841;
-    this_0.hk_1 = this.d16_1;
+    this_0.hk_1 = this.e16_1;
     var stroke = this_0;
     // Inline function 'kotlin.apply' call
     var this_1 = new Path();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.BalloonSprite.paint.<anonymous>' call
     this_1.yl(x, y + r * 1.15);
-    this_1.am(x - 5 * this.d16_1, y + r * 2, x + 2 * this.d16_1, y + r * 3);
+    this_1.am(x - 5 * this.e16_1, y + r * 2, x + 2 * this.e16_1, y + r * 3);
     c.xj(this_1, stroke);
     // Inline function 'kotlin.apply' call
     var this_2 = new Paint();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.BalloonSprite.paint.<anonymous>' call
-    this_2.gk_1 = this.c16_1 & 16777215 | -234881024;
+    this_2.gk_1 = this.d16_1 & 16777215 | -234881024;
     var p = this_2;
     c.wj(new RectF(x - r * 0.85, y - r, x + r * 0.85, y + r), 0.0, 360.0, p);
     p.gk_1 = 1946157055;
@@ -20938,7 +20938,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     DotSprite_instance = this;
     Sprite.call(this, 'dot', 18.0, 18.0);
   }
-  protoOf(DotSprite).n15 = function (c) {
+  protoOf(DotSprite).o15 = function (c) {
     // Inline function 'kotlin.apply' call
     var this_0 = new Paint();
     // Inline function 'kotlin.contracts.contract' call
@@ -21139,11 +21139,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function PathParser() {
     PathParser_instance = this;
-    this.i16_1 = HashMap_init_$Create$();
+    this.j16_1 = HashMap_init_$Create$();
   }
-  protoOf(PathParser).j16 = function (d) {
+  protoOf(PathParser).k16 = function (d) {
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.i16_1;
+    var this_0 = this.j16_1;
     var value = this_0.w1(d);
     var tmp;
     if (value == null) {
@@ -21180,7 +21180,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var containsUpper = $this.no_1.j() - 1 | 0;
     var containsArg = $this.oo_1;
     if (0 <= containsArg ? containsArg <= containsUpper : false) {
-      Ui_getInstance().ep('photo', JSONObject_init_$Create$($this.no_1.k($this.oo_1).toString()));
+      Ui_getInstance().fp('photo', JSONObject_init_$Create$($this.no_1.k($this.oo_1).toString()));
     }
   }
   function current($this) {
@@ -21217,24 +21217,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function nextFresh($this) {
     $this.oo_1 = $this.no_1.j() - 1 | 0;
-    $this.k16();
+    $this.l16();
   }
   function send_0($this, op, value) {
     var ids_0 = ids($this);
     if (ids_0.ug() === 0)
       return Unit_instance;
     var tmp = Ha_getInstance();
-    var tmp_0 = (new JSONObject()).nf('type', 'pane/photo/do').nf('screen_id', PaneLink_getInstance().fy_1).nf('op', op).nf('ids', ids_0).nf('value', value);
+    var tmp_0 = (new JSONObject()).nf('type', 'pane/photo/do').nf('screen_id', PaneLink_getInstance().gy_1).nf('op', op).nf('ids', ids_0).nf('value', value);
     tmp.bg(tmp_0, Photos$send$lambda(op));
   }
   function sam$io_baldwin_pane_Runnable$0_13(function_0) {
-    this.l16_1 = function_0;
+    this.m16_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_13).ng = function () {
-    return this.l16_1();
+    return this.m16_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_13).s2 = function () {
-    return this.l16_1;
+    return this.m16_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_13).equals = function (other) {
     var tmp;
@@ -21255,7 +21255,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function Photos$tick$lambda() {
-    Photos_getInstance().k16();
+    Photos_getInstance().l16();
     return Unit_instance;
   }
   function Photos$next$lambda(r) {
@@ -21264,7 +21264,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (r.th('success') && !(p == null)) {
       Photos_getInstance().po_1 = coerceIn_2(numberToLong(p.hh('every', 60.0) * 1000), new Long(5000, 0), new Long(3600000, 0));
       if (p.th('night') || p.th('none')) {
-        Ui_getInstance().ep('photo', p);
+        Ui_getInstance().fp('photo', p);
       } else {
         Photos_getInstance().no_1.f(p);
         while (Photos_getInstance().no_1.j() > 30) {
@@ -21304,8 +21304,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp = this;
     var tmp_0 = Photos$tick$lambda;
     tmp.so_1 = new sam$io_baldwin_pane_Runnable$0_13(tmp_0);
+    this.to_1 = false;
   }
-  protoOf(Photos).m16 = function (wants) {
+  protoOf(Photos).n16 = function (wants) {
     if (wants === this.mo_1)
       return Unit_instance;
     this.mo_1 = wants;
@@ -21313,12 +21314,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (!this.mo_1)
       return Unit_instance;
     if (this.oo_1 < 0 || Platform_getInstance().uf_1().i2(this.ro_1).x(this.po_1) >= 0) {
-      this.k16();
+      this.l16();
     } else {
       Platform_getInstance().eg(this.po_1.i2(Platform_getInstance().uf_1().i2(this.ro_1)), this.so_1);
     }
   };
-  protoOf(Photos).k16 = function () {
+  protoOf(Photos).l16 = function () {
     var containsUpper = this.no_1.j() - 1 | 0;
     var containsArg = this.oo_1;
     if (0 <= containsArg ? containsArg < containsUpper : false) {
@@ -21328,7 +21329,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       schedule(this);
       return Unit_instance;
     }
-    if (this.qo_1)
+    if (this.qo_1 || this.to_1)
       return Unit_instance;
     if (!Ha_getInstance().oe_1) {
       schedule(this);
@@ -21336,13 +21337,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     this.qo_1 = true;
     var tmp = Ha_getInstance();
-    var tmp_0 = (new JSONObject()).nf('type', 'pane/photo/next').nf('screen_id', PaneLink_getInstance().fy_1);
+    var tmp_0 = (new JSONObject()).nf('type', 'pane/photo/next').nf('screen_id', PaneLink_getInstance().gy_1);
     tmp.bg(tmp_0, Photos$next$lambda);
   };
-  protoOf(Photos).to = function (a) {
+  protoOf(Photos).uo = function (a) {
     switch (a) {
       case 'next':
-        this.k16();
+        this.l16();
         break;
       case 'prev':
         prev(this);
@@ -21421,7 +21422,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         break;
     }
   };
-  protoOf(Photos).r10 = function (ev) {
+  protoOf(Photos).s10 = function (ev) {
     if (ev.jh('every'))
       this.po_1 = coerceIn_2(numberToLong(ev.hh('every', 60.0) * 1000), new Long(5000, 0), new Long(3600000, 0));
     var tmp0_safe_receiver = ev.yg('fav');
@@ -21457,7 +21458,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     if (ev.th('next') && this.mo_1) {
       this.oo_1 = this.no_1.j() - 1 | 0;
-      this.k16();
+      this.l16();
     }
   };
   var Photos_instance;
@@ -21467,11 +21468,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Photos_instance;
   }
   function Page(img, b64) {
-    this.n16_1 = img;
-    this.o16_1 = b64;
+    this.o16_1 = img;
+    this.p16_1 = b64;
   }
   function publishPhone($this) {
-    Ui_getInstance().ep('recipePhone', (new JSONObject()).nf('open', $this.go_1).nf('qr', $this.ho_1).nf('state', $this.io_1).nf('message', $this.jo_1));
+    Ui_getInstance().fp('recipePhone', (new JSONObject()).nf('open', $this.go_1).nf('qr', $this.ho_1).nf('state', $this.io_1).nf('message', $this.jo_1));
   }
   function phone($this) {
     $this.go_1 = true;
@@ -21485,7 +21486,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     publishPhone($this);
     var tmp = Ha_getInstance();
-    var tmp_0 = (new JSONObject()).nf('type', 'pane/recipe/phone/code').nf('screen_id', PaneLink_getInstance().fy_1);
+    var tmp_0 = (new JSONObject()).nf('type', 'pane/recipe/phone/code').nf('screen_id', PaneLink_getInstance().gy_1);
     tmp.bg(tmp_0, Recipes$phone$lambda);
   }
   function publish_0($this) {
@@ -21493,9 +21494,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var _iterator__ex2g4s = $this.yn_1.g();
     while (_iterator__ex2g4s.h()) {
       var p = _iterator__ex2g4s.i();
-      list.sm((new JSONObject()).nf('img', p.n16_1));
+      list.sm((new JSONObject()).nf('img', p.o16_1));
     }
-    Ui_getInstance().ep('scan', (new JSONObject()).nf('open', $this.zn_1).nf('cam', $this.ao_1).nf('pages', list).nf('state', $this.bo_1).nf('message', $this.co_1).nf('busy', $this.do_1));
+    Ui_getInstance().fp('scan', (new JSONObject()).nf('open', $this.zn_1).nf('cam', $this.ao_1).nf('pages', list).nf('state', $this.bo_1).nf('message', $this.co_1).nf('busy', $this.do_1));
   }
   function wake($this) {
     $this.ao_1 = true;
@@ -21547,7 +21548,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     read$part(run, todo, 0, 0);
   }
   function send_1($this, op, value) {
-    var m = (new JSONObject()).nf('type', 'pane/recipe/do').nf('screen_id', PaneLink_getInstance().fy_1).nf('op', op);
+    var m = (new JSONObject()).nf('type', 'pane/recipe/do').nf('screen_id', PaneLink_getInstance().gy_1).nf('op', op);
     if (!(value == null)) {
       m.nf('value', value);
     }
@@ -21559,13 +21560,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return send_1($this, op, value);
   }
   function sam$io_baldwin_pane_Runnable$0_14(function_0) {
-    this.p16_1 = function_0;
+    this.q16_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_14).ng = function () {
-    return this.p16_1();
+    return this.q16_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_14).s2 = function () {
-    return this.p16_1;
+    return this.q16_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_14).equals = function (other) {
     var tmp;
@@ -21586,13 +21587,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_15(function_0) {
-    this.q16_1 = function_0;
+    this.r16_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_15).ng = function () {
-    return this.q16_1();
+    return this.r16_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_15).s2 = function () {
-    return this.q16_1;
+    return this.r16_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_15).equals = function (other) {
     var tmp;
@@ -21613,13 +21614,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_16(function_0) {
-    this.r16_1 = function_0;
+    this.s16_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_16).ng = function () {
-    return this.r16_1();
+    return this.s16_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_16).s2 = function () {
-    return this.r16_1;
+    return this.s16_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_16).equals = function (other) {
     var tmp;
@@ -21651,17 +21652,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
       return Unit_instance;
     if (page >= todo.j()) {
       var tmp = Ha_getInstance();
-      var tmp_0 = (new JSONObject()).nf('type', 'pane/recipe/read').nf('screen_id', PaneLink_getInstance().fy_1).nf('pages', todo.j());
+      var tmp_0 = (new JSONObject()).nf('type', 'pane/recipe/read').nf('screen_id', PaneLink_getInstance().gy_1).nf('pages', todo.j());
       tmp.bg(tmp_0, Recipes$read$part$lambda(run));
       return Unit_instance;
     }
-    var b = todo.k(page).o16_1;
+    var b = todo.k(page).p16_1;
     // Inline function 'kotlin.comparisons.minOf' call
     var a = b.length;
     var b_0 = at + 196608 | 0;
     var end = Math.min(a, b_0);
     var tmp_1 = Ha_getInstance();
-    var tmp_2 = (new JSONObject()).nf('type', 'pane/recipe/page').nf('screen_id', PaneLink_getInstance().fy_1).nf('page', page);
+    var tmp_2 = (new JSONObject()).nf('type', 'pane/recipe/page').nf('screen_id', PaneLink_getInstance().gy_1).nf('page', page);
     // Inline function 'kotlin.text.substring' call
     // Inline function 'kotlin.js.asDynamic' call
     var tmp$ret$2 = b.substring(at, end);
@@ -21818,7 +21819,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_4 = Recipes$phoneQuiet$lambda;
     tmp_3.ko_1 = new sam$io_baldwin_pane_Runnable$0_15(tmp_4);
   }
-  protoOf(Recipes).r10 = function (ev) {
+  protoOf(Recipes).s10 = function (ev) {
     if (ev.jh('recipe')) {
       var tmp = Ui_getInstance();
       // Inline function 'kotlin.let' call
@@ -21832,10 +21833,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_0 = null;
       }
       var tmp$ret$1 = tmp_0;
-      tmp.ep('recipe', tmp$ret$1);
+      tmp.fp('recipe', tmp$ret$1);
     }
     if (ev.th('show')) {
-      Ui_getInstance().ep('cookHidden', false);
+      Ui_getInstance().fp('cookHidden', false);
     }
     var tmp0_safe_receiver = ev.lh('recipes');
     if (tmp0_safe_receiver == null)
@@ -21843,7 +21844,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      Ui_getInstance().ep('recipes', tmp0_safe_receiver);
+      Ui_getInstance().fp('recipes', tmp0_safe_receiver);
     }
     var tmp1_safe_receiver = ev.yg('scan');
     if (tmp1_safe_receiver == null)
@@ -21972,7 +21973,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Render.background.<anonymous>' call
-    var it = n.ss('bg');
+    var it = n.ts('bg');
     var tmp;
     if (!(it == null) ? isInterface(it, KtMap) : false) {
       tmp = JSONObject_init_$Create$_0(it);
@@ -21983,10 +21984,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var border = n.zm_1.nh('border');
     if (bg == null && border == null)
       return Unit_instance;
-    var r = Style_getInstance().ps(n.qs('radius', 0.0));
-    $this.u16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
+    var r = Style_getInstance().qs(n.rs('radius', 0.0));
+    $this.v16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
     if (!(bg == null)) {
-      $this.s16_1.lk_1 = null;
+      $this.t16_1.lk_1 = null;
       var tmp_0;
       if (bg instanceof JSONObject) {
         tmp_0 = bg.jh('grad') || bg.jh('radial');
@@ -22001,7 +22002,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp_3 = new Int32Array(tmp_2);
         while (tmp_1 < tmp_2) {
           var tmp_4 = tmp_1;
-          tmp_3[tmp_4] = Style_getInstance().zq(Values_getInstance().pq(g.k(tmp_4), n.rn()));
+          tmp_3[tmp_4] = Style_getInstance().ar(Values_getInstance().qq(g.k(tmp_4), n.rn()));
           tmp_1 = tmp_1 + 1 | 0;
         }
         var cols = tmp_3;
@@ -22040,8 +22041,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp_10 = tmp_11;
         }
         var stops = tmp_10;
-        $this.s16_1.gk_1 = -16777216;
-        var tmp_12 = $this.s16_1;
+        $this.t16_1.gk_1 = -16777216;
+        var tmp_12 = $this.t16_1;
         var tmp_13;
         if (radial) {
           var at = bg.lh('at');
@@ -22078,8 +22079,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp_13 = tmp_19;
         } else {
           var a_1 = bg.hh('angle', 90.0) * 3.141592653589793 / 180;
-          var cx = $this.u16_1.bj();
-          var cy = $this.u16_1.cj();
+          var cx = $this.v16_1.bj();
+          var cy = $this.v16_1.cj();
           // Inline function 'kotlin.math.abs' call
           var tmp_21 = n.hn_1;
           // Inline function 'kotlin.math.cos' call
@@ -22098,26 +22099,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
         tmp_12.lk_1 = tmp_13;
       } else {
-        $this.s16_1.gk_1 = Style_getInstance().zq(bg);
+        $this.t16_1.gk_1 = Style_getInstance().ar(bg);
       }
       var sh = n.zm_1.lh('shadow');
       if (!(sh == null) && sh.ug() >= 4) {
-        $this.s16_1.sk(Style_getInstance().ps(sh.vm(2)) / 2, Style_getInstance().ps(sh.vm(0)), Style_getInstance().ps(sh.vm(1)), Style_getInstance().zq(sh.k(3)));
+        $this.t16_1.sk(Style_getInstance().qs(sh.vm(2)) / 2, Style_getInstance().qs(sh.vm(0)), Style_getInstance().qs(sh.vm(1)), Style_getInstance().ar(sh.k(3)));
       }
       if (r > 0) {
-        c.tj($this.u16_1, r, r, $this.s16_1);
+        c.tj($this.v16_1, r, r, $this.t16_1);
       } else {
-        c.sj($this.u16_1.vi_1, $this.u16_1.wi_1, $this.u16_1.xi_1, $this.u16_1.yi_1, $this.s16_1);
+        c.sj($this.v16_1.vi_1, $this.v16_1.wi_1, $this.v16_1.xi_1, $this.v16_1.yi_1, $this.t16_1);
       }
       if (!(sh == null)) {
-        $this.s16_1.tk();
+        $this.t16_1.tk();
       }
-      $this.s16_1.lk_1 = null;
+      $this.t16_1.lk_1 = null;
     }
     // Inline function 'kotlin.let' call
     var tmp_24;
     if (!(border == null) ? typeof border === 'string' : false) {
-      tmp_24 = Values_getInstance().pq(border, n.rn());
+      tmp_24 = Values_getInstance().qq(border, n.rn());
     } else {
       tmp_24 = border;
     }
@@ -22126,43 +22127,43 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var it_0 = tmp_24;
     var tmp_25;
     if (it_0 instanceof JSONArray) {
-      tmp_25 = Builtins_getInstance().tp(it_0);
+      tmp_25 = Builtins_getInstance().up(it_0);
     } else {
       tmp_25 = (!(it_0 == null) ? isInterface(it_0, KtList) : false) ? it_0 : null;
     }
     var bl = tmp_25;
     if (!(bl == null) && bl.j() >= 2) {
-      $this.t16_1.hk_1 = Style_getInstance().ps(Expr_getInstance().lp(bl.k(0)));
-      $this.t16_1.gk_1 = Style_getInstance().zq(Values_getInstance().pq(bl.k(1), n.rn()));
-      var h = $this.t16_1.hk_1 / 2;
+      $this.u16_1.hk_1 = Style_getInstance().qs(Expr_getInstance().mp(bl.k(0)));
+      $this.u16_1.gk_1 = Style_getInstance().ar(Values_getInstance().qq(bl.k(1), n.rn()));
+      var h = $this.u16_1.hk_1 / 2;
       if (equals(getOrNull_0(bl, 2), 'dashed')) {
-        var tmp_26 = $this.t16_1;
+        var tmp_26 = $this.u16_1;
         // Inline function 'kotlin.floatArrayOf' call
-        tmp_26.kk_1 = new Float32Array([$this.t16_1.hk_1 * 3, $this.t16_1.hk_1 * 3]);
+        tmp_26.kk_1 = new Float32Array([$this.u16_1.hk_1 * 3, $this.u16_1.hk_1 * 3]);
       }
       var tmp6_subject = getOrNull_0(bl, 2);
       if (equals(tmp6_subject, 'bottom')) {
-        c.vj(n.fn_1, n.gn_1 + n.in_1 - h, n.fn_1 + n.hn_1, n.gn_1 + n.in_1 - h, $this.t16_1);
+        c.vj(n.fn_1, n.gn_1 + n.in_1 - h, n.fn_1 + n.hn_1, n.gn_1 + n.in_1 - h, $this.u16_1);
       } else if (equals(tmp6_subject, 'top')) {
-        c.vj(n.fn_1, n.gn_1 + h, n.fn_1 + n.hn_1, n.gn_1 + h, $this.t16_1);
+        c.vj(n.fn_1, n.gn_1 + h, n.fn_1 + n.hn_1, n.gn_1 + h, $this.u16_1);
       } else if (equals(tmp6_subject, 'right')) {
-        c.vj(n.fn_1 + n.hn_1 - h, n.gn_1, n.fn_1 + n.hn_1 - h, n.gn_1 + n.in_1, $this.t16_1);
+        c.vj(n.fn_1 + n.hn_1 - h, n.gn_1, n.fn_1 + n.hn_1 - h, n.gn_1 + n.in_1, $this.u16_1);
       } else if (equals(tmp6_subject, 'left')) {
-        c.vj(n.fn_1 + h, n.gn_1, n.fn_1 + h, n.gn_1 + n.in_1, $this.t16_1);
+        c.vj(n.fn_1 + h, n.gn_1, n.fn_1 + h, n.gn_1 + n.in_1, $this.u16_1);
       } else {
-        $this.u16_1.aj(h, h);
+        $this.v16_1.aj(h, h);
         if (r > 0) {
-          c.tj($this.u16_1, r - h, r - h, $this.t16_1);
+          c.tj($this.v16_1, r - h, r - h, $this.u16_1);
         } else {
-          c.sj($this.u16_1.vi_1, $this.u16_1.wi_1, $this.u16_1.xi_1, $this.u16_1.yi_1, $this.t16_1);
+          c.sj($this.v16_1.vi_1, $this.v16_1.wi_1, $this.v16_1.xi_1, $this.v16_1.yi_1, $this.u16_1);
         }
       }
-      $this.t16_1.kk_1 = null;
+      $this.u16_1.kk_1 = null;
     }
   }
   function icon($this, c, n, st) {
-    var name = n.ov('icon');
-    var tmp0_elvis_lhs = Icons_getInstance().iv(name);
+    var name = n.pv('icon');
+    var tmp0_elvis_lhs = Icons_getInstance().jv(name);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -22170,22 +22171,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var d = tmp;
-    var path = PathParser_getInstance().j16(d);
+    var path = PathParser_getInstance().k16(d);
     // Inline function 'kotlin.comparisons.minOf' call
     var a = n.hn_1;
     var b = n.in_1;
     var size = Math.min(a, b);
     var s = size / 24.0;
-    $this.s16_1.lk_1 = null;
-    $this.s16_1.gk_1 = st.h17_1;
+    $this.t16_1.lk_1 = null;
+    $this.t16_1.gk_1 = st.i17_1;
     c.ij();
     c.mj(n.fn_1 + (n.hn_1 - size) / 2, n.gn_1 + (n.in_1 - size) / 2);
     c.pj(s, s);
-    c.xj(path, $this.s16_1);
+    c.xj(path, $this.t16_1);
     c.jj();
   }
   function vector($this, c, n, st) {
-    var tmp0_safe_receiver = n.ss('ref');
+    var tmp0_safe_receiver = n.ts('ref');
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -22193,7 +22194,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Render.vector.<anonymous>' call
-      tmp = Render_getInstance().d17_1.yg(Expr_getInstance().sn(tmp0_safe_receiver));
+      tmp = Render_getInstance().e17_1.yg(Expr_getInstance().sn(tmp0_safe_receiver));
     }
     var tmp1_elvis_lhs = tmp;
     var def = tmp1_elvis_lhs == null ? n.zm_1 : tmp1_elvis_lhs;
@@ -22228,7 +22229,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp_1 = tmp3_elvis_lhs;
         }
         var p = tmp_1;
-        var path = PathParser_getInstance().j16(p.mf('d'));
+        var path = PathParser_getInstance().k16(p.mf('d'));
         var a_0 = numberToInt(p.hh('opacity', 1.0) * 255);
         var t = p.lh('t');
         if (!(t == null)) {
@@ -22242,19 +22243,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var hasFill = p.jh('fill');
         var hasStroke = p.jh('stroke');
         if (hasFill || !hasStroke) {
-          $this.s16_1.lk_1 = null;
-          $this.s16_1.gk_1 = hasFill ? Style_getInstance().zq(p.ca('fill')) : st.h17_1;
-          $this.s16_1.qk(imul($this.s16_1.rk(), a_0) / 255 | 0);
-          c.xj(path, $this.s16_1);
+          $this.t16_1.lk_1 = null;
+          $this.t16_1.gk_1 = hasFill ? Style_getInstance().ar(p.ca('fill')) : st.i17_1;
+          $this.t16_1.qk(imul($this.t16_1.rk(), a_0) / 255 | 0);
+          c.xj(path, $this.t16_1);
         }
         if (hasStroke) {
-          $this.t16_1.gk_1 = Style_getInstance().zq(p.ca('stroke'));
-          $this.t16_1.qk(imul($this.t16_1.rk(), a_0) / 255 | 0);
-          $this.t16_1.hk_1 = p.hh('strokeW', 1.0);
-          $this.t16_1.ik_1 = Cap_ROUND_getInstance();
-          $this.t16_1.jk_1 = Join_ROUND_getInstance();
-          c.xj(path, $this.t16_1);
-          $this.t16_1.jk_1 = Join_MITER_getInstance();
+          $this.u16_1.gk_1 = Style_getInstance().ar(p.ca('stroke'));
+          $this.u16_1.qk(imul($this.u16_1.rk(), a_0) / 255 | 0);
+          $this.u16_1.hk_1 = p.hh('strokeW', 1.0);
+          $this.u16_1.ik_1 = Cap_ROUND_getInstance();
+          $this.u16_1.jk_1 = Join_ROUND_getInstance();
+          c.xj(path, $this.u16_1);
+          $this.u16_1.jk_1 = Join_MITER_getInstance();
         }
         if (!(t == null)) {
           c.jj();
@@ -22264,7 +22265,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     c.jj();
   }
   function image($this, c, n) {
-    var tmp0_safe_receiver = n.ss('src');
+    var tmp0_safe_receiver = n.ts('src');
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -22299,19 +22300,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_2 = tmp2_elvis_lhs;
     }
     var src = tmp_2;
-    var blur = Style_getInstance().ps(n.qs('blur', 0.0));
-    var got = Platform_getInstance().qi().ti(src, numberToInt(n.hn_1), numberToInt(n.in_1), n.qs('refresh', 0.0), blur, n.qs('saturate', 1.0), n.qs('brightness', 1.0));
-    var fadeS = n.qs('fade', 0.0);
+    var blur = Style_getInstance().qs(n.rs('blur', 0.0));
+    var got = Platform_getInstance().qi().ti(src, numberToInt(n.hn_1), numberToInt(n.in_1), n.rs('refresh', 0.0), blur, n.rs('saturate', 1.0), n.rs('brightness', 1.0));
+    var fadeS = n.rs('fade', 0.0);
     if (fadeS > 0) {
       // Inline function 'kotlin.collections.getOrPut' call
-      var this_0 = $this.f17_1;
+      var this_0 = $this.g17_1;
       var key = n.zm_1;
       var value = this_0.w1(key);
       var tmp_3;
       if (value == null) {
         // Inline function 'io.baldwin.pane.ml.Render.image.<anonymous>' call
-        if (Render_getInstance().f17_1.j() > 64) {
-          Render_getInstance().f17_1.j4();
+        if (Render_getInstance().g17_1.j() > 64) {
+          Render_getInstance().g17_1.j4();
         }
         var answer = new Fade();
         this_0.t4(key, answer);
@@ -22320,17 +22321,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_3 = value;
       }
       var f = tmp_3;
-      if (!(got == null) && !(got === f.o17_1)) {
-        if (!(f.o17_1 == null)) {
-          f.p17_1 = f.o17_1;
-          f.q17_1 = Platform_getInstance().uf_1();
+      if (!(got == null) && !(got === f.p17_1)) {
+        if (!(f.p17_1 == null)) {
+          f.q17_1 = f.p17_1;
+          f.r17_1 = Platform_getInstance().uf_1();
         }
-        f.o17_1 = got;
+        f.p17_1 = got;
       }
       var tmp_4;
-      if (!(f.p17_1 == null)) {
+      if (!(f.q17_1 == null)) {
         // Inline function 'kotlin.Long.div' call
-        var this_1 = Platform_getInstance().uf_1().i2(f.q17_1);
+        var this_1 = Platform_getInstance().uf_1().i2(f.r17_1);
         var other = fadeS * 1000;
         tmp_4 = this_1.r2() / other;
       } else {
@@ -22338,11 +22339,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       var k = tmp_4;
       if (k < 1.0) {
-        Deps_instance.fr('@frame');
-        Anim_getInstance().wr_1 = true;
+        Deps_instance.gr('@frame');
+        Anim_getInstance().xr_1 = true;
       } else
-        f.p17_1 = null;
-      var tmp3_elvis_lhs = f.o17_1;
+        f.q17_1 = null;
+      var tmp3_elvis_lhs = f.p17_1;
       var tmp_5;
       if (tmp3_elvis_lhs == null) {
         return Unit_instance;
@@ -22350,7 +22351,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_5 = tmp3_elvis_lhs;
       }
       var show = tmp_5;
-      var tmp4_safe_receiver = f.p17_1;
+      var tmp4_safe_receiver = f.q17_1;
       if (tmp4_safe_receiver == null)
         null;
       else {
@@ -22358,7 +22359,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.contracts.contract' call
         drawBmp(Render_getInstance(), c, n, tmp4_safe_receiver, 255);
       }
-      drawBmp($this, c, n, show, f.p17_1 == null ? arrival($this, show) : numberToInt(255 * coerceIn(k, 0.0, 1.0)));
+      drawBmp($this, c, n, show, f.q17_1 == null ? arrival($this, show) : numberToInt(255 * coerceIn(k, 0.0, 1.0)));
       return Unit_instance;
     }
     var tmp_6;
@@ -22376,22 +22377,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var age = Platform_getInstance().uf_1().i2(img.hj());
     if (age.x(new Long(180, 0)) >= 0)
       return 255;
-    Deps_instance.fr('@frame');
-    Anim_getInstance().wr_1 = true;
+    Deps_instance.gr('@frame');
+    Anim_getInstance().xr_1 = true;
     // Inline function 'kotlin.Long.div' call
     var tmp$ret$0 = numberToLong(255).j2(age).k2(toLong(180));
     return coerceIn_0(tmp$ret$0.z(), 0, 255);
   }
   function Fade() {
-    this.o17_1 = null;
     this.p17_1 = null;
-    this.q17_1 = new Long(0, 0);
+    this.q17_1 = null;
+    this.r17_1 = new Long(0, 0);
   }
   function drawBmp($this, c, n, bmp, alpha) {
     var bw = bmp.fj();
     var bh = bmp.gj();
     var tmp;
-    if (n.pv('fit', 'cover') === 'contain') {
+    if (n.qv('fit', 'cover') === 'contain') {
       // Inline function 'kotlin.comparisons.minOf' call
       var a = n.hn_1 / bw;
       var b = n.in_1 / bh;
@@ -22405,26 +22406,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var sc = tmp;
     var dw = bw * sc;
     var dh = bh * sc;
-    $this.u16_1.zi(n.fn_1 + (n.hn_1 - dw) / 2, n.gn_1 + (n.in_1 - dh) / 2, n.fn_1 + (n.hn_1 + dw) / 2, n.gn_1 + (n.in_1 + dh) / 2);
+    $this.v16_1.zi(n.fn_1 + (n.hn_1 - dw) / 2, n.gn_1 + (n.in_1 - dh) / 2, n.fn_1 + (n.hn_1 + dw) / 2, n.gn_1 + (n.in_1 + dh) / 2);
     c.ij();
-    var r = Style_getInstance().ps(n.qs('radius', 0.0));
+    var r = Style_getInstance().qs(n.rs('radius', 0.0));
     if (r > 0) {
-      $this.e17_1.xl();
-      $this.e17_1.em(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1, r, r);
-      c.rj($this.e17_1);
+      $this.f17_1.xl();
+      $this.f17_1.em(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1, r, r);
+      c.rj($this.f17_1);
     } else {
       c.qj(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
     }
-    c.ck(bmp, $this.u16_1, alpha);
+    c.ck(bmp, $this.v16_1, alpha);
     c.jj();
   }
   function camera($this, n) {
-    var entity = n.ov('entity');
+    var entity = n.pv('entity');
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(entity) === 0)
       return Unit_instance;
-    var mode = n.jh('live') && n.jv('live', false) ? 'live' : n.pv('mode', 'keyframes');
-    var tmp0_safe_receiver = ensureNotNull(Builtins_getInstance().cs('attr'))(listOf_0([entity, 'entity_picture']));
+    var mode = n.jh('live') && n.kv('live', false) ? 'live' : n.qv('mode', 'keyframes');
+    var tmp0_safe_receiver = ensureNotNull(Builtins_getInstance().ds('attr'))(listOf_0([entity, 'entity_picture']));
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -22435,42 +22436,42 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = Expr_getInstance().sn(tmp0_safe_receiver);
     }
     var poster = tmp;
-    var tmp1_safe_receiver = $this.w16_1;
+    var tmp1_safe_receiver = $this.x16_1;
     if (tmp1_safe_receiver == null)
       null;
     else
       tmp1_safe_receiver(n, entity, mode, poster);
   }
   function slider($this, c, n) {
-    var min = n.qs('min', 0.0);
-    var max = n.qs('max', 100.0);
-    var tmp0_elvis_lhs = Sliders_getInstance().s17(n);
-    var v = tmp0_elvis_lhs == null ? n.qs('value', min) : tmp0_elvis_lhs;
+    var min = n.rs('min', 0.0);
+    var max = n.rs('max', 100.0);
+    var tmp0_elvis_lhs = Sliders_getInstance().t17(n);
+    var v = tmp0_elvis_lhs == null ? n.rs('value', min) : tmp0_elvis_lhs;
     var f = max > min ? coerceIn_1((v - min) / (max - min), 0.0, 1.0) : 0.0;
-    var r = Style_getInstance().ps(n.qs('radius', 12.0));
-    $this.u16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
-    $this.s16_1.lk_1 = null;
-    var tmp = $this.s16_1;
+    var r = Style_getInstance().qs(n.rs('radius', 12.0));
+    $this.v16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
+    $this.t16_1.lk_1 = null;
+    var tmp = $this.t16_1;
     var tmp_0 = Style_getInstance();
-    var tmp1_elvis_lhs = n.ss('track');
-    tmp.gk_1 = tmp_0.zq(tmp1_elvis_lhs == null ? 'rgba(255,255,255,0.12)' : tmp1_elvis_lhs);
-    c.tj($this.u16_1, r, r, $this.s16_1);
+    var tmp1_elvis_lhs = n.ts('track');
+    tmp.gk_1 = tmp_0.ar(tmp1_elvis_lhs == null ? 'rgba(255,255,255,0.12)' : tmp1_elvis_lhs);
+    c.tj($this.v16_1, r, r, $this.t16_1);
     if (f > 0) {
       c.ij();
       c.qj(n.fn_1, n.gn_1, n.fn_1 + n.hn_1 * f, n.gn_1 + n.in_1);
-      var tmp_1 = $this.s16_1;
+      var tmp_1 = $this.t16_1;
       var tmp_2 = Style_getInstance();
-      var tmp2_elvis_lhs = n.ss('fill');
-      tmp_1.gk_1 = tmp_2.zq(tmp2_elvis_lhs == null ? 'amber' : tmp2_elvis_lhs);
-      c.tj($this.u16_1, r, r, $this.s16_1);
+      var tmp2_elvis_lhs = n.ts('fill');
+      tmp_1.gk_1 = tmp_2.ar(tmp2_elvis_lhs == null ? 'amber' : tmp2_elvis_lhs);
+      c.tj($this.v16_1, r, r, $this.t16_1);
       c.jj();
     }
-    var lp = Style_getInstance().ps(n.qs('lpad', 16.0));
+    var lp = Style_getInstance().qs(n.rs('lpad', 16.0));
     var tmp_3 = Style_getInstance();
-    var tmp3_elvis_lhs = n.ss('lfg');
-    var lc = tmp_3.zq(tmp3_elvis_lhs == null ? '#ffffff' : tmp3_elvis_lhs);
+    var tmp3_elvis_lhs = n.ts('lfg');
+    var lc = tmp_3.ar(tmp3_elvis_lhs == null ? '#ffffff' : tmp3_elvis_lhs);
     // Inline function 'kotlin.takeIf' call
-    var this_0 = n.ov('icon');
+    var this_0 = n.pv('icon');
     // Inline function 'kotlin.contracts.contract' call
     var tmp_4;
     // Inline function 'io.baldwin.pane.ml.Render.slider.<anonymous>' call
@@ -22487,39 +22488,39 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Render.slider.<anonymous>' call
-      var tmp0_safe_receiver = Icons_getInstance().iv(tmp4_safe_receiver);
+      var tmp0_safe_receiver = Icons_getInstance().jv(tmp4_safe_receiver);
       var tmp_5;
       if (tmp0_safe_receiver == null) {
         tmp_5 = null;
       } else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        var sz = Style_getInstance().ps(n.qs('iconSize', 20.0));
+        var sz = Style_getInstance().qs(n.rs('iconSize', 20.0));
         var sc = sz / 24.0;
-        Render_getInstance().s16_1.gk_1 = lc;
+        Render_getInstance().t16_1.gk_1 = lc;
         c.ij();
         c.mj(n.fn_1 + lp, n.gn_1 + (n.in_1 - sz) / 2);
         c.pj(sc, sc);
-        c.xj(PathParser_getInstance().j16(tmp0_safe_receiver), Render_getInstance().s16_1);
+        c.xj(PathParser_getInstance().k16(tmp0_safe_receiver), Render_getInstance().t16_1);
         c.jj();
         tmp_5 = Unit_instance;
       }
     }
-    if (n.jv('pct', false)) {
-      $this.g17_1.gk_1 = lc;
-      $this.g17_1.nk_1 = Style_getInstance().ps(n.qs('lsize', 15.0));
-      $this.g17_1.pk_1 = 700;
+    if (n.kv('pct', false)) {
+      $this.h17_1.gk_1 = lc;
+      $this.h17_1.nk_1 = Style_getInstance().qs(n.rs('lsize', 15.0));
+      $this.h17_1.pk_1 = 700;
       var t = mround(v).toString() + '%';
-      var fm = c.ak($this.g17_1);
-      c.yj(t, n.fn_1 + n.hn_1 - lp - c.zj(t, $this.g17_1), n.gn_1 + n.in_1 / 2 - (fm[0] + fm[1]) / 2, $this.g17_1);
+      var fm = c.ak($this.h17_1);
+      c.yj(t, n.fn_1 + n.hn_1 - lp - c.zj(t, $this.h17_1), n.gn_1 + n.in_1 / 2 - (fm[0] + fm[1]) / 2, $this.h17_1);
     }
   }
   function shape($this, c, n) {
-    var kind = n.pv('shape', 'rect');
-    $this.u16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
-    var sw = Style_getInstance().ps(n.qs('strokeW', 0.0));
-    $this.t16_1.hk_1 = sw;
-    $this.t16_1.ik_1 = n.ov('cap') === 'round' ? Cap_ROUND_getInstance() : Cap_BUTT_getInstance();
+    var kind = n.qv('shape', 'rect');
+    $this.v16_1.zi(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
+    var sw = Style_getInstance().qs(n.rs('strokeW', 0.0));
+    $this.u16_1.hk_1 = sw;
+    $this.u16_1.ik_1 = n.pv('cap') === 'round' ? Cap_ROUND_getInstance() : Cap_BUTT_getInstance();
     switch (kind) {
       case 'circle':
         // Inline function 'kotlin.comparisons.minOf' call
@@ -22528,14 +22529,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var b = n.in_1;
         var r = Math.min(a, b) / 2;
         if (n.jh('fill')) {
-          $this.s16_1.lk_1 = null;
-          $this.s16_1.gk_1 = Style_getInstance().zq(n.ss('fill'));
-          c.uj($this.u16_1.bj(), $this.u16_1.cj(), r, $this.s16_1);
+          $this.t16_1.lk_1 = null;
+          $this.t16_1.gk_1 = Style_getInstance().ar(n.ts('fill'));
+          c.uj($this.v16_1.bj(), $this.v16_1.cj(), r, $this.t16_1);
         }
 
         if (sw > 0) {
-          $this.t16_1.gk_1 = Style_getInstance().zq(n.ss('stroke'));
-          c.uj($this.u16_1.bj(), $this.u16_1.cj(), r - sw / 2, $this.t16_1);
+          $this.u16_1.gk_1 = Style_getInstance().ar(n.ts('stroke'));
+          c.uj($this.v16_1.bj(), $this.v16_1.cj(), r - sw / 2, $this.u16_1);
         }
 
         break;
@@ -22545,28 +22546,28 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var a_0 = n.hn_1;
         var b_0 = n.in_1;
         var sz = Math.min(a_0, b_0) - sw;
-        $this.u16_1.zi($this.u16_1.bj() - sz / 2, $this.u16_1.cj() - sz / 2, $this.u16_1.bj() + sz / 2, $this.u16_1.cj() + sz / 2);
-        var start = n.qs('start', 135.0);
-        var full = n.qs('range', 270.0);
+        $this.v16_1.zi($this.v16_1.bj() - sz / 2, $this.v16_1.cj() - sz / 2, $this.v16_1.bj() + sz / 2, $this.v16_1.cj() + sz / 2);
+        var start = n.rs('start', 135.0);
+        var full = n.rs('range', 270.0);
         if (n.jh('track')) {
-          $this.t16_1.gk_1 = Style_getInstance().zq(n.ss('track'));
-          c.wj($this.u16_1, start, full, $this.t16_1);
+          $this.u16_1.gk_1 = Style_getInstance().ar(n.ts('track'));
+          c.wj($this.v16_1, start, full, $this.u16_1);
         }
 
-        $this.t16_1.gk_1 = Style_getInstance().zq(n.ss('stroke'));
-        c.wj($this.u16_1, start, coerceIn(n.qs('sweep', 0.0), 0.0, full), $this.t16_1);
+        $this.u16_1.gk_1 = Style_getInstance().ar(n.ts('stroke'));
+        c.wj($this.v16_1, start, coerceIn(n.rs('sweep', 0.0), 0.0, full), $this.u16_1);
         break;
       default:
-        var r_0 = Style_getInstance().ps(n.qs('radius', 0.0));
+        var r_0 = Style_getInstance().qs(n.rs('radius', 0.0));
         if (n.jh('fill')) {
-          $this.s16_1.lk_1 = null;
-          $this.s16_1.gk_1 = Style_getInstance().zq(n.ss('fill'));
-          c.tj($this.u16_1, r_0, r_0, $this.s16_1);
+          $this.t16_1.lk_1 = null;
+          $this.t16_1.gk_1 = Style_getInstance().ar(n.ts('fill'));
+          c.tj($this.v16_1, r_0, r_0, $this.t16_1);
         }
 
         if (sw > 0) {
-          $this.t16_1.gk_1 = Style_getInstance().zq(n.ss('stroke'));
-          c.tj($this.u16_1, r_0, r_0, $this.t16_1);
+          $this.u16_1.gk_1 = Style_getInstance().ar(n.ts('stroke'));
+          c.tj($this.v16_1, r_0, r_0, $this.u16_1);
         }
 
         break;
@@ -22574,23 +22575,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Render() {
     Render_instance = this;
-    this.s16_1 = Companion_instance_11.dk();
-    this.t16_1 = Companion_instance_11.ek();
-    this.u16_1 = new RectF();
-    this.v16_1 = new Path();
-    this.w16_1 = null;
-    this.x16_1 = new JSONObject();
-    this.y16_1 = 'none';
-    this.z16_1 = -1.0E9;
+    this.t16_1 = Companion_instance_11.dk();
+    this.u16_1 = Companion_instance_11.ek();
+    this.v16_1 = new RectF();
+    this.w16_1 = new Path();
+    this.x16_1 = null;
+    this.y16_1 = new JSONObject();
+    this.z16_1 = 'none';
     this.a17_1 = -1.0E9;
-    this.b17_1 = 1.0E9;
+    this.b17_1 = -1.0E9;
     this.c17_1 = 1.0E9;
-    this.d17_1 = new JSONObject();
-    this.e17_1 = new Path();
-    this.f17_1 = HashMap_init_$Create$();
-    this.g17_1 = new Paint();
+    this.d17_1 = 1.0E9;
+    this.e17_1 = new JSONObject();
+    this.f17_1 = new Path();
+    this.g17_1 = HashMap_init_$Create$();
+    this.h17_1 = new Paint();
   }
-  protoOf(Render).t17 = function (n) {
+  protoOf(Render).u17 = function (n) {
     // Inline function 'kotlin.text.ifEmpty' call
     var this_0 = n.zm_1.lm('press', '');
     // Inline function 'kotlin.contracts.contract' call
@@ -22598,26 +22599,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(this_0) === 0) {
       // Inline function 'io.baldwin.pane.ml.Render.pressStyle.<anonymous>' call
-      tmp = Render_getInstance().y16_1;
+      tmp = Render_getInstance().z16_1;
     } else {
       tmp = this_0;
     }
     return tmp;
   };
-  protoOf(Render).mv = function (n, parent) {
-    return Style_getInstance().mv(n, parent);
+  protoOf(Render).nv = function (n, parent) {
+    return Style_getInstance().nv(n, parent);
   };
-  protoOf(Render).u17 = function (c, n, ts, root, pressed, rootXf) {
+  protoOf(Render).v17 = function (c, n, ts, root, pressed, rootXf) {
     if (!n.nn_1)
       return Unit_instance;
     if (!(n === root) && !(n.ln_1 == null))
       return Unit_instance;
-    if (n.gn_1 >= this.c17_1 || n.gn_1 + n.in_1 <= this.a17_1 || n.fn_1 >= this.b17_1 || n.fn_1 + n.hn_1 <= this.z16_1)
+    if (n.gn_1 >= this.d17_1 || n.gn_1 + n.in_1 <= this.b17_1 || n.fn_1 >= this.c17_1 || n.fn_1 + n.hn_1 <= this.a17_1)
       return Unit_instance;
-    var st = this.mv(n, ts);
+    var st = this.nv(n, ts);
     var own = !(n === root) || rootXf;
-    var op = own && n.jh('opacity') ? n.qs('opacity', 1.0) : 1.0;
-    var isPressed = pressed === n && this.t17(n) === 'scale';
+    var op = own && n.jh('opacity') ? n.rs('opacity', 1.0) : 1.0;
+    var isPressed = pressed === n && this.u17(n) === 'scale';
     var xf = own && (n.jh('rotate') || n.jh('scale') || n.jh('scaleX') || n.jh('scaleY') || n.jh('tx') || n.jh('ty')) || isPressed;
     var xsave = xf ? c.ij() : -1;
     if (xf) {
@@ -22631,17 +22632,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp3_elvis_lhs = o == null ? null : o.um(1, 0.5);
       var py = tmp_1 + tmp_2 * (tmp3_elvis_lhs == null ? 0.5 : tmp3_elvis_lhs);
       if (own) {
-        c.mj(Style_getInstance().ps(n.qs('tx', 0.0)), Style_getInstance().ps(n.qs('ty', 0.0)));
-        c.nj(n.qs('rotate', 0.0), px, py);
+        c.mj(Style_getInstance().qs(n.rs('tx', 0.0)), Style_getInstance().qs(n.rs('ty', 0.0)));
+        c.nj(n.rs('rotate', 0.0), px, py);
       }
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      var it = (own ? n.qs('scale', 1.0) : 1.0) * (isPressed ? 0.97 : 1.0);
+      var it = (own ? n.rs('scale', 1.0) : 1.0) * (isPressed ? 0.97 : 1.0);
       if (!(it === 1.0)) {
         c.oj(it, it, px, py);
       }
       if (own && (n.jh('scaleX') || n.jh('scaleY'))) {
-        c.oj(n.qs('scaleX', 1.0), n.qs('scaleY', 1.0), px, py);
+        c.oj(n.rs('scaleX', 1.0), n.rs('scaleY', 1.0), px, py);
       }
     }
     var save = op < 1.0 ? c.lj(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1, numberToInt(op * 255)) : -1;
@@ -22655,11 +22656,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          var p = LayoutEngine_instance.nv(n);
-          var lead = Platform_getInstance().oi().sv(st);
+          var p = LayoutEngine_instance.ov(n);
+          var lead = Platform_getInstance().oi().tv(st);
           var lh = tmp5_safe_receiver.gj() + lead;
           var tmp_3 = lead / 2;
-          var tmp0_subject = n.pv('valign', 'top');
+          var tmp0_subject = n.qv('valign', 'top');
           var ty = tmp_3 + (tmp0_subject === 'center' ? n.gn_1 + (n.in_1 - lh) / 2 : tmp0_subject === 'bottom' ? n.gn_1 + n.in_1 - p[2] - lh : n.gn_1 + p[0]);
           var tsh = n.zm_1.lh('textShadow');
           var tmp_4 = n.fn_1 + p[3];
@@ -22670,9 +22671,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
             // Inline function 'io.baldwin.pane.ml.Render.draw.<anonymous>.<anonymous>' call
-            tmp_5 = new Shadow(Style_getInstance().ps(tsh.vm(2)) / 2, Style_getInstance().ps(tsh.vm(0)), Style_getInstance().ps(tsh.vm(1)), Style_getInstance().zq(tsh.k(3)));
+            tmp_5 = new Shadow(Style_getInstance().qs(tsh.vm(2)) / 2, Style_getInstance().qs(tsh.vm(0)), Style_getInstance().qs(tsh.vm(1)), Style_getInstance().ar(tsh.k(3)));
           }
-          c.bk(tmp5_safe_receiver, tmp_4, ty, st.h17_1, tmp_5);
+          c.bk(tmp5_safe_receiver, tmp_4, ty, st.i17_1, tmp_5);
         }
 
         break;
@@ -22695,60 +22696,60 @@ if (typeof String.prototype.startsWith === 'undefined') {
         slider(this, c, n);
         break;
       case 'chart':
-        Charts_getInstance().ws(c, n, st.h17_1, st.i17_1);
+        Charts_getInstance().xs(c, n, st.i17_1, st.j17_1);
         break;
     }
-    var clip = n.jh('scroll') && n.jv('scroll', false) || (n.jh('clip') && n.jv('clip', false));
+    var clip = n.jh('scroll') && n.kv('scroll', false) || (n.jh('clip') && n.kv('clip', false));
     if (clip) {
       c.ij();
-      var r = Style_getInstance().ps(n.qs('radius', 0.0));
+      var r = Style_getInstance().qs(n.rs('radius', 0.0));
       if (r > 0) {
-        this.v16_1.xl();
-        this.v16_1.em(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1, r, r);
-        c.rj(this.v16_1);
+        this.w16_1.xl();
+        this.w16_1.em(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1, r, r);
+        c.rj(this.w16_1);
       } else {
         c.qj(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
       }
     }
     if (clip) {
-      var l = this.z16_1;
-      var t = this.a17_1;
-      var r_0 = this.b17_1;
-      var b = this.c17_1;
+      var l = this.a17_1;
+      var t = this.b17_1;
+      var r_0 = this.c17_1;
+      var b = this.d17_1;
       var tmp_6 = this;
       // Inline function 'kotlin.comparisons.maxOf' call
       var b_0 = n.fn_1;
-      tmp_6.z16_1 = Math.max(l, b_0);
+      tmp_6.a17_1 = Math.max(l, b_0);
       var tmp_7 = this;
       // Inline function 'kotlin.comparisons.maxOf' call
       var b_1 = n.gn_1;
-      tmp_7.a17_1 = Math.max(t, b_1);
+      tmp_7.b17_1 = Math.max(t, b_1);
       var tmp_8 = this;
       // Inline function 'kotlin.comparisons.minOf' call
       var b_2 = n.fn_1 + n.hn_1;
-      tmp_8.b17_1 = Math.min(r_0, b_2);
+      tmp_8.c17_1 = Math.min(r_0, b_2);
       var tmp_9 = this;
       // Inline function 'kotlin.comparisons.minOf' call
       var b_3 = n.gn_1 + n.in_1;
-      tmp_9.c17_1 = Math.min(b, b_3);
+      tmp_9.d17_1 = Math.min(b, b_3);
       try {
         var _iterator__ex2g4s = n.an_1.g();
         while (_iterator__ex2g4s.h()) {
           var k = _iterator__ex2g4s.i();
-          this.v17(c, k, st, root, pressed);
+          this.w17(c, k, st, root, pressed);
         }
       }finally {
-        this.z16_1 = l;
-        this.a17_1 = t;
-        this.b17_1 = r_0;
-        this.c17_1 = b;
+        this.a17_1 = l;
+        this.b17_1 = t;
+        this.c17_1 = r_0;
+        this.d17_1 = b;
       }
       c.jj();
     } else {
       var _iterator__ex2g4s_0 = n.an_1.g();
       while (_iterator__ex2g4s_0.h()) {
         var k_0 = _iterator__ex2g4s_0.i();
-        this.v17(c, k_0, st, root, pressed);
+        this.w17(c, k_0, st, root, pressed);
       }
     }
     if (save >= 0) {
@@ -22758,14 +22759,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       c.kj(xsave);
     }
   };
-  protoOf(Render).v17 = function (c, n, ts, root, pressed, rootXf, $super) {
+  protoOf(Render).w17 = function (c, n, ts, root, pressed, rootXf, $super) {
     rootXf = rootXf === VOID ? true : rootXf;
     var tmp;
     if ($super === VOID) {
-      this.u17(c, n, ts, root, pressed, rootXf);
+      this.v17(c, n, ts, root, pressed, rootXf);
       tmp = Unit_instance;
     } else {
-      tmp = $super.u17.call(this, c, n, ts, root, pressed, rootXf);
+      tmp = $super.v17.call(this, c, n, ts, root, pressed, rootXf);
     }
     return tmp;
   };
@@ -22776,32 +22777,32 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Render_instance;
   }
   function apply($this, d) {
-    var tmp0_safe_receiver = $this.yy_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ow_1;
+    var tmp0_safe_receiver = $this.zy_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pw_1;
     var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.yg('data');
     var tmp = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.toString();
-    var tmp3_safe_receiver = d.ow_1.yg('data');
+    var tmp3_safe_receiver = d.pw_1.yg('data');
     var same = tmp == (tmp3_safe_receiver == null ? null : tmp3_safe_receiver.toString());
-    $this.yy_1 = d;
-    Style_getInstance().w17(d.rw_1);
-    Render_getInstance().x16_1 = d.qw_1;
-    Icons_getInstance().cv_1 = d.qw_1;
-    Render_getInstance().d17_1 = d.tw_1;
-    Render_getInstance().y16_1 = d.ow_1.lm('press', 'none');
-    Lists_instance.kv_1 = d;
-    Data_getInstance().iq_1 = d.xw_1;
-    if (!same || $this.yy_1 == null) {
-      Data_getInstance().dt(d.uw_1);
+    $this.zy_1 = d;
+    Style_getInstance().x17(d.sw_1);
+    Render_getInstance().y16_1 = d.rw_1;
+    Icons_getInstance().dv_1 = d.rw_1;
+    Render_getInstance().e17_1 = d.uw_1;
+    Render_getInstance().z16_1 = d.pw_1.lm('press', 'none');
+    Lists_instance.lv_1 = d;
+    Data_getInstance().jq_1 = d.yw_1;
+    if (!same || $this.zy_1 == null) {
+      Data_getInstance().et(d.vw_1);
     }
     var tmp_0 = $this;
     var tmp_1 = Style_getInstance();
-    var tmp4_elvis_lhs = d.rw_1.w1('fg');
-    var tmp_2 = tmp_1.zq(tmp4_elvis_lhs == null ? '#e1e1e1' : tmp4_elvis_lhs);
-    var tmp5_elvis_lhs = d.rw_1.w1('font');
-    tmp_0.cz_1 = new TextStyle(tmp_2, 14.0, 400, tmp5_elvis_lhs == null ? 'sans-serif' : tmp5_elvis_lhs, 'start');
+    var tmp4_elvis_lhs = d.sw_1.w1('fg');
+    var tmp_2 = tmp_1.ar(tmp4_elvis_lhs == null ? '#e1e1e1' : tmp4_elvis_lhs);
+    var tmp5_elvis_lhs = d.sw_1.w1('font');
+    tmp_0.dz_1 = new TextStyle(tmp_2, 14.0, 400, tmp5_elvis_lhs == null ? 'sans-serif' : tmp5_elvis_lhs, 'start');
     var tmp_3 = Style_getInstance();
-    var tmp6_elvis_lhs = d.rw_1.w1('bg');
-    $this.xy_1.x17(tmp_3.zq(tmp6_elvis_lhs == null ? '#111111' : tmp6_elvis_lhs));
+    var tmp6_elvis_lhs = d.sw_1.w1('bg');
+    $this.yy_1.y17(tmp_3.ar(tmp6_elvis_lhs == null ? '#111111' : tmp6_elvis_lhs));
   }
   function layerOf($this, n) {
     var p = n;
@@ -22818,11 +22819,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = $this.az_1.g();
+      var tmp0_iterator = $this.bz_1.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.layerOf.<anonymous>' call
-        if (element.kx_1 === p) {
+        if (element.lx_1 === p) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -22834,45 +22835,45 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function addLayer($this, l) {
     resolveWatches_0($this, l);
     // Inline function 'kotlin.collections.plusAssign' call
-    $this.az_1.f(l);
-    $this.xy_1.y17(l);
-    $this.xy_1.z17();
-    l.kx_1.yv(ScreenCore$addLayer$lambda($this));
+    $this.bz_1.f(l);
+    $this.yy_1.z17(l);
+    $this.yy_1.a18();
+    l.lx_1.zv(ScreenCore$addLayer$lambda($this));
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!$this.kz_1.l()) {
-      Platform_getInstance().si($this.lz_1);
-      Platform_getInstance().eg(new Long(1000, 0), $this.lz_1);
+    if (!$this.lz_1.l()) {
+      Platform_getInstance().si($this.mz_1);
+      Platform_getInstance().eg(new Long(1000, 0), $this.mz_1);
     }
   }
   function removeLayer($this, l) {
-    $this.az_1.z1(l);
-    $this.xy_1.a18(l);
-    $this.xy_1.z17();
+    $this.bz_1.z1(l);
+    $this.yy_1.b18(l);
+    $this.yy_1.a18();
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!$this.jz_1.l()) {
-      var s = HashSet_init_$Create$_0($this.jz_1);
-      $this.jz_1.j4();
+    if (!$this.kz_1.l()) {
+      var s = HashSet_init_$Create$_0($this.kz_1);
+      $this.kz_1.j4();
       queue($this, s);
     }
-    l.kx_1.yv(ScreenCore$removeLayer$lambda($this));
+    l.lx_1.zv(ScreenCore$removeLayer$lambda($this));
   }
   function layoutLayer($this, l) {
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator = l.mx_1.g();
+    var tmp0_iterator = l.nx_1.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.layoutLayer.<anonymous>' call
-      element.cw_1.j4();
+      element.dw_1.j4();
     }
-    var r = l.kx_1;
-    var W = $this.dz_1;
-    var H = $this.ez_1;
-    if (!l.lx_1 || l.nx_1 === 'full') {
-      LayoutEngine_instance.tv(r, W, H, $this.cz_1);
-      LayoutEngine_instance.wv(r, 0.0, 0.0, W, H, $this.cz_1);
+    var r = l.lx_1;
+    var W = $this.ez_1;
+    var H = $this.fz_1;
+    if (!l.mx_1 || l.ox_1 === 'full') {
+      LayoutEngine_instance.uv(r, W, H, $this.dz_1);
+      LayoutEngine_instance.xv(r, 0.0, 0.0, W, H, $this.dz_1);
     } else {
-      var m = Style_getInstance().ps(r.qs('margin', 24.0));
-      LayoutEngine_instance.tv(r, W - 2 * m, H - 2 * m, $this.cz_1);
+      var m = Style_getInstance().qs(r.rs('margin', 24.0));
+      LayoutEngine_instance.uv(r, W - 2 * m, H - 2 * m, $this.dz_1);
       // Inline function 'kotlin.comparisons.minOf' call
       // Inline function 'kotlin.takeIf' call
       var this_0 = r.jn_1;
@@ -22894,7 +22895,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var h = Math.min(a_0, b_0);
       var x = (W - w) / 2;
       var y;
-      switch (l.nx_1) {
+      switch (l.ox_1) {
         case 'top':
           y = m;
           break;
@@ -22905,40 +22906,40 @@ if (typeof String.prototype.startsWith === 'undefined') {
           y = (H - h) / 2;
           break;
       }
-      LayoutEngine_instance.wv(r, x, y, w, h, $this.cz_1);
+      LayoutEngine_instance.xv(r, x, y, w, h, $this.dz_1);
     }
-    $this.xy_1.b18(l);
-    $this.xy_1.z17();
+    $this.yy_1.c18(l);
+    $this.yy_1.a18();
   }
   function drew($this, reg, hadFrame, before) {
-    if (reg.cw_1.q('@frame')) {
-      $this.c18(reg.iw_1);
+    if (reg.dw_1.q('@frame')) {
+      $this.d18(reg.jw_1);
     }
-    if (!(reg.cw_1.j() === before) || !(hadFrame === reg.cw_1.q('@frame'))) {
-      $this.d18();
+    if (!(reg.dw_1.j() === before) || !(hadFrame === reg.dw_1.q('@frame'))) {
+      $this.e18();
     }
   }
   function queue($this, changed) {
     // Inline function 'kotlin.collections.plusAssign' call
-    var this_0 = $this.gz_1;
+    var this_0 = $this.hz_1;
     addAll(this_0, changed);
-    if (!$this.hz_1) {
-      $this.hz_1 = true;
+    if (!$this.iz_1) {
+      $this.iz_1 = true;
       var tmp = new Long(0, 0);
-      $this.xy_1.e18(tmp, ScreenCore$queue$lambda($this));
+      $this.yy_1.f18(tmp, ScreenCore$queue$lambda($this));
     }
   }
   function flush($this) {
-    $this.hz_1 = false;
-    if ($this.gz_1.l())
+    $this.iz_1 = false;
+    if ($this.hz_1.l())
       return Unit_instance;
-    var changed = HashSet_init_$Create$_0($this.gz_1);
-    $this.gz_1.j4();
-    $this.xy_1.f18(changed);
-    Data_getInstance().gt(changed);
+    var changed = HashSet_init_$Create$_0($this.hz_1);
+    $this.hz_1.j4();
+    $this.yy_1.g18(changed);
+    Data_getInstance().ht(changed);
     var full = false;
     var frame = changed.z1('@frame');
-    var regs = $this.g18();
+    var regs = $this.h18();
     var tmp;
     if (changed.l()) {
       tmp = emptyList();
@@ -22950,7 +22951,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.flush.<anonymous>' call
-        if (element.ay(changed)) {
+        if (element.by(changed)) {
           destination.f(element);
         }
       }
@@ -22964,22 +22965,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator_0.h()) {
       var element_0 = tmp0_iterator_0.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.flush.<anonymous>' call
-      if (!$this.h18(element_0.bw_1)) {
+      if (!$this.i18(element_0.cw_1)) {
         destination_0.f(element_0);
       }
     }
     var dirty = destination_0;
     if (!(dirty.j() === reading.j())) {
       // Inline function 'kotlin.collections.plusAssign' call
-      var this_0 = $this.jz_1;
+      var this_0 = $this.kz_1;
       addAll(this_0, changed);
     }
     if (frame) {
       var _iterator__ex2g4s = regs.g();
       while (_iterator__ex2g4s.h()) {
         var reg = _iterator__ex2g4s.i();
-        if (!dirty.q(reg) && !$this.h18(reg.bw_1) && reg.cw_1.q('@frame') && reg.iw_1.x($this.sz_1) <= 0 && reg.zv_1.vx() && reg.zv_1.hn_1 > 0) {
-          $this.xy_1.i18(reg);
+        if (!dirty.q(reg) && !$this.i18(reg.cw_1) && reg.dw_1.q('@frame') && reg.jw_1.x($this.tz_1) <= 0 && reg.aw_1.wx() && reg.aw_1.hn_1 > 0) {
+          $this.yy_1.j18(reg);
           Platform_getInstance().tf_1('anim_draws', new Long(1, 0));
         }
       }
@@ -22987,16 +22988,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var _iterator__ex2g4s_0 = dirty.g();
     $l$loop: while (_iterator__ex2g4s_0.h()) {
       var reg_0 = _iterator__ex2g4s_0.i();
-      var n = reg_0.zv_1;
+      var n = reg_0.aw_1;
       var ow = n.jn_1;
       var oh = n.kn_1;
       var tmp_0 = LayoutEngine_instance;
-      var tmp_1 = reg_0.jw_1;
-      var tmp_2 = reg_0.kw_1;
-      var tmp0_elvis_lhs = reg_0.lw_1;
-      tmp_0.tv(n, tmp_1, tmp_2, tmp0_elvis_lhs == null ? $this.cz_1 : tmp0_elvis_lhs);
-      if ((!(n.jn_1 === ow) || !(n.kn_1 === oh)) && (!(n.en_1 == null) || reg_0.bw_1.lx_1) && !fixedSize($this, n)) {
-        reg_0.hw_1 = reg_0.hw_1.m2();
+      var tmp_1 = reg_0.kw_1;
+      var tmp_2 = reg_0.lw_1;
+      var tmp0_elvis_lhs = reg_0.mw_1;
+      tmp_0.uv(n, tmp_1, tmp_2, tmp0_elvis_lhs == null ? $this.dz_1 : tmp0_elvis_lhs);
+      if ((!(n.jn_1 === ow) || !(n.kn_1 === oh)) && (!(n.en_1 == null) || reg_0.cw_1.mx_1) && !fixedSize($this, n)) {
+        reg_0.iw_1 = reg_0.iw_1.m2();
         full = true;
         break $l$loop;
       }
@@ -23005,17 +23006,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_5 = n.gn_1;
       var tmp_6 = n.hn_1;
       var tmp_7 = n.in_1;
-      var tmp1_elvis_lhs = reg_0.lw_1;
-      tmp_3.wv(n, tmp_4, tmp_5, tmp_6, tmp_7, tmp1_elvis_lhs == null ? $this.cz_1 : tmp1_elvis_lhs);
+      var tmp1_elvis_lhs = reg_0.mw_1;
+      tmp_3.xv(n, tmp_4, tmp_5, tmp_6, tmp_7, tmp1_elvis_lhs == null ? $this.dz_1 : tmp1_elvis_lhs);
       var nested = {_v: false};
-      n.yv(ScreenCore$flush$lambda(n, nested, $this));
+      n.zv(ScreenCore$flush$lambda(n, nested, $this));
       if (nested._v) {
-        $this.xy_1.j18(reg_0.bw_1);
+        $this.yy_1.k18(reg_0.cw_1);
       }
-      $this.xy_1.k18(reg_0);
+      $this.yy_1.l18(reg_0);
     }
     if (full) {
-      $this.l18();
+      $this.m18();
     }
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!dirty.l()) {
@@ -23026,28 +23027,28 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
   }
   function fixedSize($this, n) {
-    return !(n.ss('w') == null) && !(n.ss('h') == null);
+    return !(n.ts('w') == null) && !(n.ts('h') == null);
   }
   function doFrame($this, ns) {
-    $this.uz_1 = null;
-    if (!$this.qz_1)
+    $this.vz_1 = null;
+    if (!$this.rz_1)
       return Unit_instance;
-    var tmp0_safe_receiver = $this.yy_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ow_1;
+    var tmp0_safe_receiver = $this.zy_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pw_1;
     var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.hh('fps', 30.0);
     var fps = tmp2_elvis_lhs == null ? 30.0 : tmp2_elvis_lhs;
     var period = numberToLong(1.0E9 / fps);
-    $this.tz_1 = new Long(0, 0);
-    var tmp = ns.i2($this.rz_1);
+    $this.uz_1 = new Long(0, 0);
+    var tmp = ns.i2($this.sz_1);
     // Inline function 'kotlin.Long.minus' call
     var tmp$ret$0 = period.i2(toLong(4000000));
     if (tmp.x(tmp$ret$0) >= 0) {
-      $this.rz_1 = ns;
+      $this.sz_1 = ns;
       var tmp_0 = $this;
       // Inline function 'kotlin.Long.plus' call
-      tmp_0.sz_1 = Platform_getInstance().uf_1().h2(toLong(8));
+      tmp_0.tz_1 = Platform_getInstance().uf_1().h2(toLong(8));
       // Inline function 'kotlin.collections.plusAssign' call
-      $this.gz_1.f('@frame');
+      $this.hz_1.f('@frame');
       var t0 = Platform_getInstance().uf_1();
       flush($this);
       var tmp_1 = Platform_getInstance().tf_1;
@@ -23057,7 +23058,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var now = Platform_getInstance().uf_1();
     var tmp_2;
-    if (!$this.qz_1) {
+    if (!$this.rz_1) {
       tmp_2 = new Long(-1, 2147483647);
     } else {
       var tmp$ret$6;
@@ -23065,13 +23066,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.collections.minOfOrNull' call
         // Inline function 'kotlin.collections.filter' call
         // Inline function 'kotlin.collections.filterTo' call
-        var this_0 = $this.g18();
+        var this_0 = $this.h18();
         var destination = ArrayList_init_$Create$();
         var tmp0_iterator = this_0.g();
         while (tmp0_iterator.h()) {
           var element = tmp0_iterator.i();
           // Inline function 'io.baldwin.pane.ml.ScreenCore.doFrame.<anonymous>' call
-          if (element.cw_1.q('@frame') && !$this.h18(element.bw_1) && element.zv_1.vx() && element.zv_1.hn_1 > 0) {
+          if (element.dw_1.q('@frame') && !$this.i18(element.cw_1) && element.aw_1.wx() && element.aw_1.hn_1 > 0) {
             destination.f(element);
           }
         }
@@ -23081,10 +23082,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
           break $l$block;
         }
         // Inline function 'io.baldwin.pane.ml.ScreenCore.doFrame.<anonymous>' call
-        var minValue = iterator.i().iw_1;
+        var minValue = iterator.i().jw_1;
         while (iterator.h()) {
           // Inline function 'io.baldwin.pane.ml.ScreenCore.doFrame.<anonymous>' call
-          var v = iterator.i().iw_1;
+          var v = iterator.i().jw_1;
           if (compareTo(minValue, v) > 0) {
             minValue = v;
           }
@@ -23096,7 +23097,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var due = tmp_2;
     // Inline function 'kotlin.Long.div' call
-    var slot = $this.rz_1.h2(period).i2(ns).k2(toLong(1000000));
+    var slot = $this.sz_1.h2(period).i2(ns).k2(toLong(1000000));
     var tmp_3;
     var tmp_4 = due.i2(now);
     // Inline function 'kotlin.Long.plus' call
@@ -23105,7 +23106,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.Long.minus' call
       tmp_3 = slot.i2(toLong(12));
     } else {
-      $this.tz_1 = due;
+      $this.uz_1 = due;
       // Inline function 'kotlin.Long.minus' call
       // Inline function 'kotlin.comparisons.minOf' call
       var a = due.i2(now);
@@ -23115,23 +23116,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var wait = tmp_3;
     var tmp_5 = $this;
     var tmp_6 = coerceAtLeast_1(wait, new Long(0, 0));
-    tmp_5.uz_1 = $this.xy_1.e18(tmp_6, ScreenCore$doFrame$lambda($this));
+    tmp_5.vz_1 = $this.yy_1.f18(tmp_6, ScreenCore$doFrame$lambda($this));
   }
   function restartLoop($this) {
-    var tmp0_safe_receiver = $this.uz_1;
+    var tmp0_safe_receiver = $this.vz_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      $this.xy_1.m18(tmp0_safe_receiver);
+      $this.yy_1.n18(tmp0_safe_receiver);
     }
     var tmp = $this;
     var tmp_0 = new Long(0, 0);
-    tmp.uz_1 = $this.xy_1.e18(tmp_0, ScreenCore$restartLoop$lambda($this));
+    tmp.vz_1 = $this.yy_1.f18(tmp_0, ScreenCore$restartLoop$lambda($this));
   }
   function resolveWatches($this) {
-    var tmp0_iterator = $this.az_1.g();
+    var tmp0_iterator = $this.bz_1.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.resolveWatches.<anonymous>' call
@@ -23140,11 +23141,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Unit_instance;
   }
   function resolveWatches_0($this, l) {
-    var _iterator__ex2g4s = l.mx_1.g();
+    var _iterator__ex2g4s = l.nx_1.g();
     $l$loop: while (_iterator__ex2g4s.h()) {
       var reg = _iterator__ex2g4s.i();
-      reg.dw_1.j4();
-      var tmp0_elvis_lhs = reg.zv_1.zm_1.nh('watch');
+      reg.ew_1.j4();
+      var tmp0_elvis_lhs = reg.aw_1.zm_1.nh('watch');
       var tmp;
       if (tmp0_elvis_lhs == null) {
         continue $l$loop;
@@ -23166,7 +23167,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           var i = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           // Inline function 'kotlin.collections.plusAssign' call
-          var this_0 = reg.dw_1;
+          var this_0 = reg.ew_1;
           var elements = Ha_getInstance().mi(arr.k(i));
           addAll(this_0, elements);
         }
@@ -23228,8 +23229,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return n.jh('tap') || n.jh('hold') || n.ym_1 === 'input' ? n : null;
   }
   function idleRules($this) {
-    var tmp0_safe_receiver = $this.yy_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ow_1;
+    var tmp0_safe_receiver = $this.zy_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pw_1;
     var v = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.nh('idle');
     var tmp;
     if (v instanceof JSONObject) {
@@ -23276,17 +23277,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$1;
       $l$block: {
         // Inline function 'io.baldwin.pane.ml.Deps.track' call
-        var prev = Deps_instance.es(read);
+        var prev = Deps_instance.fs(read);
         try {
           // Inline function 'io.baldwin.pane.ml.ScreenCore.holds.<anonymous>' call
           var tmp_0 = Expr_getInstance();
           var tmp_1 = Values_getInstance();
           var tmp_2 = r.ca('when');
-          var tmp0_safe_receiver = $this.yy_1;
-          tmp$ret$1 = tmp_0.mq(tmp_1.pq(tmp_2, tmp0_safe_receiver == null ? null : tmp0_safe_receiver.xw_1));
+          var tmp0_safe_receiver = $this.zy_1;
+          tmp$ret$1 = tmp_0.nq(tmp_1.qq(tmp_2, tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yw_1));
           break $l$block;
         }finally {
-          Deps_instance.es(prev);
+          Deps_instance.fs(prev);
         }
       }
       tmp = tmp$ret$1;
@@ -23313,16 +23314,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
     var ents = destination;
-    if (!$this.d10_1.q1(ents)) {
+    if (!$this.e10_1.q1(ents)) {
       // Inline function 'kotlin.collections.plusAssign' call
-      var this_0 = $this.d10_1;
+      var this_0 = $this.e10_1;
       addAll(this_0, ents);
-      $this.d18();
+      $this.e18();
     }
     return ok;
   }
   function idleCheck($this) {
-    Platform_getInstance().si($this.e10_1);
+    Platform_getInstance().si($this.f10_1);
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var this_0 = idleRules($this);
@@ -23338,15 +23339,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var rules = destination;
     if (rules.l())
       return Unit_instance;
-    var idleMs = Platform_getInstance().uf_1().i2($this.a10_1);
-    var tmp0_safe_receiver = $this.b10_1;
+    var idleMs = Platform_getInstance().uf_1().i2($this.b10_1);
+    var tmp0_safe_receiver = $this.c10_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (!holds_0($this, tmp0_safe_receiver)) {
-        $this.b10_1 = null;
+        $this.c10_1 = null;
         var tmp$ret$4;
         $l$block: {
           // Inline function 'kotlin.collections.lastOrNull' call
@@ -23380,7 +23381,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           tmp = tmp_0;
         }
         var tmp2_elvis_lhs = tmp;
-        $this.fp(tmp2_elvis_lhs == null ? $this.c10_1 : tmp2_elvis_lhs);
+        $this.gp(tmp2_elvis_lhs == null ? $this.d10_1 : tmp2_elvis_lhs);
       }
     }
     var tmp$ret$10;
@@ -23398,29 +23399,29 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp$ret$10 = null;
     }
     var due = tmp$ret$10;
-    if (!(due == null) && !(due === $this.b10_1)) {
+    if (!(due == null) && !(due === $this.c10_1)) {
       var page = due.mf('page');
       var tmp_1;
       // Inline function 'kotlin.text.isNotEmpty' call
       if (charSequenceLength(page) > 0) {
-        tmp_1 = !(page === $this.zy_1);
+        tmp_1 = !(page === $this.az_1);
       } else {
         tmp_1 = false;
       }
       if (tmp_1) {
-        if ($this.b10_1 == null)
-          $this.c10_1 = $this.zy_1;
+        if ($this.c10_1 == null)
+          $this.d10_1 = $this.az_1;
         $l$loop: while (true) {
-          var tmp1_safe_receiver = lastOrNull($this.az_1);
-          if (!((tmp1_safe_receiver == null ? null : tmp1_safe_receiver.lx_1) === true)) {
+          var tmp1_safe_receiver = lastOrNull($this.bz_1);
+          if (!((tmp1_safe_receiver == null ? null : tmp1_safe_receiver.mx_1) === true)) {
             break $l$loop;
           }
-          $this.sq();
+          $this.tq();
         }
-        $this.fp(page);
+        $this.gp(page);
       }
       if (due.jh('when'))
-        $this.b10_1 = due;
+        $this.c10_1 = due;
     }
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.map' call
@@ -23487,19 +23488,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_4 = Platform_getInstance();
       // Inline function 'kotlin.Long.plus' call
       var tmp$ret$21 = wait.h2(toLong(50));
-      tmp_4.eg(tmp$ret$21, $this.e10_1);
+      tmp_4.eg(tmp$ret$21, $this.f10_1);
     }
   }
   function touched($this) {
-    $this.a10_1 = Platform_getInstance().uf_1();
-    if (!($this.b10_1 == null))
-      $this.b10_1 = null;
+    $this.b10_1 = Platform_getInstance().uf_1();
+    if (!($this.c10_1 == null))
+      $this.c10_1 = null;
     idleCheck($this);
   }
   function hitSlider($this, n, x, y) {
     if (!n.nn_1 || x < n.fn_1 || y < n.gn_1 || x > n.fn_1 + n.hn_1 || y > n.gn_1 + n.in_1)
       return null;
-    if (n.ym_1 === 'slider' || (n.ym_1 === 'chart' && Charts_getInstance().vs(n)))
+    if (n.ym_1 === 'slider' || (n.ym_1 === 'chart' && Charts_getInstance().ws(n)))
       return n;
     var _iterator__ex2g4s = asReversed_0(n.an_1).g();
     while (_iterator__ex2g4s.h()) {
@@ -23530,10 +23531,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
         return tmp0_safe_receiver;
       }
     }
-    return n.jh('scroll') && n.jv('scroll', false) && Scrolls_getInstance().n18(n) > 0 ? n : null;
+    return n.jh('scroll') && n.kv('scroll', false) && Scrolls_getInstance().o18(n) > 0 ? n : null;
   }
   function fling($this) {
-    var tmp0_elvis_lhs = $this.j10_1;
+    var tmp0_elvis_lhs = $this.k10_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -23542,40 +23543,40 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var s = tmp;
     var tmp_0;
-    if ($this.k10_1) {
+    if ($this.l10_1) {
       tmp_0 = true;
     } else {
       // Inline function 'kotlin.math.abs' call
-      var x = $this.o10_1;
+      var x = $this.p10_1;
       tmp_0 = Math.abs(x) < 0.05;
     }
     if (tmp_0)
       return Unit_instance;
-    if (Scrolls_getInstance().o18(s, $this.o10_1 * 16.0) === 0.0) {
-      $this.o10_1 = 0.0;
+    if (Scrolls_getInstance().p18(s, $this.p10_1 * 16.0) === 0.0) {
+      $this.p10_1 = 0.0;
       return Unit_instance;
     }
-    $this.o10_1 = $this.o10_1 * 0.95;
-    $this.p18(s);
+    $this.p10_1 = $this.p10_1 * 0.95;
+    $this.q18(s);
     var tmp_1 = new Long(0, 0);
-    $this.xy_1.e18(tmp_1, ScreenCore$fling$lambda($this));
+    $this.yy_1.f18(tmp_1, ScreenCore$fling$lambda($this));
   }
   function release($this, fired) {
-    $this.g10_1 = fired;
-    var n = $this.bz_1;
-    $this.bz_1 = null;
-    if (!(n == null) && !(Render_getInstance().t17(n) === 'none')) {
-      $this.p18(n);
+    $this.h10_1 = fired;
+    var n = $this.cz_1;
+    $this.cz_1 = null;
+    if (!(n == null) && !(Render_getInstance().u17(n) === 'none')) {
+      $this.q18(n);
     }
   }
   function sam$io_baldwin_pane_Runnable$0_17(function_0) {
-    this.q18_1 = function_0;
+    this.r18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_17).ng = function () {
-    return this.q18_1();
+    return this.r18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_17).s2 = function () {
-    return this.q18_1;
+    return this.r18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_17).equals = function (other) {
     var tmp;
@@ -23596,13 +23597,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_18(function_0) {
-    this.r18_1 = function_0;
+    this.s18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_18).ng = function () {
-    return this.r18_1();
+    return this.s18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_18).s2 = function () {
-    return this.r18_1;
+    return this.s18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_18).equals = function (other) {
     var tmp;
@@ -23623,13 +23624,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_19(function_0) {
-    this.s18_1 = function_0;
+    this.t18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_19).ng = function () {
-    return this.s18_1();
+    return this.t18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_19).s2 = function () {
-    return this.s18_1;
+    return this.t18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_19).equals = function (other) {
     var tmp;
@@ -23650,13 +23651,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_20(function_0) {
-    this.t18_1 = function_0;
+    this.u18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_20).ng = function () {
-    return this.t18_1();
+    return this.u18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_20).s2 = function () {
-    return this.t18_1;
+    return this.u18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_20).equals = function (other) {
     var tmp;
@@ -23677,13 +23678,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_21(function_0) {
-    this.u18_1 = function_0;
+    this.v18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_21).ng = function () {
-    return this.u18_1();
+    return this.v18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_21).s2 = function () {
-    return this.u18_1;
+    return this.v18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_21).equals = function (other) {
     var tmp;
@@ -23704,13 +23705,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_22(function_0) {
-    this.v18_1 = function_0;
+    this.w18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_22).ng = function () {
-    return this.v18_1();
+    return this.w18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_22).s2 = function () {
-    return this.v18_1;
+    return this.w18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_22).equals = function (other) {
     var tmp;
@@ -23731,13 +23732,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_23(function_0) {
-    this.w18_1 = function_0;
+    this.x18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_23).ng = function () {
-    return this.w18_1();
+    return this.x18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_23).s2 = function () {
-    return this.w18_1;
+    return this.x18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_23).equals = function (other) {
     var tmp;
@@ -23758,13 +23759,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_24(function_0) {
-    this.x18_1 = function_0;
+    this.y18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_24).ng = function () {
-    return this.x18_1();
+    return this.y18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_24).s2 = function () {
-    return this.x18_1;
+    return this.y18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_24).equals = function (other) {
     var tmp;
@@ -23785,13 +23786,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_25(function_0) {
-    this.y18_1 = function_0;
+    this.z18_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_25).ng = function () {
-    return this.y18_1();
+    return this.z18_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_25).s2 = function () {
-    return this.y18_1;
+    return this.z18_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_25).equals = function (other) {
     var tmp;
@@ -23812,13 +23813,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_26(function_0) {
-    this.z18_1 = function_0;
+    this.a19_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_26).ng = function () {
-    return this.z18_1();
+    return this.a19_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_26).s2 = function () {
-    return this.z18_1;
+    return this.a19_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_26).equals = function (other) {
     var tmp;
@@ -23839,13 +23840,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return hashCode(this.s2());
   };
   function sam$io_baldwin_pane_Runnable$0_27(function_0) {
-    this.a19_1 = function_0;
+    this.b19_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_27).ng = function () {
-    return this.a19_1();
+    return this.b19_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_27).s2 = function () {
-    return this.a19_1;
+    return this.b19_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_27).equals = function (other) {
     var tmp;
@@ -23868,7 +23869,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function evalXf$f(n, sc, k, def) {
     var tmp;
     if (n.zm_1.jh(k)) {
-      var tmp0_safe_receiver = n.wx(k, sc);
+      var tmp0_safe_receiver = n.xx(k, sc);
       var tmp_0;
       if (tmp0_safe_receiver == null) {
         tmp_0 = null;
@@ -23876,7 +23877,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.ml.ScreenCore.evalXf.f.<anonymous>' call
-        tmp_0 = Expr_getInstance().lp(tmp0_safe_receiver);
+        tmp_0 = Expr_getInstance().mp(tmp0_safe_receiver);
       }
       var tmp1_safe_receiver = tmp_0;
       var tmp_1;
@@ -23904,26 +23905,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function ScreenCore$lambda(this$0) {
     return function (changed) {
       queue(this$0, changed);
-      Data_getInstance().ft(changed);
+      Data_getInstance().gt(changed);
       return Unit_instance;
     };
   }
   function ScreenCore$lambda_0(this$0) {
     return function (_unused_var__etf5q3, name) {
-      this$0.rq(name + " hasn't responded \u2014 showing its real state");
+      this$0.sq(name + " hasn't responded \u2014 showing its real state");
       return Unit_instance;
     };
   }
   function ScreenCore$lambda$lambda$lambda(this$0) {
     return function () {
       resolveWatches(this$0);
-      this$0.b19(true);
+      this$0.c19(true);
       return Unit_instance;
     };
   }
   function ScreenCore$lambda$lambda(this$0) {
     return function () {
-      Data_getInstance().ht();
+      Data_getInstance().it();
       var tmp = Ha_getInstance();
       tmp.li(ScreenCore$lambda$lambda$lambda(this$0));
       return Unit_instance;
@@ -23970,7 +23971,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function ScreenCore$popup$lambda(this$0, $layer, $id) {
     return function () {
       var tmp;
-      if (this$0.az_1.q($layer)) {
+      if (this$0.bz_1.q($layer)) {
         this$0.tn($id);
         tmp = Unit_instance;
       }
@@ -23979,7 +23980,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$close$lambda(this$0) {
     return function () {
-      this$0.c19();
+      this$0.d19();
       return Unit_instance;
     };
   }
@@ -23987,7 +23988,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return function (n) {
       var tmp;
       if (n.jh('ambient')) {
-        this$0.kz_1.f(n);
+        this$0.lz_1.f(n);
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -23995,25 +23996,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$removeLayer$lambda(this$0) {
     return function (n) {
-      this$0.kz_1.z1(n);
+      this$0.lz_1.z1(n);
       return Unit_instance;
     };
   }
   function ScreenCore$ambientTick$1(this$0) {
-    this.d19_1 = this$0;
+    this.e19_1 = this$0;
   }
   protoOf(ScreenCore$ambientTick$1).ng = function () {
-    if (this.d19_1.kz_1.l())
+    if (this.e19_1.lz_1.l())
       return Unit_instance;
-    if (this.d19_1.fz_1) {
-      var prev = Deps_instance.es(null);
+    if (this.e19_1.gz_1) {
+      var prev = Deps_instance.fs(null);
       try {
-        var _iterator__ex2g4s = toList_0(this.d19_1.kz_1).g();
+        var _iterator__ex2g4s = toList_0(this.e19_1.lz_1).g();
         while (_iterator__ex2g4s.h()) {
           var n = _iterator__ex2g4s.i();
           var tmp;
-          if (n.vx() && n.hn_1 > 0) {
-            var tmp0_safe_receiver = layerOf(this.d19_1, n);
+          if (n.wx() && n.hn_1 > 0) {
+            var tmp0_safe_receiver = layerOf(this.e19_1, n);
             var tmp_0;
             if (tmp0_safe_receiver == null) {
               tmp_0 = null;
@@ -24021,18 +24022,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'io.baldwin.pane.ml.<no name provided>.run.<anonymous>' call
-              tmp_0 = this.d19_1.h18(tmp0_safe_receiver);
+              tmp_0 = this.e19_1.i18(tmp0_safe_receiver);
             }
             tmp = !(tmp_0 === true);
           } else {
             tmp = false;
           }
           if (tmp) {
-            this.d19_1.xy_1.f19(Actions_getInstance().kp(Values_getInstance().hp(n.zm_1.nh('ambient'), n.rn())), this.d19_1.e19(n));
+            this.e19_1.yy_1.g19(Actions_getInstance().lp(Values_getInstance().ip(n.zm_1.nh('ambient'), n.rn())), this.e19_1.f19(n));
           }
         }
       }finally {
-        Deps_instance.es(prev);
+        Deps_instance.fs(prev);
       }
     }
     Platform_getInstance().eg(new Long(1000, 0), this);
@@ -24049,7 +24050,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$relayout$lambda(this$0) {
     return function () {
-      this$0.c19();
+      this$0.d19();
       return Unit_instance;
     };
   }
@@ -24064,16 +24065,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp;
       if (!(it === $n) && !(it.ln_1 == null)) {
         $nested._v = true;
-        this$0.xy_1.k18(ensureNotNull(it.ln_1));
+        this$0.yy_1.l18(ensureNotNull(it.ln_1));
         tmp = Unit_instance;
       }
-      this$0.xy_1.g19(it);
+      this$0.yy_1.h19(it);
       return Unit_instance;
     };
   }
   function ScreenCore$flush$lambda_0(this$0) {
     return function () {
-      this$0.c19();
+      this$0.d19();
       return Unit_instance;
     };
   }
@@ -24091,24 +24092,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$depsGrew$lambda(this$0) {
     return function () {
-      this$0.vz_1 = false;
-      this$0.c19();
+      this$0.wz_1 = false;
+      this$0.d19();
       return Unit_instance;
     };
   }
   function ScreenCore$syncSubscription$r$1(this$0, $t) {
-    this.h19_1 = this$0;
-    this.i19_1 = $t;
+    this.i19_1 = this$0;
+    this.j19_1 = $t;
   }
   protoOf(ScreenCore$syncSubscription$r$1).ng = function () {
-    queue(this.h19_1, setOf('@tick:' + this.i19_1.toString()));
+    queue(this.i19_1, setOf('@tick:' + this.j19_1.toString()));
     var tmp = Platform_getInstance();
     // Inline function 'kotlin.Long.plus' call
     // Inline function 'kotlin.Long.times' call
-    var tmp_0 = this.i19_1.j2(toLong(1000));
+    var tmp_0 = this.j19_1.j2(toLong(1000));
     var tmp_1 = wallClock();
     // Inline function 'kotlin.Long.times' call
-    var tmp$ret$1 = this.i19_1.j2(toLong(1000));
+    var tmp$ret$1 = this.j19_1.j2(toLong(1000));
     var tmp$ret$2 = tmp_0.i2(tmp_1.l2(tmp$ret$1)).h2(toLong(20));
     tmp.eg(tmp$ret$2, this);
   };
@@ -24118,7 +24119,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$0;
       $l$block_2: {
         // Inline function 'kotlin.collections.any' call
-        var this_0 = this$0.az_1;
+        var this_0 = this$0.bz_1;
         var tmp_0;
         if (isInterface(this_0, Collection)) {
           tmp_0 = this_0.l();
@@ -24136,7 +24137,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           var tmp$ret$1;
           $l$block_1: {
             // Inline function 'kotlin.collections.any' call
-            var this_1 = element.mx_1;
+            var this_1 = element.nx_1;
             var tmp_1;
             if (isInterface(this_1, Collection)) {
               tmp_1 = this_1.l();
@@ -24151,7 +24152,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
             while (tmp0_iterator_0.h()) {
               var element_0 = tmp0_iterator_0.i();
               // Inline function 'io.baldwin.pane.ml.ScreenCore.scheduleSecond.<anonymous>.<anonymous>.<anonymous>' call
-              if (element_0.cw_1.q('@second')) {
+              if (element_0.dw_1.q('@second')) {
                 tmp$ret$1 = true;
                 break $l$block_1;
               }
@@ -24188,14 +24189,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$holdRunnable$lambda(this$0) {
     return function () {
-      var tmp0_safe_receiver = this$0.bz_1;
+      var tmp0_safe_receiver = this$0.cz_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
         if (tmp0_safe_receiver.jh('hold')) {
-          Actions_getInstance().qq(tmp0_safe_receiver.zm_1.ca('hold'), tmp0_safe_receiver, this$0);
+          Actions_getInstance().rq(tmp0_safe_receiver.zm_1.ca('hold'), tmp0_safe_receiver, this$0);
           release(this$0, true);
         }
       }
@@ -24210,13 +24211,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$touchUp$lambda(this$0, $s) {
     return function () {
-      this$0.p18($s);
+      this$0.q18($s);
       return Unit_instance;
     };
   }
   function ScreenCore$touchUp$lambda_0(this$0, $s) {
     return function () {
-      this$0.p18($s);
+      this$0.q18($s);
       return Unit_instance;
     };
   }
@@ -24228,12 +24229,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function ScreenCore$nodes$lambda($q, $a) {
     return function (n) {
-      var t = n.ym_1 === 'text' ? n.ov('text') : null;
+      var t = n.ym_1 === 'text' ? n.pv('text') : null;
       var tmp;
       if (!(t == null) && contains_4(t, $q)) {
         var tmp_0 = (new JSONObject()).nf('text', t).nf('x', n.fn_1).nf('y', n.gn_1).nf('w', n.hn_1).nf('h', n.in_1);
         var tmp0_safe_receiver = n.mn_1;
-        var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.rv();
+        var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.sv();
         var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver;
         var tmp_1 = tmp_0.nf('measured', tmp2_elvis_lhs == null ? -1.0 : tmp2_elvis_lhs);
         var tmp3_safe_receiver = n.mn_1;
@@ -24249,19 +24250,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     };
   }
   function ScreenCore(host) {
-    this.xy_1 = host;
-    this.yy_1 = null;
+    this.yy_1 = host;
     this.zy_1 = null;
+    this.az_1 = null;
     var tmp = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp.az_1 = ArrayList_init_$Create$();
-    this.bz_1 = null;
-    this.cz_1 = new TextStyle(-1973791, 14.0, 400, 'sans-serif', 'start');
-    this.dz_1 = 0;
+    tmp.bz_1 = ArrayList_init_$Create$();
+    this.cz_1 = null;
+    this.dz_1 = new TextStyle(-1973791, 14.0, 400, 'sans-serif', 'start');
     this.ez_1 = 0;
-    this.fz_1 = true;
-    this.gz_1 = HashSet_init_$Create$();
-    this.hz_1 = false;
+    this.fz_1 = 0;
+    this.gz_1 = true;
+    this.hz_1 = HashSet_init_$Create$();
+    this.iz_1 = false;
     var tmp_0 = Ha_getInstance();
     tmp_0.uh(ScreenCore$lambda(this));
     var tmp_1 = Ha_getInstance();
@@ -24269,91 +24270,91 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_2 = Ha_getInstance();
     tmp_2.vh(ScreenCore$lambda_1(this));
     var tmp_3 = Data_getInstance();
-    tmp_3.hq_1 = ScreenCore$lambda_2(this);
+    tmp_3.iq_1 = ScreenCore$lambda_2(this);
     var tmp_4 = Ui_getInstance();
-    tmp_4.dp_1 = ScreenCore$lambda_3(this);
+    tmp_4.ep_1 = ScreenCore$lambda_3(this);
     var tmp_5 = States_getInstance();
-    tmp_5.yo_1 = ScreenCore$lambda_4(this);
+    tmp_5.zo_1 = ScreenCore$lambda_4(this);
     var tmp_6 = ImgStatus_getInstance();
-    tmp_6.or_1 = ScreenCore$lambda_5(this);
+    tmp_6.pr_1 = ScreenCore$lambda_5(this);
     var tmp_7 = Icons_getInstance();
-    tmp_7.hv_1 = ScreenCore$lambda_6(this);
+    tmp_7.iv_1 = ScreenCore$lambda_6(this);
     scheduleMinute(this);
     scheduleSecond(this);
-    this.iz_1 = null;
-    this.jz_1 = HashSet_init_$Create$();
-    this.kz_1 = ArrayList_init_$Create$();
+    this.jz_1 = null;
+    this.kz_1 = HashSet_init_$Create$();
+    this.lz_1 = ArrayList_init_$Create$();
     var tmp_8 = this;
-    tmp_8.lz_1 = new ScreenCore$ambientTick$1(this);
-    this.mz_1 = emptySet();
+    tmp_8.mz_1 = new ScreenCore$ambientTick$1(this);
     this.nz_1 = emptySet();
     this.oz_1 = emptySet();
-    this.pz_1 = HashMap_init_$Create$();
-    this.qz_1 = false;
-    this.rz_1 = new Long(0, 0);
+    this.pz_1 = emptySet();
+    this.qz_1 = HashMap_init_$Create$();
+    this.rz_1 = false;
     this.sz_1 = new Long(0, 0);
     this.tz_1 = new Long(0, 0);
-    this.uz_1 = null;
-    this.vz_1 = false;
-    this.wz_1 = emptyList();
-    this.xz_1 = null;
-    this.yz_1 = 0.0;
-    this.zz_1 = null;
-    this.a10_1 = new Long(0, 0);
-    this.b10_1 = null;
+    this.uz_1 = new Long(0, 0);
+    this.vz_1 = null;
+    this.wz_1 = false;
+    this.xz_1 = emptyList();
+    this.yz_1 = null;
+    this.zz_1 = 0.0;
+    this.a10_1 = null;
+    this.b10_1 = new Long(0, 0);
     this.c10_1 = null;
-    this.d10_1 = HashSet_init_$Create$();
+    this.d10_1 = null;
+    this.e10_1 = HashSet_init_$Create$();
     var tmp_9 = this;
     var tmp_10 = ScreenCore$idleRunnable$lambda(this);
-    tmp_9.e10_1 = new sam$io_baldwin_pane_Runnable$0_25(tmp_10);
+    tmp_9.f10_1 = new sam$io_baldwin_pane_Runnable$0_25(tmp_10);
     var tmp_11 = this;
     var tmp_12 = ScreenCore$holdRunnable$lambda(this);
-    tmp_11.f10_1 = new sam$io_baldwin_pane_Runnable$0_26(tmp_12);
-    this.g10_1 = false;
-    this.h10_1 = null;
+    tmp_11.g10_1 = new sam$io_baldwin_pane_Runnable$0_26(tmp_12);
+    this.h10_1 = false;
     this.i10_1 = null;
     this.j10_1 = null;
-    this.k10_1 = false;
-    this.l10_1 = 0.0;
+    this.k10_1 = null;
+    this.l10_1 = false;
     this.m10_1 = 0.0;
-    this.n10_1 = new Long(0, 0);
-    this.o10_1 = 0.0;
+    this.n10_1 = 0.0;
+    this.o10_1 = new Long(0, 0);
+    this.p10_1 = 0.0;
   }
-  protoOf(ScreenCore).g18 = function () {
+  protoOf(ScreenCore).h18 = function () {
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.flatMapTo' call
-    var this_0 = this.az_1;
+    var this_0 = this.bz_1;
     var destination = ArrayList_init_$Create$();
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.<get-regions>.<anonymous>' call
-      var list = element.mx_1;
+      var list = element.nx_1;
       addAll(destination, list);
     }
     return destination;
   };
-  protoOf(ScreenCore).j19 = function (v) {
-    if (!(this.fz_1 === v)) {
-      this.fz_1 = v;
-      this.xy_1.z17();
+  protoOf(ScreenCore).k19 = function (v) {
+    if (!(this.gz_1 === v)) {
+      this.gz_1 = v;
+      this.yy_1.a18();
       if (v) {
-        this.c19();
+        this.d19();
       }
     }
   };
-  protoOf(ScreenCore).gt = function (keys) {
+  protoOf(ScreenCore).ht = function (keys) {
     return queue(this, keys);
   };
-  protoOf(ScreenCore).k19 = function (d, page) {
-    apply(this, this.dz_1 > 0 ? d.hx(d.gx()) : d);
-    this.fp(page);
-    if (this.a10_1.equals(new Long(0, 0)))
-      this.a10_1 = Platform_getInstance().uf_1();
+  protoOf(ScreenCore).l19 = function (d, page) {
+    apply(this, this.ez_1 > 0 ? d.ix(d.hx()) : d);
+    this.gp(page);
+    if (this.b10_1.equals(new Long(0, 0)))
+      this.b10_1 = Platform_getInstance().uf_1();
     idleCheck(this);
   };
-  protoOf(ScreenCore).fp = function (page) {
-    var tmp0_elvis_lhs = this.yy_1;
+  protoOf(ScreenCore).gp = function (page) {
+    var tmp0_elvis_lhs = this.zy_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -24361,13 +24362,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var d = tmp;
-    if (this.dz_1 === 0) {
-      this.iz_1 = page;
-      this.zy_1 = page;
+    if (this.ez_1 === 0) {
+      this.jz_1 = page;
+      this.az_1 = page;
       return Unit_instance;
     }
     var t0 = Platform_getInstance().uf_1();
-    var tmp1_elvis_lhs = d.ix(page);
+    var tmp1_elvis_lhs = d.jx(page);
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
       return Unit_instance;
@@ -24380,7 +24381,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = d.ww_1.g();
+      var tmp0_iterator = d.xw_1.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.show.<anonymous>' call
@@ -24395,22 +24396,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.mb_1;
     var tmp_2;
     if (tmp3_elvis_lhs == null) {
-      var tmp4_safe_receiver = firstOrNull(d.ww_1);
+      var tmp4_safe_receiver = firstOrNull(d.xw_1);
       tmp_2 = tmp4_safe_receiver == null ? null : tmp4_safe_receiver.mb_1;
     } else {
       tmp_2 = tmp3_elvis_lhs;
     }
-    tmp_1.zy_1 = tmp_2;
-    Ui_getInstance().bp_1 = this.zy_1;
+    tmp_1.az_1 = tmp_2;
+    Ui_getInstance().cp_1 = this.az_1;
     var tmp_3 = Photos_getInstance();
     var tmp$ret$3;
     $l$block_0: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator_0 = d.ww_1.g();
+      var tmp0_iterator_0 = d.xw_1.g();
       while (tmp0_iterator_0.h()) {
         var element_0 = tmp0_iterator_0.i();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.show.<anonymous>' call
-        if (element_0.mb_1 === this.zy_1) {
+        if (element_0.mb_1 === this.az_1) {
           tmp$ret$3 = element_0;
           break $l$block_0;
         }
@@ -24419,29 +24420,29 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp5_safe_receiver = tmp$ret$3;
     var tmp6_safe_receiver = tmp5_safe_receiver == null ? null : tmp5_safe_receiver.nb_1;
-    tmp_3.m16((tmp6_safe_receiver == null ? null : tmp6_safe_receiver.th('photos')) === true);
+    tmp_3.n16((tmp6_safe_receiver == null ? null : tmp6_safe_receiver.th('photos')) === true);
     $l$loop: while (true) {
       // Inline function 'kotlin.collections.isNotEmpty' call
-      if (!!this.az_1.l()) {
+      if (!!this.bz_1.l()) {
         break $l$loop;
       }
-      removeLayer(this, last(this.az_1));
+      removeLayer(this, last(this.bz_1));
     }
-    addLayer(this, new Layer(this.zy_1, r, false));
+    addLayer(this, new Layer(this.az_1, r, false));
     var t2 = Platform_getInstance().uf_1();
-    if (this.dz_1 > 0) {
-      this.l18();
+    if (this.ez_1 > 0) {
+      this.m18();
     }
     queue(this, setOf('@page'));
-    PaneLink_getInstance().w10();
+    PaneLink_getInstance().x10();
     var t3 = Platform_getInstance().uf_1();
-    Platform_getInstance().sf_1("page '" + this.zy_1 + "': " + this.g18().j() + ' regions, built in ' + t3.i2(t0).toString() + ' ms (tree ' + t1.i2(t0).toString() + ', views ' + t2.i2(t1).toString() + ', layout ' + t3.i2(t2).toString() + ')');
+    Platform_getInstance().sf_1("page '" + this.az_1 + "': " + this.h18().j() + ' regions, built in ' + t3.i2(t0).toString() + ' ms (tree ' + t1.i2(t0).toString() + ', views ' + t2.i2(t1).toString() + ', layout ' + t3.i2(t2).toString() + ')');
   };
-  protoOf(ScreenCore).wo = function (name, args) {
-    return this.l19(name, args, null);
+  protoOf(ScreenCore).xo = function (name, args) {
+    return this.m19(name, args, null);
   };
-  protoOf(ScreenCore).l19 = function (id, args, builtIn) {
-    var tmp0_elvis_lhs = this.yy_1;
+  protoOf(ScreenCore).m19 = function (id, args, builtIn) {
+    var tmp0_elvis_lhs = this.zy_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -24449,7 +24450,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var d = tmp;
-    var tmp2_elvis_lhs = builtIn == null ? d.sw_1.yg(id) : builtIn;
+    var tmp2_elvis_lhs = builtIn == null ? d.tw_1.yg(id) : builtIn;
     var tmp_0;
     if (tmp2_elvis_lhs == null) {
       return Platform_getInstance().sf_1("unknown popup '" + id + "'");
@@ -24460,11 +24461,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var tmp0_iterator = this.az_1.g();
+      var tmp0_iterator = this.bz_1.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.popup.<anonymous>' call
-        if (element.jx_1 === id && element.lx_1) {
+        if (element.kx_1 === id && element.mx_1) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -24479,11 +24480,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       removeLayer(this, tmp3_safe_receiver);
     }
-    var root = d.yw(JSONObject_init_$Create$(def.toString()), new Scope(mapOf(to('args', args)), d.xw_1), null);
+    var root = d.zw(JSONObject_init_$Create$(def.toString()), new Scope(mapOf(to('args', args)), d.yw_1), null);
     var layer = new Layer(id, root, true);
     addLayer(this, layer);
-    if (this.dz_1 > 0) {
-      this.l18();
+    if (this.ez_1 > 0) {
+      this.m18();
     }
     // Inline function 'kotlin.takeIf' call
     var this_0 = def.hh('timeout', 0.0);
@@ -24508,8 +24509,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     Platform_getInstance().tf_1('popups', new Long(1, 0));
   };
-  protoOf(ScreenCore).lq = function (text, undo) {
-    var tmp0_elvis_lhs = this.yy_1;
+  protoOf(ScreenCore).mq = function (text, undo) {
+    var tmp0_elvis_lhs = this.zy_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -24517,12 +24518,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp0_elvis_lhs;
     }
     var d = tmp;
-    if (d.sw_1.jh('toast'))
-      return this.wo('toast', undo == null ? text : mapOf_0([to('text', text), to('undo', undo)]));
-    this.l19('toast', text, JSONObject_init_$Create$('{"type":"box","place":"bottom","dim":false,"modal":false,"timeout":3.5,"bg":"#323232","radius":10,\n            "pad":[12,20],"children":[{"type":"text","text":"=args","fg":"#ffffff","size":15}]}'));
+    if (d.tw_1.jh('toast'))
+      return this.xo('toast', undo == null ? text : mapOf_0([to('text', text), to('undo', undo)]));
+    this.m19('toast', text, JSONObject_init_$Create$('{"type":"box","place":"bottom","dim":false,"modal":false,"timeout":3.5,"bg":"#323232","radius":10,\n            "pad":[12,20],"children":[{"type":"text","text":"=args","fg":"#ffffff","size":15}]}'));
   };
-  protoOf(ScreenCore).vp = function (text, then) {
-    var tmp0_elvis_lhs = this.yy_1;
+  protoOf(ScreenCore).wp = function (text, then) {
+    var tmp0_elvis_lhs = this.zy_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -24531,9 +24532,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var d = tmp;
     var args = mapOf_0([to('text', text), to('then', then)]);
-    if (d.sw_1.jh('confirm'))
-      return this.wo('confirm', args);
-    this.l19('confirm', args, JSONObject_init_$Create$('{"type":"box","bg":"#1c1c1c","radius":24,"w":480,"pad":[16,24,24,24],"gap":12,"children":[\n            {"type":"text","text":"Confirm","size":20},\n            {"type":"text","text":"=args.text","size":16,"pad":[8,0,12,0]},\n            {"type":"box","dir":"row","gap":10,"children":[\n              {"type":"box","grow":1,"basis":0,"h":48,"radius":12,"bg":"rgba(111,111,111,0.25)","align":"center","justify":"center","tap":{"close":true},\n               "children":[{"type":"text","text":"Cancel","size":15}]},\n              {"type":"box","grow":1,"basis":0,"h":48,"radius":12,"bg":"#03a9f4","align":"center","justify":"center","tap":[{"close":true},{"run":"=args.then"}],\n               "children":[{"type":"text","text":"OK","size":15,"fg":"#ffffff"}]}]}]}'));
+    if (d.tw_1.jh('confirm'))
+      return this.xo('confirm', args);
+    this.m19('confirm', args, JSONObject_init_$Create$('{"type":"box","bg":"#1c1c1c","radius":24,"w":480,"pad":[16,24,24,24],"gap":12,"children":[\n            {"type":"text","text":"Confirm","size":20},\n            {"type":"text","text":"=args.text","size":16,"pad":[8,0,12,0]},\n            {"type":"box","dir":"row","gap":10,"children":[\n              {"type":"box","grow":1,"basis":0,"h":48,"radius":12,"bg":"rgba(111,111,111,0.25)","align":"center","justify":"center","tap":{"close":true},\n               "children":[{"type":"text","text":"Cancel","size":15}]},\n              {"type":"box","grow":1,"basis":0,"h":48,"radius":12,"bg":"#03a9f4","align":"center","justify":"center","tap":[{"close":true},{"run":"=args.then"}],\n               "children":[{"type":"text","text":"OK","size":15,"fg":"#ffffff"}]}]}]}'));
   };
   protoOf(ScreenCore).tn = function (name) {
     var tmp;
@@ -24541,12 +24542,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$1;
       $l$block: {
         // Inline function 'kotlin.collections.lastOrNull' call
-        var this_0 = this.az_1;
+        var this_0 = this.bz_1;
         var iterator = this_0.m(this_0.j());
         while (iterator.x3()) {
           var element = iterator.z3();
           // Inline function 'io.baldwin.pane.ml.ScreenCore.close.<anonymous>' call
-          if (element.lx_1) {
+          if (element.mx_1) {
             tmp$ret$1 = element;
             break $l$block;
           }
@@ -24558,11 +24559,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp$ret$3;
       $l$block_0: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var tmp0_iterator = this.az_1.g();
+        var tmp0_iterator = this.bz_1.g();
         while (tmp0_iterator.h()) {
           var element_0 = tmp0_iterator.i();
           // Inline function 'io.baldwin.pane.ml.ScreenCore.close.<anonymous>' call
-          if (element_0.lx_1 && element_0.jx_1 == name) {
+          if (element_0.mx_1 && element_0.kx_1 == name) {
             tmp$ret$3 = element_0;
             break $l$block_0;
           }
@@ -24584,15 +24585,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_2 = ScreenCore$close$lambda(this);
     tmp_1.fg(new sam$io_baldwin_pane_Runnable$0_19(tmp_2));
   };
-  protoOf(ScreenCore).h18 = function (l) {
+  protoOf(ScreenCore).i18 = function (l) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.indexOfLast' call
-      var this_0 = this.az_1;
+      var this_0 = this.bz_1;
       var iterator = this_0.m(this_0.j());
       while (iterator.x3()) {
         // Inline function 'io.baldwin.pane.ml.ScreenCore.frozen.<anonymous>' call
-        if (iterator.z3().px_1) {
+        if (iterator.z3().qx_1) {
           tmp$ret$1 = iterator.y3();
           break $l$block;
         }
@@ -24602,16 +24603,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var i = tmp$ret$1;
     var tmp;
     if (i > 0) {
-      var containsArg = this.az_1.r(l);
+      var containsArg = this.bz_1.r(l);
       tmp = 0 <= containsArg ? containsArg < i : false;
     } else {
       tmp = false;
     }
     return tmp;
   };
-  protoOf(ScreenCore).p10 = function (a) {
-    var tmp0_safe_receiver = lastOrNull(this.az_1);
-    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.kx_1;
+  protoOf(ScreenCore).q10 = function (a) {
+    var tmp0_safe_receiver = lastOrNull(this.bz_1);
+    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.lx_1;
     var tmp;
     if (tmp1_elvis_lhs == null) {
       return Unit_instance;
@@ -24619,24 +24620,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp1_elvis_lhs;
     }
     var root = tmp;
-    Actions_getInstance().qq(a, root, this);
+    Actions_getInstance().rq(a, root, this);
   };
-  protoOf(ScreenCore).e19 = function (n) {
+  protoOf(ScreenCore).f19 = function (n) {
     return new RectF(n.fn_1, n.gn_1, n.fn_1 + n.hn_1, n.gn_1 + n.in_1);
   };
-  protoOf(ScreenCore).m19 = function (id) {
-    var _iterator__ex2g4s = asReversed(this.az_1).g();
+  protoOf(ScreenCore).n19 = function (id) {
+    var _iterator__ex2g4s = asReversed(this.bz_1).g();
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
       var f = {_v: null};
-      l.kx_1.yv(ScreenCore$findNode$lambda(f, id));
+      l.lx_1.zv(ScreenCore$findNode$lambda(f, id));
       if (!(f._v == null))
         return f._v;
     }
     return null;
   };
-  protoOf(ScreenCore).wp = function (spec, node) {
-    var tmp0_elvis_lhs = Actions_getInstance().kp(spec);
+  protoOf(ScreenCore).xp = function (spec, node) {
+    var tmp0_elvis_lhs = Actions_getInstance().lp(spec);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -24662,7 +24663,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     } else {
       // Inline function 'kotlin.text.isNotEmpty' call
       if (charSequenceLength(at) > 0) {
-        var tmp4_safe_receiver = this.m19(at);
+        var tmp4_safe_receiver = this.n19(at);
         var tmp_2;
         if (tmp4_safe_receiver == null) {
           tmp_2 = null;
@@ -24670,67 +24671,67 @@ if (typeof String.prototype.startsWith === 'undefined') {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
           // Inline function 'io.baldwin.pane.ml.ScreenCore.fx.<anonymous>' call
-          tmp_2 = this.e19(tmp4_safe_receiver);
+          tmp_2 = this.f19(tmp4_safe_receiver);
         }
         var tmp5_elvis_lhs = tmp_2;
-        tmp_1 = tmp5_elvis_lhs == null ? this.e19(node) : tmp5_elvis_lhs;
+        tmp_1 = tmp5_elvis_lhs == null ? this.f19(node) : tmp5_elvis_lhs;
       } else {
-        tmp_1 = this.e19(node);
+        tmp_1 = this.f19(node);
       }
     }
     var r = tmp_1;
-    this.xy_1.f19(list, r);
+    this.yy_1.g19(list, r);
   };
-  protoOf(ScreenCore).n19 = function (w, h) {
-    this.dz_1 = w;
-    this.ez_1 = h;
-    Builtins_getInstance().op_1 = w / this.xy_1.o19();
-    Builtins_getInstance().pp_1 = h / this.xy_1.o19();
-    var d = this.yy_1;
+  protoOf(ScreenCore).o19 = function (w, h) {
+    this.ez_1 = w;
+    this.fz_1 = h;
+    Builtins_getInstance().pp_1 = w / this.yy_1.p19();
+    Builtins_getInstance().qp_1 = h / this.yy_1.p19();
+    var d = this.zy_1;
     if (!(d == null)) {
-      var fitted = d.hx(d.gx());
+      var fitted = d.ix(d.hx());
       if (!(fitted === d)) {
-        Platform_getInstance().sf_1('screen ' + w + 'x' + h + ': ' + joinToString_0(d.gx()));
+        Platform_getInstance().sf_1('screen ' + w + 'x' + h + ': ' + joinToString_0(d.hx()));
         apply(this, fitted);
-        this.fp(this.zy_1);
+        this.gp(this.az_1);
         return Unit_instance;
       }
-      if (this.az_1.l()) {
-        var tmp0_elvis_lhs = this.iz_1;
-        this.fp(tmp0_elvis_lhs == null ? this.zy_1 : tmp0_elvis_lhs);
+      if (this.bz_1.l()) {
+        var tmp0_elvis_lhs = this.jz_1;
+        this.gp(tmp0_elvis_lhs == null ? this.az_1 : tmp0_elvis_lhs);
         return Unit_instance;
       }
     }
-    this.l18();
+    this.m18();
   };
-  protoOf(ScreenCore).l18 = function () {
-    if (this.dz_1 === 0 || this.az_1.l())
+  protoOf(ScreenCore).m18 = function () {
+    if (this.ez_1 === 0 || this.bz_1.l())
       return Unit_instance;
-    var tmp0_safe_receiver = this.yy_1;
-    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ow_1;
+    var tmp0_safe_receiver = this.zy_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pw_1;
     var design = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.yg('design');
     var tmp = Style_getInstance();
     var tmp_0;
     if (!(design == null)) {
       // Inline function 'kotlin.comparisons.minOf' call
-      var a = this.dz_1 / design.hh('w', 960.0);
-      var b = this.ez_1 / design.hh('h', 600.0);
+      var a = this.ez_1 / design.hh('w', 960.0);
+      var b = this.fz_1 / design.hh('h', 600.0);
       tmp_0 = Math.min(a, b);
     } else {
-      tmp_0 = this.xy_1.o19();
+      tmp_0 = this.yy_1.p19();
     }
-    tmp.yq_1 = tmp_0;
-    Builtins_getInstance().mp_1 = this.dz_1 / Style_getInstance().yq_1;
-    Builtins_getInstance().np_1 = this.ez_1 / Style_getInstance().yq_1;
+    tmp.zq_1 = tmp_0;
+    Builtins_getInstance().np_1 = this.ez_1 / Style_getInstance().zq_1;
+    Builtins_getInstance().op_1 = this.fz_1 / Style_getInstance().zq_1;
     var tmp_1 = this;
-    var tmp_2 = this.cz_1;
+    var tmp_2 = this.dz_1;
     var tmp_3 = Style_getInstance();
-    var tmp2_safe_receiver = this.yy_1;
-    var tmp3_safe_receiver = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.ow_1;
+    var tmp2_safe_receiver = this.zy_1;
+    var tmp3_safe_receiver = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.pw_1;
     var tmp4_safe_receiver = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.yg('theme');
     var tmp5_elvis_lhs = tmp4_safe_receiver == null ? null : tmp4_safe_receiver.hh('size', 14.0);
-    tmp_1.cz_1 = tmp_2.p19(VOID, tmp_3.ps(tmp5_elvis_lhs == null ? 14.0 : tmp5_elvis_lhs));
-    var _iterator__ex2g4s = this.az_1.g();
+    tmp_1.dz_1 = tmp_2.q19(VOID, tmp_3.qs(tmp5_elvis_lhs == null ? 14.0 : tmp5_elvis_lhs));
+    var _iterator__ex2g4s = this.bz_1.g();
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
       layoutLayer(this, l);
@@ -24740,85 +24741,85 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_5 = ScreenCore$relayout$lambda(this);
     tmp_4.fg(new sam$io_baldwin_pane_Runnable$0_20(tmp_5));
   };
-  protoOf(ScreenCore).q19 = function (reg, c, rootXf, xf, bleed) {
-    var n = reg.zv_1;
-    reg.fw_1 = reg.fw_1.m2();
+  protoOf(ScreenCore).r19 = function (reg, c, rootXf, xf, bleed) {
+    var n = reg.aw_1;
+    reg.gw_1 = reg.gw_1.m2();
     Platform_getInstance().tf_1('region_draws', new Long(1, 0));
-    var _unary__edvuaz = Gen_getInstance().yu_1;
-    Gen_getInstance().yu_1 = _unary__edvuaz.m2();
-    var hadFrame = reg.cw_1.z1('@frame');
-    var before = reg.cw_1.j();
-    var prev = Deps_instance.es(reg.cw_1);
-    Deps_instance.ds(reg.dw_1);
+    var _unary__edvuaz = Gen_getInstance().zu_1;
+    Gen_getInstance().zu_1 = _unary__edvuaz.m2();
+    var hadFrame = reg.dw_1.z1('@frame');
+    var before = reg.dw_1.j();
+    var prev = Deps_instance.fs(reg.dw_1);
+    Deps_instance.es(reg.ew_1);
     try {
-      Anim_getInstance().hs();
+      Anim_getInstance().is();
       var tmp = Render_getInstance();
-      var tmp0_elvis_lhs = reg.lw_1;
-      tmp.u17(c, n, tmp0_elvis_lhs == null ? this.cz_1 : tmp0_elvis_lhs, n, this.bz_1, rootXf);
+      var tmp0_elvis_lhs = reg.mw_1;
+      tmp.v17(c, n, tmp0_elvis_lhs == null ? this.dz_1 : tmp0_elvis_lhs, n, this.cz_1, rootXf);
       if (!(xf == null)) {
-        this.r19(reg, bleed, xf);
+        this.s19(reg, bleed, xf);
       }
-      reg.iw_1 = Anim_getInstance().is();
+      reg.jw_1 = Anim_getInstance().js();
     }finally {
-      Deps_instance.es(prev);
-      Deps_instance.ds(null);
+      Deps_instance.fs(prev);
+      Deps_instance.es(null);
+    }
+    drew(this, reg, hadFrame, before);
+  };
+  protoOf(ScreenCore).t19 = function (reg, bleed, out) {
+    var hadFrame = reg.dw_1.z1('@frame');
+    var before = reg.dw_1.j();
+    var prev = Deps_instance.fs(reg.dw_1);
+    try {
+      Anim_getInstance().is();
+      this.s19(reg, bleed, out);
+      reg.jw_1 = Anim_getInstance().js();
+    }finally {
+      Deps_instance.fs(prev);
     }
     drew(this, reg, hadFrame, before);
   };
   protoOf(ScreenCore).s19 = function (reg, bleed, out) {
-    var hadFrame = reg.cw_1.z1('@frame');
-    var before = reg.cw_1.j();
-    var prev = Deps_instance.es(reg.cw_1);
-    try {
-      Anim_getInstance().hs();
-      this.r19(reg, bleed, out);
-      reg.iw_1 = Anim_getInstance().is();
-    }finally {
-      Deps_instance.es(prev);
-    }
-    drew(this, reg, hadFrame, before);
-  };
-  protoOf(ScreenCore).r19 = function (reg, bleed, out) {
-    var n = reg.zv_1;
+    var n = reg.aw_1;
     var sc = n.rn();
     var o = n.zm_1.lh('origin');
     var tmp = out;
     var tmp_0 = n.hn_1;
     var tmp1_elvis_lhs = o == null ? null : o.um(0, 0.5);
-    tmp.t19_1 = bleed + tmp_0 * (tmp1_elvis_lhs == null ? 0.5 : tmp1_elvis_lhs);
+    tmp.u19_1 = bleed + tmp_0 * (tmp1_elvis_lhs == null ? 0.5 : tmp1_elvis_lhs);
     var tmp_1 = out;
     var tmp_2 = n.in_1;
     var tmp3_elvis_lhs = o == null ? null : o.um(1, 0.5);
-    tmp_1.u19_1 = bleed + tmp_2 * (tmp3_elvis_lhs == null ? 0.5 : tmp3_elvis_lhs);
-    out.v19_1 = Style_getInstance().ps(evalXf$f(n, sc, 'tx', 0.0));
-    out.w19_1 = Style_getInstance().ps(evalXf$f(n, sc, 'ty', 0.0));
-    out.x19_1 = evalXf$f(n, sc, 'rotate', 0.0);
+    tmp_1.v19_1 = bleed + tmp_2 * (tmp3_elvis_lhs == null ? 0.5 : tmp3_elvis_lhs);
+    out.w19_1 = Style_getInstance().qs(evalXf$f(n, sc, 'tx', 0.0));
+    out.x19_1 = Style_getInstance().qs(evalXf$f(n, sc, 'ty', 0.0));
+    out.y19_1 = evalXf$f(n, sc, 'rotate', 0.0);
     var s0 = evalXf$f(n, sc, 'scale', 1.0);
-    out.y19_1 = s0 * evalXf$f(n, sc, 'scaleX', 1.0);
-    out.z19_1 = s0 * evalXf$f(n, sc, 'scaleY', 1.0);
-    out.a1a_1 = coerceIn(evalXf$f(n, sc, 'opacity', 1.0), 0.0, 1.0);
+    out.z19_1 = s0 * evalXf$f(n, sc, 'scaleX', 1.0);
+    out.a1a_1 = s0 * evalXf$f(n, sc, 'scaleY', 1.0);
+    out.b1a_1 = coerceIn(evalXf$f(n, sc, 'opacity', 1.0), 0.0, 1.0);
   };
-  protoOf(ScreenCore).c18 = function (at) {
-    if (this.qz_1 && !this.tz_1.equals(new Long(0, 0)) && at.x(this.tz_1) < 0) {
-      this.tz_1 = new Long(0, 0);
+  protoOf(ScreenCore).d18 = function (at) {
+    if (this.rz_1 && !this.uz_1.equals(new Long(0, 0)) && at.x(this.uz_1) < 0) {
+      this.uz_1 = new Long(0, 0);
       restartLoop(this);
     }
   };
-  protoOf(ScreenCore).d18 = function () {
-    if (!this.vz_1) {
-      this.vz_1 = true;
+  protoOf(ScreenCore).e18 = function () {
+    if (!this.wz_1) {
+      this.wz_1 = true;
       var tmp = Platform_getInstance();
       var tmp_0 = ScreenCore$depsGrew$lambda(this);
       tmp.fg(new sam$io_baldwin_pane_Runnable$0_22(tmp_0));
     }
   };
-  protoOf(ScreenCore).b19 = function (force) {
+  protoOf(ScreenCore).c19 = function (force) {
     var want = HashSet_init_$Create$();
     var data = HashSet_init_$Create$();
-    var _iterator__ex2g4s = this.g18().g();
+    var _iterator__ex2g4s = this.h18().g();
     while (_iterator__ex2g4s.h()) {
       var reg = _iterator__ex2g4s.i();
-      var _iterator__ex2g4s_0 = reg.zx().g();
+      var _iterator__ex2g4s_0 = reg.ay().g();
       while (_iterator__ex2g4s_0.h()) {
         var id = _iterator__ex2g4s_0.i();
         if (startsWith(id, '@data:')) {
@@ -24833,21 +24834,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
       }
     }
-    if (!data.equals(this.nz_1)) {
-      this.nz_1 = data;
-      Data_getInstance().ct(data);
+    if (!data.equals(this.oz_1)) {
+      this.oz_1 = data;
+      Data_getInstance().dt(data);
     }
     var tmp = this;
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
-    var this_0 = this.g18();
+    var this_0 = this.h18();
     var destination = ArrayList_init_$Create$();
     var tmp0_iterator = this_0.g();
     while (tmp0_iterator.h()) {
       var element_0 = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.syncSubscription.<anonymous>' call
-      if (!this.h18(element_0.bw_1)) {
+      if (!this.i18(element_0.cw_1)) {
         destination.f(element_0);
       }
     }
@@ -24860,7 +24861,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.collections.map' call
       // Inline function 'kotlin.collections.filter' call
       // Inline function 'kotlin.collections.filterTo' call
-      var this_1 = element_1.cw_1;
+      var this_1 = element_1.dw_1;
       var destination_1 = ArrayList_init_$Create$();
       var tmp0_iterator_1 = this_1.g();
       while (tmp0_iterator_1.h()) {
@@ -24884,18 +24885,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var list = destination_2;
       addAll(destination_0, list);
     }
-    tmp.oz_1 = toSet_0(destination_0);
-    Platform_getInstance().qi().ui(this.oz_1);
+    tmp.pz_1 = toSet_0(destination_0);
+    Platform_getInstance().qi().ui(this.pz_1);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
-    var this_2 = this.g18();
+    var this_2 = this.h18();
     var destination_3 = ArrayList_init_$Create$();
     var tmp0_iterator_3 = this_2.g();
     while (tmp0_iterator_3.h()) {
       var element_3 = tmp0_iterator_3.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.syncSubscription.<anonymous>' call
-      if (element_3.cw_1.q('@frame') && !this.h18(element_3.bw_1) && element_3.zv_1.vx() && element_3.zv_1.hn_1 > 0) {
+      if (element_3.dw_1.q('@frame') && !this.i18(element_3.cw_1) && element_3.aw_1.wx() && element_3.aw_1.hn_1 > 0) {
         destination_3.f(element_3);
       }
     }
@@ -24905,12 +24906,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (tmp0_iterator_4.h()) {
       var item_0 = tmp0_iterator_4.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.syncSubscription.<anonymous>' call
-      var tmp$ret$19 = item_0.yx() + ' ' + numberToInt(item_0.zv_1.hn_1) + 'x' + numberToInt(item_0.zv_1.in_1);
+      var tmp$ret$19 = item_0.zx() + ' ' + numberToInt(item_0.aw_1.hn_1) + 'x' + numberToInt(item_0.aw_1.in_1);
       destination_4.f(tmp$ret$19);
     }
     var anim = destination_4;
-    if (!equals(anim, this.wz_1)) {
-      this.wz_1 = anim;
+    if (!equals(anim, this.xz_1)) {
+      this.xz_1 = anim;
       var tmp_0 = Platform_getInstance().sf_1;
       // Inline function 'kotlin.collections.ifEmpty' call
       // Inline function 'kotlin.contracts.contract' call
@@ -24927,23 +24928,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_2;
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!anim.l()) {
-      tmp_2 = this.fz_1;
+      tmp_2 = this.gz_1;
     } else {
       tmp_2 = false;
     }
     var animating = tmp_2;
-    if (animating && !this.qz_1) {
-      this.qz_1 = true;
-      this.tz_1 = new Long(0, 0);
+    if (animating && !this.rz_1) {
+      this.rz_1 = true;
+      this.uz_1 = new Long(0, 0);
       restartLoop(this);
     }
     if (!animating)
-      this.qz_1 = false;
+      this.rz_1 = false;
     var ticks = HashSet_init_$Create$();
-    var _iterator__ex2g4s_1 = this.g18().g();
+    var _iterator__ex2g4s_1 = this.h18().g();
     while (_iterator__ex2g4s_1.h()) {
       var reg_0 = _iterator__ex2g4s_1.i();
-      var _iterator__ex2g4s_2 = reg_0.cw_1.g();
+      var _iterator__ex2g4s_2 = reg_0.dw_1.g();
       while (_iterator__ex2g4s_2.h()) {
         var id_0 = _iterator__ex2g4s_2.i();
         if (startsWith(id_0, '@tick:')) {
@@ -24961,11 +24962,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
       }
     }
-    var _iterator__ex2g4s_3 = toList_0(this.pz_1.x1()).g();
+    var _iterator__ex2g4s_3 = toList_0(this.qz_1.x1()).g();
     while (_iterator__ex2g4s_3.h()) {
       var t = _iterator__ex2g4s_3.i();
       if (!ticks.q(t)) {
-        Platform_getInstance().si(ensureNotNull(this.pz_1.u4(t)));
+        Platform_getInstance().si(ensureNotNull(this.qz_1.u4(t)));
       }
     }
     var _iterator__ex2g4s_4 = ticks.g();
@@ -24973,11 +24974,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var t_0 = _iterator__ex2g4s_4.i();
       // Inline function 'kotlin.collections.contains' call
       // Inline function 'kotlin.collections.containsKey' call
-      var this_3 = this.pz_1;
+      var this_3 = this.qz_1;
       if (!(isInterface(this_3, KtMap) ? this_3 : THROW_CCE()).u1(t_0)) {
         var r = new ScreenCore$syncSubscription$r$1(this, t_0);
         // Inline function 'kotlin.collections.set' call
-        this.pz_1.t4(t_0, r);
+        this.qz_1.t4(t_0, r);
         var tmp_3 = Platform_getInstance();
         // Inline function 'kotlin.Long.plus' call
         // Inline function 'kotlin.Long.times' call
@@ -24990,48 +24991,48 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
     }
     // Inline function 'kotlin.collections.plusAssign' call
-    var elements = Data_getInstance().et(data);
+    var elements = Data_getInstance().ft(data);
     addAll(want, elements);
     // Inline function 'kotlin.collections.plusAssign' call
-    var elements_0 = this.d10_1;
+    var elements_0 = this.e10_1;
     addAll(want, elements_0);
-    if (force || !want.equals(this.mz_1)) {
-      this.mz_1 = want;
+    if (force || !want.equals(this.nz_1)) {
+      this.nz_1 = want;
       Ha_getInstance().ii(want);
     }
   };
-  protoOf(ScreenCore).c19 = function (force, $super) {
+  protoOf(ScreenCore).d19 = function (force, $super) {
     force = force === VOID ? false : force;
     var tmp;
     if ($super === VOID) {
-      this.b19(force);
+      this.c19(force);
       tmp = Unit_instance;
     } else {
-      tmp = $super.b19.call(this, force);
+      tmp = $super.c19.call(this, force);
     }
     return tmp;
   };
-  protoOf(ScreenCore).b1a = function (x, y, t) {
-    if (this.az_1.l())
+  protoOf(ScreenCore).c1a = function (x, y, t) {
+    if (this.bz_1.l())
       return false;
     var tmp = this;
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.lastOrNull' call
-      var this_0 = this.az_1;
+      var this_0 = this.bz_1;
       var iterator = this_0.m(this_0.j());
       while (iterator.x3()) {
         var element = iterator.z3();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.touchDown.<anonymous>' call
-        if (element.qx_1 || element.c1a(x, y)) {
+        if (element.rx_1 || element.d1a(x, y)) {
           tmp$ret$1 = element;
           break $l$block;
         }
       }
       tmp$ret$1 = null;
     }
-    tmp.i10_1 = tmp$ret$1;
-    var tmp0_elvis_lhs = this.i10_1;
+    tmp.j10_1 = tmp$ret$1;
+    var tmp0_elvis_lhs = this.j10_1;
     var tmp_0;
     if (tmp0_elvis_lhs == null) {
       return true;
@@ -25039,68 +25040,68 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = tmp0_elvis_lhs;
     }
     var top = tmp_0;
-    if (!(this.zz_1 == null))
+    if (!(this.a10_1 == null))
       return true;
-    this.h10_1 = null;
+    this.i10_1 = null;
     touched(this);
-    if (top.lx_1 && !top.c1a(x, y)) {
-      this.h10_1 = top;
+    if (top.mx_1 && !top.d1a(x, y)) {
+      this.i10_1 = top;
       return true;
     }
-    var tmp1_safe_receiver = hitSlider(this, top.kx_1, x, y);
+    var tmp1_safe_receiver = hitSlider(this, top.lx_1, x, y);
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.zz_1 = tmp1_safe_receiver;
+      this.a10_1 = tmp1_safe_receiver;
       if (tmp1_safe_receiver.ym_1 === 'chart') {
-        Charts_getInstance().ts(tmp1_safe_receiver, x);
+        Charts_getInstance().us(tmp1_safe_receiver, x);
       } else {
-        Sliders_getInstance().ts(tmp1_safe_receiver, x);
+        Sliders_getInstance().us(tmp1_safe_receiver, x);
       }
-      this.p18(tmp1_safe_receiver);
+      this.q18(tmp1_safe_receiver);
       return true;
     }
-    this.j10_1 = hitScroll(this, top.kx_1, x, y);
-    this.k10_1 = false;
-    this.o10_1 = 0.0;
-    this.l10_1 = y;
+    this.k10_1 = hitScroll(this, top.lx_1, x, y);
+    this.l10_1 = false;
+    this.p10_1 = 0.0;
     this.m10_1 = y;
-    this.n10_1 = t;
-    this.yz_1 = x;
-    this.xz_1 = hitSwipe(this, top.kx_1, x, y);
-    this.bz_1 = hit(this, top.kx_1, x, y);
-    this.g10_1 = false;
-    this.xy_1.d1a(this.bz_1);
-    var tmp2_safe_receiver = this.bz_1;
+    this.n10_1 = y;
+    this.o10_1 = t;
+    this.zz_1 = x;
+    this.yz_1 = hitSwipe(this, top.lx_1, x, y);
+    this.cz_1 = hit(this, top.lx_1, x, y);
+    this.h10_1 = false;
+    this.yy_1.e1a(this.cz_1);
+    var tmp2_safe_receiver = this.cz_1;
     if (tmp2_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.p18(tmp2_safe_receiver);
-      Platform_getInstance().eg(new Long(500, 0), this.f10_1);
+      this.q18(tmp2_safe_receiver);
+      Platform_getInstance().eg(new Long(500, 0), this.g10_1);
     }
     Platform_getInstance().tf_1('touches', new Long(1, 0));
     return true;
   };
-  protoOf(ScreenCore).e1a = function (x, y, t) {
-    var tmp0_safe_receiver = this.zz_1;
+  protoOf(ScreenCore).f1a = function (x, y, t) {
+    var tmp0_safe_receiver = this.a10_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (tmp0_safe_receiver.ym_1 === 'chart') {
-        Charts_getInstance().ts(tmp0_safe_receiver, x);
+        Charts_getInstance().us(tmp0_safe_receiver, x);
       } else {
-        Sliders_getInstance().ts(tmp0_safe_receiver, x);
+        Sliders_getInstance().us(tmp0_safe_receiver, x);
       }
-      this.p18(tmp0_safe_receiver);
+      this.q18(tmp0_safe_receiver);
       return Unit_instance;
     }
-    var tmp1_elvis_lhs = this.j10_1;
+    var tmp1_elvis_lhs = this.k10_1;
     var tmp;
     if (tmp1_elvis_lhs == null) {
       return Unit_instance;
@@ -25109,43 +25110,43 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var s = tmp;
     var tmp_0;
-    if (!this.k10_1) {
+    if (!this.l10_1) {
       // Inline function 'kotlin.math.abs' call
-      var x_0 = y - this.l10_1;
-      tmp_0 = Math.abs(x_0) > Style_getInstance().ps(10.0);
+      var x_0 = y - this.m10_1;
+      tmp_0 = Math.abs(x_0) > Style_getInstance().qs(10.0);
     } else {
       tmp_0 = false;
     }
     if (tmp_0) {
-      this.k10_1 = true;
-      Platform_getInstance().si(this.f10_1);
+      this.l10_1 = true;
+      Platform_getInstance().si(this.g10_1);
       release(this, false);
     }
-    if (this.k10_1) {
-      Scrolls_getInstance().o18(s, this.m10_1 - y);
-      this.p18(s);
-      var dt = coerceAtLeast_1(t.i2(this.n10_1), new Long(1, 0));
-      this.o10_1 = 0.6 * this.o10_1 + 0.4 * (this.m10_1 - y) / dt.q2();
-      this.m10_1 = y;
-      this.n10_1 = t;
+    if (this.l10_1) {
+      Scrolls_getInstance().p18(s, this.n10_1 - y);
+      this.q18(s);
+      var dt = coerceAtLeast_1(t.i2(this.o10_1), new Long(1, 0));
+      this.p10_1 = 0.6 * this.p10_1 + 0.4 * (this.n10_1 - y) / dt.q2();
+      this.n10_1 = y;
+      this.o10_1 = t;
     }
   };
-  protoOf(ScreenCore).f1a = function (x, y, t) {
-    var tmp0_safe_receiver = this.zz_1;
+  protoOf(ScreenCore).g1a = function (x, y, t) {
+    var tmp0_safe_receiver = this.a10_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       if (tmp0_safe_receiver.ym_1 === 'chart') {
-        Charts_getInstance().us(tmp0_safe_receiver);
+        Charts_getInstance().vs(tmp0_safe_receiver);
         var tmp = Platform_getInstance();
         var tmp_0 = new Long(4100, 0);
         var tmp_1 = ScreenCore$touchUp$lambda(this, tmp0_safe_receiver);
         tmp.eg(tmp_0, new sam$io_baldwin_pane_Runnable$0_27(tmp_1));
       } else {
-        Sliders_getInstance().ts(tmp0_safe_receiver, x);
-        var tmp0_safe_receiver_0 = Sliders_getInstance().g1a(tmp0_safe_receiver);
+        Sliders_getInstance().us(tmp0_safe_receiver, x);
+        var tmp0_safe_receiver_0 = Sliders_getInstance().h1a(tmp0_safe_receiver);
         if (tmp0_safe_receiver_0 == null)
           null;
         else {
@@ -25159,7 +25160,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           } else {
             // Inline function 'kotlin.let' call
             // Inline function 'kotlin.contracts.contract' call
-            Actions_getInstance().up(tmp0_safe_receiver_1, tmp0_safe_receiver, this, mapOf(to('value', tmp0_safe_receiver_0)));
+            Actions_getInstance().vp(tmp0_safe_receiver_1, tmp0_safe_receiver, this, mapOf(to('value', tmp0_safe_receiver_0)));
             tmp_2 = Unit_instance;
           }
         }
@@ -25168,38 +25169,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp_5 = ScreenCore$touchUp$lambda_0(this, tmp0_safe_receiver);
         tmp_3.eg(tmp_4, new sam$io_baldwin_pane_Runnable$0_27(tmp_5));
       }
-      this.p18(tmp0_safe_receiver);
-      this.zz_1 = null;
+      this.q18(tmp0_safe_receiver);
+      this.a10_1 = null;
       return Unit_instance;
     }
-    if (this.k10_1) {
-      this.k10_1 = false;
+    if (this.l10_1) {
+      this.l10_1 = false;
       var tmp_6 = new Long(0, 0);
-      this.xy_1.e18(tmp_6, ScreenCore$touchUp$lambda_1(this));
+      this.yy_1.f18(tmp_6, ScreenCore$touchUp$lambda_1(this));
       return Unit_instance;
     }
-    var tmp1_safe_receiver = this.h10_1;
+    var tmp1_safe_receiver = this.i10_1;
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      if (tmp1_safe_receiver.ox_1 && !tmp1_safe_receiver.c1a(x, y)) {
-        this.tn(tmp1_safe_receiver.jx_1);
+      if (tmp1_safe_receiver.px_1 && !tmp1_safe_receiver.d1a(x, y)) {
+        this.tn(tmp1_safe_receiver.kx_1);
       }
-      this.h10_1 = null;
+      this.i10_1 = null;
       return Unit_instance;
     }
-    var n = this.bz_1;
-    Platform_getInstance().si(this.f10_1);
-    var sw = this.xz_1;
-    this.xz_1 = null;
-    var dx = x - this.yz_1;
+    var n = this.cz_1;
+    Platform_getInstance().si(this.g10_1);
+    var sw = this.yz_1;
+    this.yz_1 = null;
+    var dx = x - this.zz_1;
     var tmp_7;
     var tmp_8;
-    if (!(sw == null) && !this.g10_1) {
+    if (!(sw == null) && !this.h10_1) {
       // Inline function 'kotlin.math.abs' call
-      tmp_8 = Math.abs(dx) > Style_getInstance().ps(70.0);
+      tmp_8 = Math.abs(dx) > Style_getInstance().qs(70.0);
     } else {
       tmp_8 = false;
     }
@@ -25207,34 +25208,34 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.math.abs' call
       var tmp_9 = Math.abs(dx);
       // Inline function 'kotlin.math.abs' call
-      var x_0 = y - this.l10_1;
+      var x_0 = y - this.m10_1;
       tmp_7 = tmp_9 > 2 * Math.abs(x_0);
     } else {
       tmp_7 = false;
     }
     if (tmp_7) {
-      Actions_getInstance().up(sw.zm_1.ca('swipe'), sw, this, mapOf(to('dir', dx < 0 ? 'left' : 'right')));
+      Actions_getInstance().vp(sw.zm_1.ca('swipe'), sw, this, mapOf(to('dir', dx < 0 ? 'left' : 'right')));
       release(this, false);
       return Unit_instance;
     }
     if (!(n == null) && n.ym_1 === 'input') {
-      this.xy_1.h1a(n);
+      this.yy_1.i1a(n);
     }
-    if (!(n == null) && !this.g10_1 && n.jh('tap')) {
-      Actions_getInstance().qq(n.zm_1.ca('tap'), n, this);
+    if (!(n == null) && !this.h10_1 && n.jh('tap')) {
+      Actions_getInstance().rq(n.zm_1.ca('tap'), n, this);
     }
     release(this, false);
   };
-  protoOf(ScreenCore).i1a = function (x, y, dx, dy) {
+  protoOf(ScreenCore).j1a = function (x, y, dx, dy) {
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.lastOrNull' call
-      var this_0 = this.az_1;
+      var this_0 = this.bz_1;
       var iterator = this_0.m(this_0.j());
       while (iterator.x3()) {
         var element = iterator.z3();
         // Inline function 'io.baldwin.pane.ml.ScreenCore.wheel.<anonymous>' call
-        if (element.qx_1 || element.c1a(x, y)) {
+        if (element.rx_1 || element.d1a(x, y)) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -25250,7 +25251,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var top = tmp;
     touched(this);
-    var tmp1_elvis_lhs = hitScroll(this, top.kx_1, x, y);
+    var tmp1_elvis_lhs = hitScroll(this, top.lx_1, x, y);
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
       return Unit_instance;
@@ -25258,26 +25259,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = tmp1_elvis_lhs;
     }
     var s = tmp_0;
-    if (!(Scrolls_getInstance().o18(s, dy) === 0.0)) {
-      this.p18(s);
+    if (!(Scrolls_getInstance().p18(s, dy) === 0.0)) {
+      this.q18(s);
     }
   };
-  protoOf(ScreenCore).j1a = function () {
-    var tmp0_safe_receiver = this.zz_1;
+  protoOf(ScreenCore).k1a = function () {
+    var tmp0_safe_receiver = this.a10_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.zz_1 = null;
-      this.p18(tmp0_safe_receiver);
+      this.a10_1 = null;
+      this.q18(tmp0_safe_receiver);
       return Unit_instance;
     }
-    this.h10_1 = null;
-    Platform_getInstance().si(this.f10_1);
+    this.i10_1 = null;
+    Platform_getInstance().si(this.g10_1);
     release(this, false);
   };
-  protoOf(ScreenCore).p18 = function (n) {
+  protoOf(ScreenCore).q18 = function (n) {
     var p = n;
     while (!(p == null) && p.ln_1 == null)
       p = p.en_1;
@@ -25288,38 +25289,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      this.xy_1.k18(tmp1_safe_receiver);
+      this.yy_1.l18(tmp1_safe_receiver);
     }
   };
-  protoOf(ScreenCore).k1a = function (q) {
+  protoOf(ScreenCore).l1a = function (q) {
     // Inline function 'kotlin.also' call
     var this_0 = new JSONArray();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.ScreenCore.nodes.<anonymous>' call
-    var _iterator__ex2g4s = this.az_1.g();
+    var _iterator__ex2g4s = this.bz_1.g();
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
-      l.kx_1.yv(ScreenCore$nodes$lambda(q, this_0));
+      l.lx_1.zv(ScreenCore$nodes$lambda(q, this_0));
     }
     return this_0;
   };
-  protoOf(ScreenCore).l1a = function () {
+  protoOf(ScreenCore).m1a = function () {
     // Inline function 'kotlin.apply' call
     var this_0 = new JSONObject();
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.ScreenCore.json.<anonymous>' call
-    this_0.nf('page', this.zy_1);
-    this_0.nf('subscribed', this.mz_1.j());
-    this_0.nf('data', JSONArray_init_$Create$(sorted(this.nz_1)));
+    this_0.nf('page', this.az_1);
+    this_0.nf('subscribed', this.nz_1.j());
+    this_0.nf('data', JSONArray_init_$Create$(sorted(this.oz_1)));
     // Inline function 'kotlin.collections.map' call
-    var this_1 = this.az_1;
+    var this_1 = this.bz_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var tmp0_iterator = this_1.g();
     while (tmp0_iterator.h()) {
       var item = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.json.<anonymous>.<anonymous>' call
-      var tmp$ret$0 = (item.lx_1 ? 'popup:' : 'page:') + item.jx_1;
+      var tmp$ret$0 = (item.mx_1 ? 'popup:' : 'page:') + item.kx_1;
       destination.f(tmp$ret$0);
     }
     this_0.nf('layers', JSONArray_init_$Create$(destination));
@@ -25328,14 +25329,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.ScreenCore.json.<anonymous>.<anonymous>' call
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator_0 = this.g18().g();
+    var tmp0_iterator_0 = this.h18().g();
     while (tmp0_iterator_0.h()) {
       var element = tmp0_iterator_0.i();
       // Inline function 'io.baldwin.pane.ml.ScreenCore.json.<anonymous>.<anonymous>.<anonymous>' call
-      var tmp = (new JSONObject()).nf('region', element.yx()).nf('redraws', element.fw_1);
+      var tmp = (new JSONObject()).nf('region', element.zx()).nf('redraws', element.gw_1);
       // Inline function 'kotlin.Long.div' call
-      var tmp$ret$3 = element.gw_1.k2(toLong(1000));
-      this_2.sm(tmp.nf('draw_ms', tmp$ret$3).nf('relayouts', element.hw_1).nf('inputs', JSONArray_init_$Create$(sorted(element.zx()))));
+      var tmp$ret$3 = element.hw_1.k2(toLong(1000));
+      this_2.sm(tmp.nf('draw_ms', tmp$ret$3).nf('relayouts', element.iw_1).nf('inputs', JSONArray_init_$Create$(sorted(element.ay()))));
     }
     this_0.nf('regions', this_2);
     return this_0;
@@ -25345,42 +25346,42 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Layer$lambda(this$0) {
     return function (n) {
       var tmp;
-      if (n.tx()) {
-        var reg = new Region(n, this$0.mx_1.j(), this$0);
+      if (n.ux()) {
+        var reg = new Region(n, this$0.nx_1.j(), this$0);
         n.ln_1 = reg;
-        this$0.mx_1.f(reg);
+        this$0.nx_1.f(reg);
         tmp = Unit_instance;
       }
       return Unit_instance;
     };
   }
   function Layer(id, root, popup) {
-    this.jx_1 = id;
-    this.kx_1 = root;
-    this.lx_1 = popup;
+    this.kx_1 = id;
+    this.lx_1 = root;
+    this.mx_1 = popup;
     var tmp = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp.mx_1 = ArrayList_init_$Create$();
-    this.nx_1 = this.lx_1 ? this.kx_1.zm_1.lm('place', 'center') : 'full';
-    this.ox_1 = (this.lx_1 && this.kx_1.zm_1.om('dismiss', true));
-    this.px_1 = (this.lx_1 && this.kx_1.zm_1.om('dim', true));
-    this.qx_1 = !this.lx_1 || this.kx_1.zm_1.om('modal', true);
-    this.rx_1 = (this.lx_1 && this.kx_1.zm_1.om('dim', true));
-    this.sx_1 = null;
-    this.kx_1.yv(Layer$lambda(this));
+    tmp.nx_1 = ArrayList_init_$Create$();
+    this.ox_1 = this.mx_1 ? this.lx_1.zm_1.lm('place', 'center') : 'full';
+    this.px_1 = (this.mx_1 && this.lx_1.zm_1.om('dismiss', true));
+    this.qx_1 = (this.mx_1 && this.lx_1.zm_1.om('dim', true));
+    this.rx_1 = !this.mx_1 || this.lx_1.zm_1.om('modal', true);
+    this.sx_1 = (this.mx_1 && this.lx_1.zm_1.om('dim', true));
+    this.tx_1 = null;
+    this.lx_1.zv(Layer$lambda(this));
   }
-  protoOf(Layer).c1a = function (x, y) {
-    return x >= this.kx_1.fn_1 && y >= this.kx_1.gn_1 && x <= this.kx_1.fn_1 + this.kx_1.hn_1 && y <= this.kx_1.gn_1 + this.kx_1.in_1;
+  protoOf(Layer).d1a = function (x, y) {
+    return x >= this.lx_1.fn_1 && y >= this.lx_1.gn_1 && x <= this.lx_1.fn_1 + this.lx_1.hn_1 && y <= this.lx_1.gn_1 + this.lx_1.in_1;
   };
   function Xf() {
-    this.t19_1 = 0.0;
     this.u19_1 = 0.0;
     this.v19_1 = 0.0;
     this.w19_1 = 0.0;
     this.x19_1 = 0.0;
-    this.y19_1 = 1.0;
+    this.y19_1 = 0.0;
     this.z19_1 = 1.0;
     this.a1a_1 = 1.0;
+    this.b1a_1 = 1.0;
   }
   function Scrolls$by$lambda($d) {
     return function (it) {
@@ -25390,30 +25391,30 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Scrolls() {
     Scrolls_instance = this;
-    this.uv_1 = HashMap_init_$Create$();
     this.vv_1 = HashMap_init_$Create$();
+    this.wv_1 = HashMap_init_$Create$();
   }
-  protoOf(Scrolls).n18 = function (n) {
-    var p = LayoutEngine_instance.nv(n);
-    var tmp0_elvis_lhs = this.uv_1.w1(n);
+  protoOf(Scrolls).o18 = function (n) {
+    var p = LayoutEngine_instance.ov(n);
+    var tmp0_elvis_lhs = this.vv_1.w1(n);
     return coerceAtLeast_2((tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs) - (n.in_1 - p[0] - p[2]), 0.0);
   };
-  protoOf(Scrolls).xv = function (n) {
-    var tmp0_elvis_lhs = this.vv_1.w1(n);
-    return coerceIn(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs, 0.0, this.n18(n));
+  protoOf(Scrolls).yv = function (n) {
+    var tmp0_elvis_lhs = this.wv_1.w1(n);
+    return coerceIn(tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs, 0.0, this.o18(n));
   };
-  protoOf(Scrolls).o18 = function (n, dy) {
-    var cur = this.xv(n);
-    var next = coerceIn(cur + dy, 0.0, this.n18(n));
+  protoOf(Scrolls).p18 = function (n, dy) {
+    var cur = this.yv(n);
+    var next = coerceIn(cur + dy, 0.0, this.o18(n));
     var d = next - cur;
     if (d === 0.0)
       return 0.0;
     // Inline function 'kotlin.collections.set' call
-    this.vv_1.t4(n, next);
+    this.wv_1.t4(n, next);
     var _iterator__ex2g4s = n.an_1.g();
     while (_iterator__ex2g4s.h()) {
       var k = _iterator__ex2g4s.i();
-      k.yv(Scrolls$by$lambda(d));
+      k.zv(Scrolls$by$lambda(d));
     }
     return d;
   };
@@ -25424,15 +25425,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Scrolls_instance;
   }
   function S(value, until) {
-    this.m1a_1 = value;
-    this.n1a_1 = until;
+    this.n1a_1 = value;
+    this.o1a_1 = until;
   }
   function Sliders() {
     Sliders_instance = this;
-    this.r17_1 = HashMap_init_$Create$();
+    this.s17_1 = HashMap_init_$Create$();
   }
-  protoOf(Sliders).s17 = function (n) {
-    var tmp0_elvis_lhs = this.r17_1.w1(n);
+  protoOf(Sliders).t17 = function (n) {
+    var tmp0_elvis_lhs = this.s17_1.w1(n);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return null;
@@ -25441,17 +25442,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var s = tmp;
     var containsUpper = Platform_getInstance().uf_1();
-    var containsArg = s.n1a_1;
+    var containsArg = s.o1a_1;
     if ((new Long(1, 0)).x(containsArg) <= 0 ? containsArg.x(containsUpper) < 0 : false) {
-      this.r17_1.u4(n);
+      this.s17_1.u4(n);
       return null;
     }
-    return s.m1a_1;
+    return s.n1a_1;
   };
-  protoOf(Sliders).o1a = function (n, x) {
-    var min = n.qs('min', 0.0);
-    var max = n.qs('max', 100.0);
-    var step = n.qs('step', 1.0);
+  protoOf(Sliders).p1a = function (n, x) {
+    var min = n.rs('min', 0.0);
+    var max = n.rs('max', 100.0);
+    var step = n.rs('step', 1.0);
     var f = coerceIn((x - n.fn_1) / n.hn_1, 0.0, 1.0);
     var v = min + (max - min) * f;
     if (step > 0) {
@@ -25460,10 +25461,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return coerceIn_1(v, min, max);
   };
-  protoOf(Sliders).ts = function (n, x) {
+  protoOf(Sliders).us = function (n, x) {
     // Inline function 'kotlin.apply' call
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.r17_1;
+    var this_0 = this.s17_1;
     var value = this_0.w1(n);
     var tmp;
     if (value == null) {
@@ -25477,11 +25478,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var this_1 = tmp;
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Sliders.drag.<anonymous>' call
-    this_1.m1a_1 = Sliders_getInstance().o1a(n, x);
-    this_1.n1a_1 = new Long(0, 0);
+    this_1.n1a_1 = Sliders_getInstance().p1a(n, x);
+    this_1.o1a_1 = new Long(0, 0);
   };
-  protoOf(Sliders).g1a = function (n) {
-    var tmp0_elvis_lhs = this.r17_1.w1(n);
+  protoOf(Sliders).h1a = function (n) {
+    var tmp0_elvis_lhs = this.s17_1.w1(n);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return null;
@@ -25491,8 +25492,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var s = tmp;
     var tmp_0 = s;
     // Inline function 'kotlin.Long.plus' call
-    tmp_0.n1a_1 = Platform_getInstance().uf_1().h2(toLong(4000));
-    return s.m1a_1;
+    tmp_0.o1a_1 = Platform_getInstance().uf_1().h2(toLong(4000));
+    return s.n1a_1;
   };
   var Sliders_instance;
   function Sliders_getInstance() {
@@ -25520,10 +25521,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.js.asDynamic' call
         var tmp$ret$3 = s.substring(0, slash);
         var c = parse(tmp, tmp$ret$3, fallback);
-        return Color_getInstance().w1a(coerceIn_0(numberToInt(tmp0_safe_receiver / 100 * 255), 0, 255), Color_getInstance().t1a(c), Color_getInstance().u1a(c), Color_getInstance().v1a(c));
+        return Color_getInstance().x1a(coerceIn_0(numberToInt(tmp0_safe_receiver / 100 * 255), 0, 255), Color_getInstance().u1a(c), Color_getInstance().v1a(c), Color_getInstance().w1a(c));
       }
     }
-    var tmp1_safe_receiver = $this.wq_1.w1(s);
+    var tmp1_safe_receiver = $this.xq_1.w1(s);
     if (tmp1_safe_receiver == null)
       null;
     else {
@@ -25531,7 +25532,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.contracts.contract' call
       s = tmp1_safe_receiver;
     }
-    var tmp2_safe_receiver = $this.vq_1.w1(s);
+    var tmp2_safe_receiver = $this.wq_1.w1(s);
     if (tmp2_safe_receiver == null)
       null;
     else {
@@ -25556,7 +25557,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           var tmp$ret$7 = toString(item) + toString(item);
           destination.f(tmp$ret$7);
         }
-        tmp_1 = tmp_2.x1a('#' + joinToString_0(destination, ''));
+        tmp_1 = tmp_2.y1a('#' + joinToString_0(destination, ''));
       } else if (startsWith(s, 'rgb(')) {
         // Inline function 'kotlin.collections.map' call
         var this_2 = split_1(removeSuffix(removePrefix(s, 'rgb('), ')'), [',']);
@@ -25572,7 +25573,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
           destination_0.f(tmp$ret$11);
         }
         var p = destination_0;
-        tmp_1 = Color_getInstance().y1a(coerceIn_0(numberToInt(p.k(0)), 0, 255), coerceIn_0(numberToInt(p.k(1)), 0, 255), coerceIn_0(numberToInt(p.k(2)), 0, 255));
+        tmp_1 = Color_getInstance().z1a(coerceIn_0(numberToInt(p.k(0)), 0, 255), coerceIn_0(numberToInt(p.k(1)), 0, 255), coerceIn_0(numberToInt(p.k(2)), 0, 255));
       } else if (startsWith(s, 'rgba(')) {
         // Inline function 'kotlin.collections.map' call
         var this_3 = split_1(removeSuffix(removePrefix(s, 'rgba('), ')'), [',']);
@@ -25588,9 +25589,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
           destination_1.f(tmp$ret$15);
         }
         var p_0 = destination_1;
-        tmp_1 = Color_getInstance().w1a(numberToInt(p_0.k(3) * 255), numberToInt(p_0.k(0)), numberToInt(p_0.k(1)), numberToInt(p_0.k(2)));
+        tmp_1 = Color_getInstance().x1a(numberToInt(p_0.k(3) * 255), numberToInt(p_0.k(0)), numberToInt(p_0.k(1)), numberToInt(p_0.k(2)));
       } else {
-        tmp_1 = Color_getInstance().x1a(s);
+        tmp_1 = Color_getInstance().y1a(s);
       }
       tmp_0 = tmp_1;
     } catch ($p) {
@@ -25607,16 +25608,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Style_0() {
     Style_instance = this;
-    this.vq_1 = mapOf_0([to('red', '#f44336'), to('pink', '#e91e63'), to('purple', '#926bc7'), to('deep-purple', '#6e41ab'), to('indigo', '#3f51b5'), to('blue', '#2196f3'), to('light-blue', '#03a9f4'), to('cyan', '#00bcd4'), to('teal', '#009688'), to('green', '#4caf50'), to('light-green', '#8bc34a'), to('lime', '#cddc39'), to('yellow', '#ffeb3b'), to('amber', '#ffc107'), to('orange', '#ff9800'), to('deep-orange', '#ff6f22'), to('brown', '#795548'), to('grey', '#9e9e9e'), to('blue-grey', '#607d8b'), to('disabled', '#6f6f6f'), to('state', '#44739e'), to('white', '#ffffff'), to('black', '#000000'), to('transparent', '#00000000')]);
-    this.wq_1 = emptyMap();
-    this.xq_1 = HashMap_init_$Create$();
-    this.yq_1 = 1.0;
+    this.wq_1 = mapOf_0([to('red', '#f44336'), to('pink', '#e91e63'), to('purple', '#926bc7'), to('deep-purple', '#6e41ab'), to('indigo', '#3f51b5'), to('blue', '#2196f3'), to('light-blue', '#03a9f4'), to('cyan', '#00bcd4'), to('teal', '#009688'), to('green', '#4caf50'), to('light-green', '#8bc34a'), to('lime', '#cddc39'), to('yellow', '#ffeb3b'), to('amber', '#ffc107'), to('orange', '#ff9800'), to('deep-orange', '#ff6f22'), to('brown', '#795548'), to('grey', '#9e9e9e'), to('blue-grey', '#607d8b'), to('disabled', '#6f6f6f'), to('state', '#44739e'), to('white', '#ffffff'), to('black', '#000000'), to('transparent', '#00000000')]);
+    this.xq_1 = emptyMap();
+    this.yq_1 = HashMap_init_$Create$();
+    this.zq_1 = 1.0;
   }
-  protoOf(Style_0).w17 = function (v) {
-    this.wq_1 = v;
-    this.xq_1.j4();
+  protoOf(Style_0).x17 = function (v) {
+    this.xq_1 = v;
+    this.yq_1.j4();
   };
-  protoOf(Style_0).z1a = function (v, fallback) {
+  protoOf(Style_0).a1b = function (v, fallback) {
     if (v == null)
       return fallback;
     if (isNumber(v))
@@ -25625,7 +25626,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(key) === 0)
       return fallback;
-    var tmp0_safe_receiver = this.xq_1.w1(key);
+    var tmp0_safe_receiver = this.yq_1.w1(key);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -25639,25 +25640,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var this_0 = parse(this, tmp$ret$2, fallback);
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'io.baldwin.pane.ml.Style.color.<anonymous>' call
-    if (Style_getInstance().xq_1.j() < 512) {
+    if (Style_getInstance().yq_1.j() < 512) {
       // Inline function 'kotlin.collections.set' call
-      Style_getInstance().xq_1.t4(key, this_0);
+      Style_getInstance().yq_1.t4(key, this_0);
     }
     return this_0;
   };
-  protoOf(Style_0).zq = function (v, fallback, $super) {
+  protoOf(Style_0).ar = function (v, fallback, $super) {
     fallback = fallback === VOID ? 0 : fallback;
-    return $super === VOID ? this.z1a(v, fallback) : $super.z1a.call(this, v, fallback);
+    return $super === VOID ? this.a1b(v, fallback) : $super.a1b.call(this, v, fallback);
   };
-  protoOf(Style_0).mv = function (n, parent) {
+  protoOf(Style_0).nv = function (n, parent) {
     var isText = n.ym_1 === 'text' || n.ym_1 === 'clock';
     var ta = n.jh('textAlign') ? 'textAlign' : isText && n.jh('align') ? 'align' : null;
     if (!n.jh('fg') && !n.jh('size') && !n.jh('weight') && !n.jh('font') && ta == null && !n.jh('spacing') && !n.jh('lineH'))
       return parent;
-    return new TextStyle(n.jh('fg') ? this.z1a(n.ss('fg'), parent.h17_1) : parent.h17_1, n.jh('size') ? this.ps(n.qs('size', 14.0)) : parent.i17_1, n.jh('weight') ? numberToInt(n.qs('weight', 400.0)) : parent.j17_1, n.jh('font') ? n.pv('font', parent.k17_1) : parent.k17_1, !(ta == null) ? n.pv(ta, parent.l17_1) : parent.l17_1, n.jh('spacing') ? n.qs('spacing', 0.0) : parent.m17_1, n.jh('lineH') ? n.qs('lineH', 0.0) : parent.n17_1);
+    return new TextStyle(n.jh('fg') ? this.a1b(n.ts('fg'), parent.i17_1) : parent.i17_1, n.jh('size') ? this.qs(n.rs('size', 14.0)) : parent.j17_1, n.jh('weight') ? numberToInt(n.rs('weight', 400.0)) : parent.k17_1, n.jh('font') ? n.qv('font', parent.l17_1) : parent.l17_1, !(ta == null) ? n.qv(ta, parent.m17_1) : parent.m17_1, n.jh('spacing') ? n.rs('spacing', 0.0) : parent.n17_1, n.jh('lineH') ? n.rs('lineH', 0.0) : parent.o17_1);
   };
-  protoOf(Style_0).ps = function (v) {
-    return v * this.yq_1;
+  protoOf(Style_0).qs = function (v) {
+    return v * this.zq_1;
   };
   var Style_instance;
   function Style_getInstance() {
@@ -25668,38 +25669,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function TextStyle(color, size, weight, font, align, spacing, lineH) {
     spacing = spacing === VOID ? 0.0 : spacing;
     lineH = lineH === VOID ? 0.0 : lineH;
-    this.h17_1 = color;
-    this.i17_1 = size;
-    this.j17_1 = weight;
-    this.k17_1 = font;
-    this.l17_1 = align;
-    this.m17_1 = spacing;
-    this.n17_1 = lineH;
+    this.i17_1 = color;
+    this.j17_1 = size;
+    this.k17_1 = weight;
+    this.l17_1 = font;
+    this.m17_1 = align;
+    this.n17_1 = spacing;
+    this.o17_1 = lineH;
   }
-  protoOf(TextStyle).a1b = function (color, size, weight, font, align, spacing, lineH) {
+  protoOf(TextStyle).b1b = function (color, size, weight, font, align, spacing, lineH) {
     return new TextStyle(color, size, weight, font, align, spacing, lineH);
   };
-  protoOf(TextStyle).p19 = function (color, size, weight, font, align, spacing, lineH, $super) {
-    color = color === VOID ? this.h17_1 : color;
-    size = size === VOID ? this.i17_1 : size;
-    weight = weight === VOID ? this.j17_1 : weight;
-    font = font === VOID ? this.k17_1 : font;
-    align = align === VOID ? this.l17_1 : align;
-    spacing = spacing === VOID ? this.m17_1 : spacing;
-    lineH = lineH === VOID ? this.n17_1 : lineH;
-    return $super === VOID ? this.a1b(color, size, weight, font, align, spacing, lineH) : $super.a1b.call(this, color, size, weight, font, align, spacing, lineH);
+  protoOf(TextStyle).q19 = function (color, size, weight, font, align, spacing, lineH, $super) {
+    color = color === VOID ? this.i17_1 : color;
+    size = size === VOID ? this.j17_1 : size;
+    weight = weight === VOID ? this.k17_1 : weight;
+    font = font === VOID ? this.l17_1 : font;
+    align = align === VOID ? this.m17_1 : align;
+    spacing = spacing === VOID ? this.n17_1 : spacing;
+    lineH = lineH === VOID ? this.o17_1 : lineH;
+    return $super === VOID ? this.b1b(color, size, weight, font, align, spacing, lineH) : $super.b1b.call(this, color, size, weight, font, align, spacing, lineH);
   };
   protoOf(TextStyle).toString = function () {
-    return 'TextStyle(color=' + this.h17_1 + ', size=' + this.i17_1 + ', weight=' + this.j17_1 + ', font=' + this.k17_1 + ', align=' + this.l17_1 + ', spacing=' + this.m17_1 + ', lineH=' + this.n17_1 + ')';
+    return 'TextStyle(color=' + this.i17_1 + ', size=' + this.j17_1 + ', weight=' + this.k17_1 + ', font=' + this.l17_1 + ', align=' + this.m17_1 + ', spacing=' + this.n17_1 + ', lineH=' + this.o17_1 + ')';
   };
   protoOf(TextStyle).hashCode = function () {
-    var result = this.h17_1;
-    result = imul(result, 31) + getNumberHashCode(this.i17_1) | 0;
-    result = imul(result, 31) + this.j17_1 | 0;
-    result = imul(result, 31) + getStringHashCode(this.k17_1) | 0;
+    var result = this.i17_1;
+    result = imul(result, 31) + getNumberHashCode(this.j17_1) | 0;
+    result = imul(result, 31) + this.k17_1 | 0;
     result = imul(result, 31) + getStringHashCode(this.l17_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.m17_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.m17_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.n17_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.o17_1) | 0;
     return result;
   };
   protoOf(TextStyle).equals = function (other) {
@@ -25708,45 +25709,45 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (!(other instanceof TextStyle))
       return false;
     var tmp0_other_with_cast = other instanceof TextStyle ? other : THROW_CCE();
-    if (!(this.h17_1 === tmp0_other_with_cast.h17_1))
+    if (!(this.i17_1 === tmp0_other_with_cast.i17_1))
       return false;
-    if (!equals(this.i17_1, tmp0_other_with_cast.i17_1))
-      return false;
-    if (!(this.j17_1 === tmp0_other_with_cast.j17_1))
+    if (!equals(this.j17_1, tmp0_other_with_cast.j17_1))
       return false;
     if (!(this.k17_1 === tmp0_other_with_cast.k17_1))
       return false;
     if (!(this.l17_1 === tmp0_other_with_cast.l17_1))
       return false;
-    if (!equals(this.m17_1, tmp0_other_with_cast.m17_1))
+    if (!(this.m17_1 === tmp0_other_with_cast.m17_1))
       return false;
     if (!equals(this.n17_1, tmp0_other_with_cast.n17_1))
+      return false;
+    if (!equals(this.o17_1, tmp0_other_with_cast.o17_1))
       return false;
     return true;
   };
   function Color() {
     Color_instance = this;
-    this.p1a_1 = 0;
-    this.q1a_1 = -16777216;
-    this.r1a_1 = -1;
-    this.s1a_1 = mapOf_0([to('black', -16777216), to('darkgray', -12303292), to('gray', -7829368), to('lightgray', -3355444), to('white', -1), to('red', -65536), to('green', -16711936), to('blue', -16776961), to('yellow', -256), to('cyan', -16711681), to('magenta', -65281), to('aqua', -16711681), to('fuchsia', -65281), to('darkgrey', -12303292), to('grey', -7829368), to('lightgrey', -3355444), to('lime', -16711936), to('maroon', -8388608), to('navy', -16777088), to('olive', -8355840), to('purple', -8388480), to('silver', -4144960), to('teal', -16744320)]);
+    this.q1a_1 = 0;
+    this.r1a_1 = -16777216;
+    this.s1a_1 = -1;
+    this.t1a_1 = mapOf_0([to('black', -16777216), to('darkgray', -12303292), to('gray', -7829368), to('lightgray', -3355444), to('white', -1), to('red', -65536), to('green', -16711936), to('blue', -16776961), to('yellow', -256), to('cyan', -16711681), to('magenta', -65281), to('aqua', -16711681), to('fuchsia', -65281), to('darkgrey', -12303292), to('grey', -7829368), to('lightgrey', -3355444), to('lime', -16711936), to('maroon', -8388608), to('navy', -16777088), to('olive', -8355840), to('purple', -8388480), to('silver', -4144960), to('teal', -16744320)]);
   }
-  protoOf(Color).w1a = function (a, r, g, b) {
+  protoOf(Color).x1a = function (a, r, g, b) {
     return a << 24 | r << 16 | g << 8 | b;
   };
-  protoOf(Color).y1a = function (r, g, b) {
-    return this.w1a(255, r, g, b);
-  };
-  protoOf(Color).t1a = function (c) {
-    return c >> 16 & 255;
+  protoOf(Color).z1a = function (r, g, b) {
+    return this.x1a(255, r, g, b);
   };
   protoOf(Color).u1a = function (c) {
-    return c >> 8 & 255;
+    return c >> 16 & 255;
   };
   protoOf(Color).v1a = function (c) {
+    return c >> 8 & 255;
+  };
+  protoOf(Color).w1a = function (c) {
     return c & 255;
   };
-  protoOf(Color).x1a = function (s) {
+  protoOf(Color).y1a = function (s) {
     if (startsWith(s, '#')) {
       // Inline function 'kotlin.text.substring' call
       // Inline function 'kotlin.js.asDynamic' call
@@ -25768,7 +25769,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
     var tmp$ret$3 = s.toLowerCase();
-    var tmp1_elvis_lhs = this.s1a_1.w1(tmp$ret$3);
+    var tmp1_elvis_lhs = this.t1a_1.w1(tmp$ret$3);
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
       throw IllegalArgumentException_init_$Create$_0('Unknown color');
@@ -25804,15 +25805,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Timers() {
     Timers_instance = this;
     var tmp = this;
-    tmp.uo_1 = Timers$ring$lambda;
-    this.vo_1 = new JSONArray();
+    tmp.vo_1 = Timers$ring$lambda;
+    this.wo_1 = new JSONArray();
   }
-  protoOf(Timers).b1b = function () {
-    return this.vo_1.ug() > 0;
+  protoOf(Timers).c1b = function () {
+    return this.wo_1.ug() > 0;
   };
-  protoOf(Timers).r10 = function (ev) {
+  protoOf(Timers).s10 = function (ev) {
     // Inline function 'kotlin.Long.div' call
-    var now = Clock_getInstance().uq().r2() / 1000.0;
+    var now = Clock_getInstance().vq().r2() / 1000.0;
     var list = new JSONArray();
     var tmp0_safe_receiver = ev.lh('timers');
     if (tmp0_safe_receiver == null)
@@ -25832,14 +25833,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
          while (inductionVariable < last);
     }
-    Ui_getInstance().ep('timers', Expr_getInstance().qh(list));
+    Ui_getInstance().fp('timers', Expr_getInstance().qh(list));
     var tmp1_safe_receiver = ev.lh('recent');
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      Ui_getInstance().ep('timersRecent', Expr_getInstance().qh(tmp1_safe_receiver));
+      Ui_getInstance().fp('timersRecent', Expr_getInstance().qh(tmp1_safe_receiver));
     }
     var e = ev.yg('event');
     var tmp2_safe_receiver = ev.lh('ringing');
@@ -25848,9 +25849,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      var was = Timers_getInstance().b1b();
-      while (Timers_getInstance().vo_1.ug() > 0) {
-        Timers_getInstance().vo_1.tm(0);
+      var was = Timers_getInstance().c1b();
+      while (Timers_getInstance().wo_1.ug() > 0) {
+        Timers_getInstance().wo_1.tm(0);
       }
       var inductionVariable_0 = 0;
       var last_0 = tmp2_safe_receiver.ug();
@@ -25858,12 +25859,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
         do {
           var i_0 = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
-          Timers_getInstance().vo_1.sm((new JSONObject()).nf('name', tmp2_safe_receiver.sh(i_0).mf('name')));
+          Timers_getInstance().wo_1.sm((new JSONObject()).nf('name', tmp2_safe_receiver.sh(i_0).mf('name')));
         }
          while (inductionVariable_0 < last_0);
-      Ui_getInstance().ep('timersRinging', Expr_getInstance().qh(Timers_getInstance().vo_1));
+      Ui_getInstance().fp('timersRinging', Expr_getInstance().qh(Timers_getInstance().wo_1));
       var tmp;
-      if (Timers_getInstance().b1b()) {
+      if (Timers_getInstance().c1b()) {
         var tmp_0;
         if (!was) {
           tmp_0 = true;
@@ -25875,20 +25876,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp = false;
       }
       if (tmp) {
-        Platform_getInstance().sf_1('timer: ringing (' + Timers_getInstance().vo_1.ug() + ')');
-        PaneLink_getInstance().sy_1('timer');
-        Timers_getInstance().uo_1(true);
+        Platform_getInstance().sf_1('timer: ringing (' + Timers_getInstance().wo_1.ug() + ')');
+        PaneLink_getInstance().ty_1('timer');
+        Timers_getInstance().vo_1(true);
       } else {
-        if (was && !Timers_getInstance().b1b())
-          Timers_getInstance().uo_1(false);
+        if (was && !Timers_getInstance().c1b())
+          Timers_getInstance().vo_1(false);
       }
       return Unit_instance;
     }
     if (e == null)
       return Unit_instance;
     if (e.mf('type') === 'finished') {
-      this.vo_1.sm((new JSONObject()).nf('name', e.mf('name')));
-      Ui_getInstance().ep('timersRinging', Expr_getInstance().qh(this.vo_1));
+      this.wo_1.sm((new JSONObject()).nf('name', e.mf('name')));
+      Ui_getInstance().fp('timersRinging', Expr_getInstance().qh(this.wo_1));
       var tmp_1 = Platform_getInstance().sf_1;
       // Inline function 'kotlin.text.ifEmpty' call
       var this_0 = e.mf('name');
@@ -25902,25 +25903,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_2 = this_0;
       }
       tmp_1("timer: '" + tmp_2 + "' is done");
-      PaneLink_getInstance().sy_1('timer');
-      this.uo_1(true);
+      PaneLink_getInstance().ty_1('timer');
+      this.vo_1(true);
     }
   };
-  protoOf(Timers).c1b = function () {
-    if (!this.b1b())
+  protoOf(Timers).d1b = function () {
+    if (!this.c1b())
       return Unit_instance;
-    while (this.vo_1.ug() > 0) {
-      this.vo_1.tm(0);
+    while (this.wo_1.ug() > 0) {
+      this.wo_1.tm(0);
     }
-    Ui_getInstance().ep('timersRinging', Expr_getInstance().qh(this.vo_1));
-    this.uo_1(false);
+    Ui_getInstance().fp('timersRinging', Expr_getInstance().qh(this.wo_1));
+    this.vo_1(false);
     var tmp = Ha_getInstance();
-    var tmp_0 = (new JSONObject()).nf('type', 'pane/timer/stop').nf('screen_id', PaneLink_getInstance().fy_1);
+    var tmp_0 = (new JSONObject()).nf('type', 'pane/timer/stop').nf('screen_id', PaneLink_getInstance().gy_1);
     tmp.bg(tmp_0, Timers$stop$lambda);
   };
   protoOf(Timers).lo = function (a) {
     if (equals(a, 'stop')) {
-      this.c1b();
+      this.d1b();
       return Unit_instance;
     }
     var tmp0_elvis_lhs = a instanceof JSONObject ? a : null;
@@ -25934,7 +25935,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_0;
     if (o.jh('start')) {
       // Inline function 'kotlin.apply' call
-      var this_0 = (new JSONObject()).nf('type', 'pane/timer/start').nf('screen_id', PaneLink_getInstance().fy_1).nf('seconds', numberToInt(o.mm('start')));
+      var this_0 = (new JSONObject()).nf('type', 'pane/timer/start').nf('screen_id', PaneLink_getInstance().gy_1).nf('seconds', numberToInt(o.mm('start')));
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Timers.action.<anonymous>' call
       // Inline function 'kotlin.takeIf' call
@@ -25980,14 +25981,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Tone() {
   }
-  protoOf(Tone).d1b = function (saturate, brightness) {
+  protoOf(Tone).e1b = function (saturate, brightness) {
     return saturate === 1.0 && brightness === 1.0;
   };
-  protoOf(Tone).e1b = function (saturate, brightness) {
-    return this.d1b(saturate, brightness) ? '' : '\x00t' + saturate + ',' + brightness;
+  protoOf(Tone).f1b = function (saturate, brightness) {
+    return this.e1b(saturate, brightness) ? '' : '\x00t' + saturate + ',' + brightness;
   };
-  protoOf(Tone).f1b = function (px, saturate, brightness) {
-    if (this.d1b(saturate, brightness))
+  protoOf(Tone).g1b = function (px, saturate, brightness) {
+    if (this.e1b(saturate, brightness))
       return Unit_instance;
     var s = saturate;
     var b = brightness;
@@ -26016,18 +26017,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Ui() {
     Ui_instance = this;
-    this.bp_1 = null;
-    this.cp_1 = HashMap_init_$Create$();
-    this.dp_1 = null;
+    this.cp_1 = null;
+    this.dp_1 = HashMap_init_$Create$();
+    this.ep_1 = null;
   }
   protoOf(Ui).ca = function (k) {
-    return this.cp_1.w1(k);
+    return this.dp_1.w1(k);
   };
-  protoOf(Ui).ep = function (k, v) {
-    if (!equals(this.cp_1.w1(k), v)) {
+  protoOf(Ui).fp = function (k, v) {
+    if (!equals(this.dp_1.w1(k), v)) {
       // Inline function 'kotlin.collections.set' call
-      this.cp_1.t4(k, v);
-      var tmp0_safe_receiver = this.dp_1;
+      this.dp_1.t4(k, v);
+      var tmp0_safe_receiver = this.ep_1;
       if (tmp0_safe_receiver == null)
         null;
       else
@@ -26124,7 +26125,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function spawn($this, root, o, at) {
     var w = numberToInt(root.clientWidth * window.devicePixelRatio);
     var h = numberToInt(root.clientHeight * window.devicePixelRatio);
-    var tmp0_elvis_lhs = $this.h1b_1;
+    var tmp0_elvis_lhs = $this.i1b_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       // Inline function 'kotlin.also' call
@@ -26134,10 +26135,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'io.baldwin.pane.web.Fx.spawn.<anonymous>' call
       this_0.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10';
       root.appendChild(this_0);
-      Fx_getInstance().h1b_1 = this_0;
+      Fx_getInstance().i1b_1 = this_0;
       var tmp_1 = Fx_getInstance();
       // Inline function 'kotlin.js.asDynamic' call
-      tmp_1.i1b_1 = this_0.getContext('2d');
+      tmp_1.j1b_1 = this_0.getContext('2d');
       tmp = this_0;
     } else {
       tmp = tmp0_elvis_lhs;
@@ -26160,58 +26161,58 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (!(cv.parentElement === root) || !(root.lastElementChild === cv)) {
       root.appendChild(cv);
     }
-    $this.g1b_1.d11_1 = w;
-    $this.g1b_1.e11_1 = h;
-    $this.g1b_1.f11_1 = Style_getInstance().ps(1.0);
-    $this.g1b_1.l15(o, at);
-    if (!$this.j1b_1 && !$this.g1b_1.k15()) {
-      $this.j1b_1 = true;
-      $this.k1b_1 = 0.0;
+    $this.h1b_1.e11_1 = w;
+    $this.h1b_1.f11_1 = h;
+    $this.h1b_1.g11_1 = Style_getInstance().qs(1.0);
+    $this.h1b_1.m15(o, at);
+    if (!$this.k1b_1 && !$this.h1b_1.l15()) {
+      $this.k1b_1 = true;
       $this.l1b_1 = 0.0;
+      $this.m1b_1 = 0.0;
       var tmp_3 = window;
       tmp_3.requestAnimationFrame(Fx$spawn$lambda);
     }
   }
   function frame($this, ts) {
-    if ($this.k1b_1 === 0.0)
-      $this.k1b_1 = ts - 16.667;
-    $this.l1b_1 = $this.l1b_1 + (ts - $this.k1b_1) / 16.667;
-    $this.k1b_1 = ts;
-    var steps = coerceAtMost(numberToInt($this.l1b_1 + 0.25), 4);
-    $this.l1b_1 = $this.l1b_1 - steps;
-    if ($this.l1b_1 < -0.5)
-      $this.l1b_1 = 0.0;
+    if ($this.l1b_1 === 0.0)
+      $this.l1b_1 = ts - 16.667;
+    $this.m1b_1 = $this.m1b_1 + (ts - $this.l1b_1) / 16.667;
+    $this.l1b_1 = ts;
+    var steps = coerceAtMost(numberToInt($this.m1b_1 + 0.25), 4);
+    $this.m1b_1 = $this.m1b_1 - steps;
+    if ($this.m1b_1 < -0.5)
+      $this.m1b_1 = 0.0;
     $l$loop: while (true) {
       var tmp;
       var _unary__edvuaz = steps;
       steps = _unary__edvuaz - 1 | 0;
       if (_unary__edvuaz > 0) {
-        tmp = !$this.g1b_1.k15();
+        tmp = !$this.h1b_1.l15();
       } else {
         tmp = false;
       }
       if (!tmp) {
         break $l$loop;
       }
-      $this.g1b_1.m15();
+      $this.h1b_1.n15();
     }
-    var c = $this.i1b_1;
+    var c = $this.j1b_1;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    $this.g1b_1.a11($this.n1b_1);
+    $this.h1b_1.b11($this.o1b_1);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     Platform_getInstance().tf_1('fx_frames', new Long(1, 0));
-    if ($this.g1b_1.k15()) {
-      $this.j1b_1 = false;
-      var tmp0_safe_receiver = $this.h1b_1;
+    if ($this.h1b_1.l15()) {
+      $this.k1b_1 = false;
+      var tmp0_safe_receiver = $this.i1b_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
         tmp0_safe_receiver.remove();
       }
-      $this.h1b_1 = null;
       $this.i1b_1 = null;
+      $this.j1b_1 = null;
       return Unit_instance;
     }
     var tmp_0 = window;
@@ -26219,16 +26220,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function raster($this, s) {
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = $this.m1b_1;
-    var key = s.s12_1;
+    var this_0 = $this.n1b_1;
+    var key = s.t12_1;
     var value = this_0.w1(key);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.web.Fx.raster.<anonymous>' call
       var cv = document.createElement('canvas');
-      cv.width = numberToInt(s.t12_1);
-      cv.height = numberToInt(s.u12_1);
-      s.n15(new WebCanvas(cv.getContext('2d')));
+      cv.width = numberToInt(s.u12_1);
+      cv.height = numberToInt(s.v12_1);
+      s.o15(new WebCanvas(cv.getContext('2d')));
       var answer = cv;
       this_0.t4(key, answer);
       tmp = answer;
@@ -26253,38 +26254,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Fx$sink$1() {
   }
-  protoOf(Fx$sink$1).h11 = function (cx, cy, ax, ay, bx, by, s, argb) {
+  protoOf(Fx$sink$1).i11 = function (cx, cy, ax, ay, bx, by, s, argb) {
     var a = (argb >>> 24 | 0) & 255;
     if (a === 0)
       return Unit_instance;
-    var c = Fx_getInstance().i1b_1;
+    var c = Fx_getInstance().j1b_1;
     c.globalAlpha = a / 255.0;
     if (s === SolidSprite_getInstance()) {
       c.setTransform(ax, ay, bx, by, cx, cy);
       c.fillStyle = css(argb | -16777216);
       c.fillRect(-1, -1, 2, 2);
     } else {
-      var w = s.t12_1;
-      var h = s.u12_1;
+      var w = s.u12_1;
+      var h = s.v12_1;
       c.setTransform(ax * 2 / w, ay * 2 / w, bx * 2 / h, by * 2 / h, cx - ax - bx, cy - ay - by);
       c.drawImage(raster(Fx_getInstance(), s), 0, 0);
     }
   };
   function Fx() {
     Fx_instance = this;
-    this.g1b_1 = new Particles();
-    this.h1b_1 = null;
+    this.h1b_1 = new Particles();
     this.i1b_1 = null;
-    this.j1b_1 = false;
-    this.k1b_1 = 0.0;
+    this.j1b_1 = null;
+    this.k1b_1 = false;
     this.l1b_1 = 0.0;
-    this.m1b_1 = HashMap_init_$Create$();
+    this.m1b_1 = 0.0;
+    this.n1b_1 = HashMap_init_$Create$();
     var tmp = this;
-    tmp.n1b_1 = new Fx$sink$1();
+    tmp.o1b_1 = new Fx$sink$1();
   }
-  protoOf(Fx).o1b = function (root, list, at, dpr) {
+  protoOf(Fx).p1b = function (root, list, at, dpr) {
     var tmp = Companion_getInstance_15();
-    return tmp.u11(list, Fx$roll$lambda(root, at));
+    return tmp.v11(list, Fx$roll$lambda(root, at));
   };
   var Fx_instance;
   function Fx_getInstance() {
@@ -26312,17 +26313,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : trimEnd(tmp2_safe_receiver, charArrayOf([_Char___init__impl__6a9atx(47)]));
     var haWs = tmp3_elvis_lhs == null ? replaceFirst(haHttp, 'http', 'ws') : tmp3_elvis_lhs;
     var base = substringBeforeLast(window.location.pathname, _Char___init__impl__6a9atx(47)) + '/';
-    WebPlatform_getInstance().r1b(base);
+    WebPlatform_getInstance().s1b(base);
     var w = window.innerWidth;
     var tmp = Builtins_getInstance();
     var tmp4_elvis_lhs = main$p(q, 'device');
-    tmp.qp_1 = tmp4_elvis_lhs == null ? w < 600 ? 'phone' : w < 1200 ? 'tablet' : 'desktop' : tmp4_elvis_lhs;
+    tmp.rp_1 = tmp4_elvis_lhs == null ? w < 600 ? 'phone' : w < 1200 ? 'tablet' : 'desktop' : tmp4_elvis_lhs;
     var tmp_0 = Builtins_getInstance();
     var tmp5_elvis_lhs = main$p(q, 'name');
-    tmp_0.rp_1 = tmp5_elvis_lhs == null ? '' : tmp5_elvis_lhs;
+    tmp_0.sp_1 = tmp5_elvis_lhs == null ? '' : tmp5_elvis_lhs;
     var link = new WebHa(haHttp, haWs + '/api/websocket', main$p(q, 'token'));
     var tmp_1 = WebImages_getInstance();
-    tmp_1.w1b_1 = main$lambda(link);
+    tmp_1.x1b_1 = main$lambda(link);
     Ha_getInstance().le_1 = link;
     Ha_getInstance().me_1 = haHttp;
     var tmp_2 = document.getElementById('pane');
@@ -26363,19 +26364,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
     } else {
       tmp_6 = tmp6_elvis_lhs;
     }
-    tmp_3.fy_1 = tmp_6;
-    PaneLink_getInstance().gy_1 = 'web';
+    tmp_3.gy_1 = tmp_6;
+    PaneLink_getInstance().hy_1 = 'web';
     var tmp_7 = PaneLink_getInstance();
-    tmp_7.iy_1 = main$lambda_0;
+    tmp_7.jy_1 = main$lambda_0;
     battery();
     // Inline function 'kotlin.text.ifEmpty' call
-    var this_1 = Builtins_getInstance().rp_1;
+    var this_1 = Builtins_getInstance().sp_1;
     // Inline function 'kotlin.contracts.contract' call
     var tmp_8;
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(this_1) === 0) {
       // Inline function 'io.baldwin.pane.web.main.<anonymous>' call
-      tmp_8 = PaneLink_getInstance().fy_1;
+      tmp_8 = PaneLink_getInstance().gy_1;
     } else {
       tmp_8 = this_1;
     }
@@ -26454,7 +26455,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function main$load(link, layoutUrl, haHttp, layoutName, screen, q) {
     var h = {};
-    var token = link.e1c();
+    var token = link.f1c();
     if (!(token == null) && startsWith(layoutUrl, haHttp)) {
       h['Authorization'] = 'Bearer ' + token;
     }
@@ -26509,7 +26510,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function main$lambda($link) {
     return function () {
-      return $link.e1c();
+      return $link.f1c();
     };
   }
   function main$lambda_0(c) {
@@ -26534,13 +26535,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     };
   }
   function sam$io_baldwin_pane_Runnable$0_28(function_0) {
-    this.f1c_1 = function_0;
+    this.g1c_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_28).ng = function () {
-    return this.f1c_1();
+    return this.g1c_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_28).s2 = function () {
-    return this.f1c_1;
+    return this.g1c_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_28).equals = function (other) {
     var tmp;
@@ -26587,8 +26588,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function main$lambda$lambda_1($screen) {
     return function () {
-      WebText_getInstance().l1c();
-      $screen.n1c_1.l18();
+      WebText_getInstance().m1c();
+      $screen.o1c_1.m18();
       return Unit_instance;
     };
   }
@@ -26597,7 +26598,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       Ha_getInstance().ah();
       var tmp;
       if (!(main$p($q, 'link') === '0')) {
-        PaneLink_getInstance().x10($screen.n1c_1);
+        PaneLink_getInstance().y10($screen.o1c_1);
         tmp = Unit_instance;
       }
       $link.wh(main$lambda$lambda_0($fromHa, $link, $layoutUrl, $haHttp, $layoutName, $screen, $q));
@@ -26612,14 +26613,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function battery$lambda(b) {
     _init_properties_Main_kt__xi25uv();
     var tmp = PaneLink_getInstance();
-    tmp.hy_1 = battery$lambda$lambda(b);
+    tmp.iy_1 = battery$lambda$lambda(b);
     b.addEventListener('levelchange', battery$lambda$lambda_0);
     b.addEventListener('chargingchange', battery$lambda$lambda_1);
     invoke$read();
     return Unit_instance;
   }
   function invoke$read() {
-    PaneLink_getInstance().w10();
+    PaneLink_getInstance().x10();
   }
   function battery$lambda$lambda($b) {
     return function () {
@@ -26644,7 +26645,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp = JSON;
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.collections.associate' call
-    var this_0 = WebPlatform_getInstance().p1b_1.y1();
+    var this_0 = WebPlatform_getInstance().q1b_1.y1();
     var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16);
     // Inline function 'kotlin.collections.associateTo' call
     var destination = LinkedHashMap_init_$Create$_0(capacity);
@@ -26675,39 +26676,39 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function debugHooks$lambda_0() {
     _init_properties_Main_kt__xi25uv();
-    return joinToString_0(WebPlatform_getInstance().q1b_1, '\n');
+    return joinToString_0(WebPlatform_getInstance().r1b_1, '\n');
   }
   function debugHooks$lambda_1($s) {
     return function () {
-      return $s.n1c_1.l1a().qm(2);
+      return $s.o1c_1.m1a().qm(2);
     };
   }
   function debugHooks$lambda_2($s) {
     return function (q) {
-      return $s.n1c_1.k1a(q).qm(1);
+      return $s.o1c_1.l1a(q).qm(1);
     };
   }
   function debugHooks$lambda_3($s) {
     return function (a) {
-      $s.n1c_1.p10((new JSONTokener(a)).jm());
+      $s.o1c_1.q10((new JSONTokener(a)).jm());
       return Unit_instance;
     };
   }
   function debugHooks$lambda_4($s) {
     return function (page) {
-      $s.n1c_1.fp(page);
+      $s.o1c_1.gp(page);
       return Unit_instance;
     };
   }
   function debugHooks$lambda_5($s) {
     return function (id) {
-      $s.n1c_1.wo(id, null);
+      $s.o1c_1.xo(id, null);
       return Unit_instance;
     };
   }
   function debugHooks$lambda_6($s) {
     return function () {
-      $s.n1c_1.tn(null);
+      $s.o1c_1.tn(null);
       return Unit_instance;
     };
   }
@@ -26715,11 +26716,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return function (t) {
       var tmp;
       try {
-        var first = $screen.n1c_1.yy_1 == null;
-        $screen.n1c_1.k19(new Doc(JSONObject_init_$Create$(t)), first ? main$p($q, 'page') : $screen.n1c_1.zy_1);
+        var first = $screen.o1c_1.zy_1 == null;
+        $screen.o1c_1.l19(new Doc(JSONObject_init_$Create$(t)), first ? main$p($q, 'page') : $screen.o1c_1.az_1);
         var tmp_0;
         if (first) {
-          $screen.r1c();
+          $screen.s1c();
           tmp_0 = Unit_instance;
         }
         tmp = tmp_0;
@@ -26773,15 +26774,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
     main();
   }
   function WImage(src, width, height) {
-    this.s1c_1 = src;
-    this.t1c_1 = width;
-    this.u1c_1 = height;
+    this.t1c_1 = src;
+    this.u1c_1 = width;
+    this.v1c_1 = height;
   }
   protoOf(WImage).fj = function () {
-    return this.t1c_1;
+    return this.u1c_1;
   };
   protoOf(WImage).gj = function () {
-    return this.u1c_1;
+    return this.v1c_1;
   };
   function css(c) {
     var a = (c >>> 24 | 0) & 255;
@@ -26797,7 +26798,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return o;
   }
   function apply_0($this, p, fill) {
-    var c = $this.v1c_1;
+    var c = $this.w1c_1;
     var s = p.lk_1;
     var tmp;
     if (s instanceof LinearGradient) {
@@ -26830,8 +26831,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp0_0 = p.jk_1.b2_1;
       c.lineJoin = tmp0_0 === 1 ? 'round' : tmp0_0 === 2 ? 'bevel' : 'miter';
       var d = p.kk_1;
-      if (!(d === $this.y1c_1)) {
-        $this.y1c_1 = d;
+      if (!(d === $this.z1c_1)) {
+        $this.z1c_1 = d;
         var tmp_0;
         if (d == null) {
           // Inline function 'kotlin.arrayOf' call
@@ -26853,7 +26854,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
   }
   function reset_0($this, p) {
-    var c = $this.v1c_1;
+    var c = $this.w1c_1;
     if (!(p.mk_1 == null)) {
       c.shadowBlur = 0;
       c.shadowOffsetX = 0;
@@ -26981,12 +26982,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return a;
   }
   function compositeLayer($this) {
-    var rec = $this.x1c_1.q3($this.x1c_1.j() - 1 | 0);
+    var rec = $this.y1c_1.q3($this.y1c_1.j() - 1 | 0);
     var main = rec.main;
-    $this.v1c_1 = main;
-    $this.y1c_1 = null;
+    $this.w1c_1 = main;
+    $this.z1c_1 = null;
     main.restore();
-    $this.w1c_1 = $this.w1c_1 - 1 | 0;
+    $this.x1c_1 = $this.x1c_1 - 1 | 0;
     main.save();
     main.setTransform(1, 0, 0, 1, 0, 0);
     var tmp = rec.alpha;
@@ -27006,7 +27007,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var s = tmp_0;
     if (s.fl_1 === 1.0 && s.gl_1 === 1.0)
       return false;
-    var c = $this.v1c_1;
+    var c = $this.w1c_1;
     c.save();
     fillShape();
     c.clip();
@@ -27022,31 +27023,31 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return true;
   }
   function font($this, p) {
-    $this.v1c_1.font = cssFont(p.pk_1, p.nk_1, 'sans-serif');
-    $this.v1c_1.letterSpacing = '0px';
+    $this.w1c_1.font = cssFont(p.pk_1, p.nk_1, 'sans-serif');
+    $this.w1c_1.letterSpacing = '0px';
   }
   function WebCanvas$drawRect$lambda(this$0, $l, $t, $r, $b) {
     return function () {
-      this$0.v1c_1.beginPath();
-      this$0.v1c_1.rect($l, $t, $r - $l, $b - $t);
+      this$0.w1c_1.beginPath();
+      this$0.w1c_1.rect($l, $t, $r - $l, $b - $t);
       return Unit_instance;
     };
   }
   function WebCanvas$drawRoundRect$lambda(this$0, $rc, $rx, $ry) {
     return function () {
-      this$0.v1c_1.beginPath();
-      return this$0.v1c_1.roundRect($rc.vi_1, $rc.wi_1, $rc.dj(), $rc.ej(), xy($rx, $ry));
+      this$0.w1c_1.beginPath();
+      return this$0.w1c_1.roundRect($rc.vi_1, $rc.wi_1, $rc.dj(), $rc.ej(), xy($rx, $ry));
     };
   }
   function WebCanvas$drawCircle$lambda(this$0, $cx, $cy, $r) {
     return function () {
-      this$0.v1c_1.beginPath();
-      return this$0.v1c_1.arc($cx, $cy, $r, 0, 2 * 3.141592653589793);
+      this$0.w1c_1.beginPath();
+      return this$0.w1c_1.arc($cx, $cy, $r, 0, 2 * 3.141592653589793);
     };
   }
   function WebCanvas$drawArc$lambda(this$0, $oval, $rx, $ry, $a0, $a1, $sweep) {
     return function () {
-      this$0.v1c_1.beginPath();
+      this$0.w1c_1.beginPath();
       var tmp = $oval.bj();
       var tmp_0 = $oval.cj();
       // Inline function 'kotlin.math.abs' call
@@ -27055,83 +27056,83 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.math.abs' call
       var x_0 = $ry;
       var tmp$ret$1 = Math.abs(x_0);
-      return this$0.v1c_1.ellipse(tmp, tmp_0, tmp_1, tmp$ret$1, 0, $a0, $a1, $sweep < 0);
+      return this$0.w1c_1.ellipse(tmp, tmp_0, tmp_1, tmp$ret$1, 0, $a0, $a1, $sweep < 0);
     };
   }
   function WebCanvas$drawPath$lambda(this$0, $p2) {
     return function () {
-      this$0.v1c_1.beginPath();
-      this$0.v1c_1.rect(-100000.0, -100000.0, 200000.0, 200000.0);
-      this$0.v1c_1.clip($p2);
-      this$0.v1c_1.beginPath();
-      this$0.v1c_1.rect(-100000.0, -100000.0, 200000.0, 200000.0);
+      this$0.w1c_1.beginPath();
+      this$0.w1c_1.rect(-100000.0, -100000.0, 200000.0, 200000.0);
+      this$0.w1c_1.clip($p2);
+      this$0.w1c_1.beginPath();
+      this$0.w1c_1.rect(-100000.0, -100000.0, 200000.0, 200000.0);
       return Unit_instance;
     };
   }
   function WebCanvas(ctx) {
-    this.v1c_1 = ctx;
-    this.w1c_1 = 0;
-    this.x1c_1 = ArrayList_init_$Create$();
-    this.y1c_1 = null;
+    this.w1c_1 = ctx;
+    this.x1c_1 = 0;
+    this.y1c_1 = ArrayList_init_$Create$();
+    this.z1c_1 = null;
   }
   protoOf(WebCanvas).ij = function () {
-    this.v1c_1.save();
-    var _unary__edvuaz = this.w1c_1;
-    this.w1c_1 = _unary__edvuaz + 1 | 0;
+    this.w1c_1.save();
+    var _unary__edvuaz = this.x1c_1;
+    this.x1c_1 = _unary__edvuaz + 1 | 0;
     return _unary__edvuaz;
   };
   protoOf(WebCanvas).jj = function () {
-    var top = lastOrNull(this.x1c_1);
-    if (top != null && top.depth == (this.w1c_1 - 1 | 0)) {
+    var top = lastOrNull(this.y1c_1);
+    if (top != null && top.depth == (this.x1c_1 - 1 | 0)) {
       compositeLayer(this);
       return Unit_instance;
     }
-    this.v1c_1.restore();
-    this.w1c_1 = this.w1c_1 - 1 | 0;
+    this.w1c_1.restore();
+    this.x1c_1 = this.x1c_1 - 1 | 0;
   };
   protoOf(WebCanvas).kj = function (count) {
-    while (this.w1c_1 > count)
+    while (this.x1c_1 > count)
       this.jj();
   };
   protoOf(WebCanvas).lj = function (l, t, r, b, alpha) {
-    var main = this.v1c_1;
+    var main = this.w1c_1;
     var cv = document.createElement('canvas');
     cv.width = main.canvas.width;
     cv.height = main.canvas.height;
     var off = cv.getContext('2d');
     off.setTransform(main.getTransform());
     var rec = {};
-    rec.depth = this.w1c_1;
+    rec.depth = this.x1c_1;
     rec.main = main;
     rec.cv = cv;
     rec.alpha = alpha;
-    this.x1c_1.f(!(rec == null) ? rec : THROW_CCE());
+    this.y1c_1.f(!(rec == null) ? rec : THROW_CCE());
     main.save();
-    this.w1c_1 = this.w1c_1 + 1 | 0;
-    this.v1c_1 = off;
-    this.y1c_1 = null;
-    return this.w1c_1 - 1 | 0;
+    this.x1c_1 = this.x1c_1 + 1 | 0;
+    this.w1c_1 = off;
+    this.z1c_1 = null;
+    return this.x1c_1 - 1 | 0;
   };
   protoOf(WebCanvas).mj = function (dx, dy) {
-    this.v1c_1.translate(dx, dy);
+    this.w1c_1.translate(dx, dy);
   };
   protoOf(WebCanvas).nj = function (deg, px, py) {
-    this.v1c_1.translate(px, py);
-    this.v1c_1.rotate(deg * 3.141592653589793 / 180);
-    this.v1c_1.translate(-px, -py);
+    this.w1c_1.translate(px, py);
+    this.w1c_1.rotate(deg * 3.141592653589793 / 180);
+    this.w1c_1.translate(-px, -py);
   };
   protoOf(WebCanvas).oj = function (sx, sy, px, py) {
-    this.v1c_1.translate(px, py);
-    this.v1c_1.scale(sx, sy);
-    this.v1c_1.translate(-px, -py);
+    this.w1c_1.translate(px, py);
+    this.w1c_1.scale(sx, sy);
+    this.w1c_1.translate(-px, -py);
   };
   protoOf(WebCanvas).qj = function (l, t, r, b) {
-    this.v1c_1.beginPath();
-    this.v1c_1.rect(l, t, r - l, b - t);
-    this.v1c_1.clip();
+    this.w1c_1.beginPath();
+    this.w1c_1.rect(l, t, r - l, b - t);
+    this.w1c_1.clip();
   };
   protoOf(WebCanvas).rj = function (p) {
-    this.v1c_1.clip(path2d(this, p));
+    this.w1c_1.clip(path2d(this, p));
   };
   protoOf(WebCanvas).sj = function (l, t, r, b, p) {
     var tmp;
@@ -27147,9 +27148,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     apply_0(this, p, fill);
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawRect.<anonymous>' call
     if (fill) {
-      this.v1c_1.fillRect(l, t, r - l, b - t);
+      this.w1c_1.fillRect(l, t, r - l, b - t);
     } else {
-      this.v1c_1.strokeRect(l, t, r - l, b - t);
+      this.w1c_1.strokeRect(l, t, r - l, b - t);
     }
     reset_0(this, p);
   };
@@ -27163,9 +27164,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawRoundRect.<anonymous>' call
     shape();
     if (fill) {
-      this.v1c_1.fill();
+      this.w1c_1.fill();
     } else {
-      this.v1c_1.stroke();
+      this.w1c_1.stroke();
     }
     reset_0(this, p);
   };
@@ -27179,18 +27180,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawCircle.<anonymous>' call
     shape();
     if (fill) {
-      this.v1c_1.fill();
+      this.w1c_1.fill();
     } else {
-      this.v1c_1.stroke();
+      this.w1c_1.stroke();
     }
     reset_0(this, p);
   };
   protoOf(WebCanvas).vj = function (x0, y0, x1, y1, p) {
     apply_0(this, p, false);
-    this.v1c_1.beginPath();
-    this.v1c_1.moveTo(x0, y0);
-    this.v1c_1.lineTo(x1, y1);
-    this.v1c_1.stroke();
+    this.w1c_1.beginPath();
+    this.w1c_1.moveTo(x0, y0);
+    this.w1c_1.lineTo(x1, y1);
+    this.w1c_1.stroke();
     reset_0(this, p);
   };
   protoOf(WebCanvas).wj = function (oval, start, sweep, p) {
@@ -27205,9 +27206,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawArc.<anonymous>' call
     shape();
     if (fill) {
-      this.v1c_1.fill();
+      this.w1c_1.fill();
     } else {
-      this.v1c_1.stroke();
+      this.w1c_1.stroke();
     }
     reset_0(this, p);
   };
@@ -27226,36 +27227,36 @@ if (typeof String.prototype.startsWith === 'undefined') {
     apply_0(this, p, fill);
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawPath.<anonymous>' call
     if (fill) {
-      this.v1c_1.fill(p2);
+      this.w1c_1.fill(p2);
     } else {
-      this.v1c_1.stroke(p2);
+      this.w1c_1.stroke(p2);
     }
     reset_0(this, p);
   };
   protoOf(WebCanvas).yj = function (s, x, y, p) {
     font(this, p);
     var tmp0 = p.ok_1.b2_1;
-    this.v1c_1.textAlign = tmp0 === 1 ? 'center' : tmp0 === 2 ? 'right' : 'left';
-    this.v1c_1.textBaseline = 'alphabetic';
+    this.w1c_1.textAlign = tmp0 === 1 ? 'center' : tmp0 === 2 ? 'right' : 'left';
+    this.w1c_1.textBaseline = 'alphabetic';
     // Inline function 'io.baldwin.pane.web.WebCanvas.draw' call
     var fill = p.fk_1.equals(Style_FILL_getInstance());
     apply_0(this, p, fill);
     // Inline function 'io.baldwin.pane.web.WebCanvas.drawText.<anonymous>' call
     if (fill) {
-      this.v1c_1.fillText(s, x, y);
+      this.w1c_1.fillText(s, x, y);
     } else {
-      this.v1c_1.strokeText(s, x, y);
+      this.w1c_1.strokeText(s, x, y);
     }
     reset_0(this, p);
   };
   protoOf(WebCanvas).zj = function (s, p) {
     font(this, p);
-    var tmp = this.v1c_1.measureText(s).width;
+    var tmp = this.w1c_1.measureText(s).width;
     return numberToDouble(isNumber(tmp) ? tmp : THROW_CCE());
   };
   protoOf(WebCanvas).ak = function (p) {
     font(this, p);
-    var m = this.v1c_1.measureText('Hg');
+    var m = this.w1c_1.measureText('Hg');
     var tmp = m.fontBoundingBoxAscent;
     var tmp0_safe_receiver = isNumber(tmp) ? tmp : null;
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : numberToDouble(tmp0_safe_receiver);
@@ -27269,8 +27270,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   };
   protoOf(WebCanvas).bk = function (box, x, y, color, shadow) {
     var t = box instanceof WText ? box : THROW_CCE();
-    var c = this.v1c_1;
-    var st = t.z1c_1;
+    var c = this.w1c_1;
+    var st = t.a1d_1;
     c.fillStyle = css(color);
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
@@ -27281,35 +27282,35 @@ if (typeof String.prototype.startsWith === 'undefined') {
       c.shadowOffsetY = shadow.jl_1;
       c.shadowColor = css(shadow.kl_1);
     }
-    var regular = cssFont(st.j17_1, st.i17_1, st.k17_1);
+    var regular = cssFont(st.k17_1, st.j17_1, st.l17_1);
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = st.j17_1;
+    var b = st.k17_1;
     var tmp$ret$0 = Math.max(700, b);
-    var bold = cssFont(tmp$ret$0, st.i17_1, st.k17_1);
+    var bold = cssFont(tmp$ret$0, st.j17_1, st.l17_1);
     var cur = '';
-    var by = y + t.c1d_1;
-    var _iterator__ex2g4s = t.a1d_1.g();
+    var by = y + t.d1d_1;
+    var _iterator__ex2g4s = t.b1d_1.g();
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
-      var lx = x + l.l1d_1 + t.e1d_1;
+      var lx = x + l.m1d_1 + t.f1d_1;
       var inductionVariable = 0;
-      var last = l.h1d_1.length - 1 | 0;
+      var last = l.i1d_1.length - 1 | 0;
       if (inductionVariable <= last)
         $l$loop: do {
           var j = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
-          var g = l.h1d_1[j];
+          var g = l.i1d_1[j];
           if (g === ' ')
             continue $l$loop;
-          var f = l.j1d_1[j] ? bold : regular;
+          var f = l.k1d_1[j] ? bold : regular;
           if (!(f === cur)) {
             c.font = f;
             cur = f;
           }
-          c.fillText(g, lx + l.i1d_1[j], by);
+          c.fillText(g, lx + l.j1d_1[j], by);
         }
          while (inductionVariable <= last);
-      by = by + t.d1d_1;
+      by = by + t.e1d_1;
     }
     if (!(shadow == null)) {
       c.shadowBlur = 0;
@@ -27320,11 +27321,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
   };
   protoOf(WebCanvas).ck = function (img, dst, alpha) {
     var w = img instanceof WImage ? img : THROW_CCE();
-    var c = this.v1c_1;
+    var c = this.w1c_1;
     if (!(alpha === 255))
       c.globalAlpha = alpha / 255.0;
     c.imageSmoothingQuality = 'high';
-    c.drawImage(w.s1c_1, dst.vi_1, dst.wi_1, dst.dj(), dst.ej());
+    c.drawImage(w.t1c_1, dst.vi_1, dst.wi_1, dst.dj(), dst.ej());
     if (!(alpha === 255))
       c.globalAlpha = 1;
   };
@@ -27348,7 +27349,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         tmp_3 = '?' + q;
       }
       tmp_1.replaceState(null, '', tmp_2 + tmp_3);
-      post$default($this, 'grant_type=authorization_code&code=' + enc($this, code) + '&client_id=' + enc($this, $this.a1c_1), done);
+      post$default($this, 'grant_type=authorization_code&code=' + enc($this, code) + '&client_id=' + enc($this, $this.b1c_1), done);
       return Unit_instance;
     }
     var tmp0_safe_receiver = saved($this);
@@ -27376,7 +27377,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.text.isNotEmpty' call
       var this_0 = o.mf('refresh');
       if (charSequenceLength(this_0) > 0)
-        return to(o.mf('refresh'), o.lm('client', $this.a1c_1));
+        return to(o.mf('refresh'), o.lm('client', $this.b1c_1));
     }
     var tmp1_safe_receiver = localStorage.getItem('hassTokens');
     if (tmp1_safe_receiver == null)
@@ -27404,7 +27405,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var h = {};
     h['Content-Type'] = 'application/x-www-form-urlencoded';
     var tmp = window;
-    var tmp_0 = $this.x1b_1 + '/auth/token';
+    var tmp_0 = $this.y1b_1 + '/auth/token';
     // Inline function 'org.w3c.fetch.RequestInit' call
     var referrer = undefined;
     var referrerPolicy = undefined;
@@ -27433,17 +27434,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     tmp_1.then(tmp_2, WebHa$post$lambda_0(done));
   }
   function post$default($this, body, done, cid, $super) {
-    cid = cid === VOID ? $this.a1c_1 : cid;
+    cid = cid === VOID ? $this.b1c_1 : cid;
     return post($this, body, done, cid);
   }
   function login($this) {
-    if (!($this.z1b_1 == null))
+    if (!($this.a1c_1 == null))
       return Unit_instance;
     var u = new URL(window.location.href);
     u.searchParams.delete('token');
     var tmp = toString_1(u);
     var back = typeof tmp === 'string' ? tmp : THROW_CCE();
-    window.location.href = $this.x1b_1 + '/auth/authorize?response_type=code&client_id=' + enc($this, $this.a1c_1) + '&redirect_uri=' + enc($this, back) + '&state=pane';
+    window.location.href = $this.y1b_1 + '/auth/authorize?response_type=code&client_id=' + enc($this, $this.b1c_1) + '&redirect_uri=' + enc($this, back) + '&state=pane';
   }
   function enc($this, s) {
     var tmp = encodeURIComponent(s);
@@ -27451,7 +27452,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebHa$token$lambda(this$0, $all) {
     return function (t, e) {
-      this$0.d1c_1 = null;
+      this$0.e1c_1 = null;
       var tmp0_iterator = $all.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
@@ -27464,10 +27465,10 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function WebHa$post$lambda$lambda(this$0, $cid, $done) {
     return function (t) {
       var o = JSONObject_init_$Create$(t);
-      this$0.b1c_1 = o.ih('access_token');
+      this$0.c1c_1 = o.ih('access_token');
       var tmp = this$0;
       var tmp_0 = Date.now();
-      tmp.c1c_1 = ((!(tmp_0 == null) ? typeof tmp_0 === 'number' : false) ? tmp_0 : THROW_CCE()) + o.hh('expires_in', 1800.0) * 1000;
+      tmp.d1c_1 = ((!(tmp_0 == null) ? typeof tmp_0 === 'number' : false) ? tmp_0 : THROW_CCE()) + o.hh('expires_in', 1800.0) * 1000;
       // Inline function 'kotlin.takeIf' call
       var this_0 = o.mf('refresh_token');
       // Inline function 'kotlin.contracts.contract' call
@@ -27487,7 +27488,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.contracts.contract' call
         localStorage.setItem('pane.auth', (new JSONObject()).nf('refresh', tmp0_safe_receiver).nf('client', $cid).toString());
       }
-      $done(this$0.b1c_1, null);
+      $done(this$0.c1c_1, null);
       return Unit_instance;
     };
   }
@@ -27557,43 +27558,43 @@ if (typeof String.prototype.startsWith === 'undefined') {
     };
   }
   function WebHa$open$4($s) {
-    this.m1d_1 = $s;
+    this.n1d_1 = $s;
   }
   protoOf(WebHa$open$4).of = function (text) {
-    if (this.m1d_1.readyState === 1) {
-      this.m1d_1.send(text);
+    if (this.n1d_1.readyState === 1) {
+      this.n1d_1.send(text);
     }
   };
   protoOf(WebHa$open$4).rf = function () {
-    this.m1d_1.close();
+    this.n1d_1.close();
   };
   function WebHa(http, ws, llat) {
-    this.x1b_1 = http;
-    this.y1b_1 = ws;
-    this.z1b_1 = llat;
-    this.a1c_1 = window.location.origin + '/';
-    this.b1c_1 = this.z1b_1;
-    this.c1c_1 = !(this.z1b_1 == null) ? 1.7976931348623157E308 : 0.0;
-    this.d1c_1 = null;
+    this.y1b_1 = http;
+    this.z1b_1 = ws;
+    this.a1c_1 = llat;
+    this.b1c_1 = window.location.origin + '/';
+    this.c1c_1 = this.a1c_1;
+    this.d1c_1 = !(this.a1c_1 == null) ? 1.7976931348623157E308 : 0.0;
+    this.e1c_1 = null;
   }
-  protoOf(WebHa).e1c = function () {
-    return this.b1c_1;
+  protoOf(WebHa).f1c = function () {
+    return this.c1c_1;
   };
   protoOf(WebHa).wh = function (done) {
     var tmp = Date.now();
     var now = (!(tmp == null) ? typeof tmp === 'number' : false) ? tmp : THROW_CCE();
-    var tmp0_safe_receiver = this.b1c_1;
+    var tmp0_safe_receiver = this.c1c_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
-      if (now < this.c1c_1 - 60000) {
+      if (now < this.d1c_1 - 60000) {
         done(tmp0_safe_receiver, null);
         return Unit_instance;
       }
     }
-    var tmp1_safe_receiver = this.d1c_1;
+    var tmp1_safe_receiver = this.e1c_1;
     if (tmp1_safe_receiver == null)
       null;
     else {
@@ -27604,20 +27605,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
       return Unit_instance;
     }
     var all = mutableListOf([done]);
-    this.d1c_1 = all;
+    this.e1c_1 = all;
     fetchToken(this, WebHa$token$lambda(this, all));
   };
   protoOf(WebHa).qf = function () {
-    if (!(this.z1b_1 == null)) {
+    if (!(this.a1c_1 == null)) {
       Platform_getInstance().sf_1('ha: the token in the URL was rejected; logging in instead');
-      this.z1b_1 = null;
+      this.a1c_1 = null;
     }
-    this.b1c_1 = null;
-    this.c1c_1 = 0.0;
+    this.c1c_1 = null;
+    this.d1c_1 = 0.0;
     localStorage.removeItem('pane.auth');
   };
   protoOf(WebHa).xg = function (url, onMessage, onClose) {
-    var s = new WebSocket(this.y1b_1);
+    var s = new WebSocket(this.z1b_1);
     var closed = {_v: false};
     s.onmessage = WebHa$open$lambda(onMessage);
     s.onclose = WebHa$open$lambda_0(closed, onClose);
@@ -27627,20 +27628,20 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Entry_0(img, loadedAt, loading, wantW, wantH, refreshMs, blur, sat, bright) {
     sat = sat === VOID ? 1.0 : sat;
     bright = bright === VOID ? 1.0 : bright;
-    this.n1d_1 = img;
-    this.o1d_1 = loadedAt;
-    this.p1d_1 = loading;
-    this.q1d_1 = wantW;
-    this.r1d_1 = wantH;
-    this.s1d_1 = refreshMs;
-    this.t1d_1 = blur;
-    this.u1d_1 = sat;
-    this.v1d_1 = bright;
+    this.o1d_1 = img;
+    this.p1d_1 = loadedAt;
+    this.q1d_1 = loading;
+    this.r1d_1 = wantW;
+    this.s1d_1 = wantH;
+    this.t1d_1 = refreshMs;
+    this.u1d_1 = blur;
+    this.v1d_1 = sat;
+    this.w1d_1 = bright;
   }
   function tick($this) {
     var now = window.performance.now();
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = $this.s1b_1.y1().g();
+    var _iterator__ex2g4s = $this.t1b_1.y1().g();
     while (_iterator__ex2g4s.h()) {
       var _destruct__k2r9zo = _iterator__ex2g4s.i();
       // Inline function 'kotlin.collections.component1' call
@@ -27648,17 +27649,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.collections.component2' call
       var e = _destruct__k2r9zo.t1();
       var url = substringBefore(key, _Char___init__impl__6a9atx(0));
-      if (e.s1d_1 > 0 && !e.p1d_1 && $this.u1b_1.q(url) && now - e.o1d_1 >= e.s1d_1) {
+      if (e.t1d_1 > 0 && !e.q1d_1 && $this.v1b_1.q(url) && now - e.p1d_1 >= e.t1d_1) {
         load($this, url, e);
       }
     }
   }
   function load($this, url, e) {
-    e.p1d_1 = true;
+    e.q1d_1 = true;
     var full = startsWith(url, '/') ? Ha_getInstance().me_1 + url : url;
     var headers = {};
     if (startsWith(url, '/') && !contains_4(url, 'token=')) {
-      var tmp0_safe_receiver = $this.w1b_1();
+      var tmp0_safe_receiver = $this.x1b_1();
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -27765,15 +27766,15 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return new WImage(cv, w, h);
   }
   function toned($this, src, sat, bright) {
-    var w = src.t1c_1;
-    var h = src.u1c_1;
+    var w = src.u1c_1;
+    var h = src.v1c_1;
     var cv = document.createElement('canvas');
     cv.width = w;
     cv.height = h;
     var c = cv.getContext('2d');
-    c.drawImage(src.s1c_1, 0, 0, w, h);
+    c.drawImage(src.t1c_1, 0, 0, w, h);
     try {
-      src.s1c_1.close();
+      src.t1c_1.close();
     } catch ($p) {
       if ($p instanceof Error) {
         var _unused_var__etf5q3 = $p;
@@ -27799,7 +27800,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = tmp + 1 | 0;
     }
     var px = tmp_1;
-    Tone_instance.f1b(px, sat, bright);
+    Tone_instance.g1b(px, sat, bright);
     var inductionVariable = 0;
     var last = px.length - 1 | 0;
     if (inductionVariable <= last)
@@ -27816,17 +27817,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return new WImage(cv, w, h);
   }
   function trim_0($this) {
-    var it = $this.s1b_1.y1().g();
-    while ($this.s1b_1.j() > 72 && it.h()) {
+    var it = $this.t1b_1.y1().g();
+    while ($this.t1b_1.j() > 72 && it.h()) {
       it.i();
       it.k3();
     }
   }
   function load$done($e, $url, ok) {
-    $e.p1d_1 = false;
-    $e.o1d_1 = window.performance.now();
+    $e.q1d_1 = false;
+    $e.p1d_1 = window.performance.now();
     if (!ok) {
-      ImgStatus_getInstance().fs($url);
+      ImgStatus_getInstance().gs($url);
     }
   }
   function load$use$close($bmp) {
@@ -27848,11 +27849,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var tmp_1;
     try {
       var tmp_2;
-      if ($e.t1d_1) {
-        tmp_2 = blurred(WebImages_getInstance(), bmp, coerceAtLeast($e.q1d_1, 8), coerceAtLeast($e.r1d_1, 8));
+      if ($e.u1d_1) {
+        tmp_2 = blurred(WebImages_getInstance(), bmp, coerceAtLeast($e.r1d_1, 8), coerceAtLeast($e.s1d_1, 8));
       } else {
         var sample = 1;
-        while ((bw / imul(sample, 2) | 0) >= $e.q1d_1 && (bh / imul(sample, 2) | 0) >= $e.r1d_1)
+        while ((bw / imul(sample, 2) | 0) >= $e.r1d_1 && (bh / imul(sample, 2) | 0) >= $e.s1d_1)
           sample = imul(sample, 2);
         var tmp_3;
         if (sample === 1) {
@@ -27886,12 +27887,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var out = tmp_1;
     var tmp_8 = $e;
     var tmp_9;
-    if (Tone_instance.d1b($e.u1d_1, $e.v1d_1)) {
+    if (Tone_instance.e1b($e.v1d_1, $e.w1d_1)) {
       tmp_9 = out;
     } else {
       var tmp_10;
       try {
-        tmp_10 = toned(WebImages_getInstance(), out, $e.u1d_1, $e.v1d_1);
+        tmp_10 = toned(WebImages_getInstance(), out, $e.v1d_1, $e.w1d_1);
       } catch ($p) {
         var tmp_11;
         if ($p instanceof Error) {
@@ -27904,12 +27905,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       tmp_9 = tmp_10;
     }
-    tmp_8.n1d_1 = tmp_9;
+    tmp_8.o1d_1 = tmp_9;
     load$done($e, $url, true);
     Platform_getInstance().tf_1('images_loaded', new Long(1, 0));
-    ImgStatus_getInstance().gs($url);
+    ImgStatus_getInstance().hs($url);
     trim_0(WebImages_getInstance());
-    var tmp0_safe_receiver = WebImages_getInstance().v1b_1;
+    var tmp0_safe_receiver = WebImages_getInstance().w1b_1;
     if (tmp0_safe_receiver == null)
       null;
     else
@@ -27986,8 +27987,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebImages$load$lambda$lambda_0($e) {
     return function (_unused_var__etf5q3) {
-      $e.p1d_1 = false;
-      $e.o1d_1 = window.performance.now();
+      $e.q1d_1 = false;
+      $e.p1d_1 = window.performance.now();
       return Unit_instance;
     };
   }
@@ -28012,8 +28013,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
         load$viaImg($full, $e, $url);
         tmp = Unit_instance;
       } else {
-        $e.p1d_1 = false;
-        $e.o1d_1 = window.performance.now();
+        $e.q1d_1 = false;
+        $e.p1d_1 = window.performance.now();
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -28033,23 +28034,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebImages() {
     WebImages_instance = this;
-    this.s1b_1 = LinkedHashMap_init_$Create$();
-    this.t1b_1 = 72;
-    this.u1b_1 = emptySet();
-    this.v1b_1 = null;
+    this.t1b_1 = LinkedHashMap_init_$Create$();
+    this.u1b_1 = 72;
+    this.v1b_1 = emptySet();
+    this.w1b_1 = null;
     var tmp = this;
-    tmp.w1b_1 = WebImages$bearer$lambda;
+    tmp.x1b_1 = WebImages$bearer$lambda;
     var tmp_0 = window;
     tmp_0.setInterval(WebImages$lambda(this), 1000);
   }
   protoOf(WebImages).ui = function (urls) {
-    this.u1b_1 = urls;
+    this.v1b_1 = urls;
   };
   protoOf(WebImages).ti = function (url, w, h, refreshSec, blur, saturate, brightness) {
-    Deps_instance.fr('@img:' + url);
-    if (ImgStatus_getInstance().pr(url))
+    Deps_instance.gr('@img:' + url);
+    if (ImgStatus_getInstance().qr(url))
       return null;
-    var key = (blur > 0 ? url + '\x00blur' : url) + Tone_instance.e1b(saturate, brightness);
+    var key = (blur > 0 ? url + '\x00blur' : url) + Tone_instance.f1b(saturate, brightness);
     var tmp;
     if (blur > 0) {
       // Inline function 'kotlin.math.max' call
@@ -28068,23 +28069,23 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_0 = h;
     }
     var wh = tmp_0;
-    var tmp0_elvis_lhs = this.s1b_1.u4(key);
+    var tmp0_elvis_lhs = this.t1b_1.u4(key);
     var e = tmp0_elvis_lhs == null ? new Entry_0(null, 0.0, false, ww, wh, 0.0, blur > 0, saturate, brightness) : tmp0_elvis_lhs;
     // Inline function 'kotlin.collections.set' call
-    this.s1b_1.t4(key, e);
+    this.t1b_1.t4(key, e);
     var tmp_1 = e;
     // Inline function 'kotlin.math.max' call
-    var a = e.q1d_1;
-    tmp_1.q1d_1 = Math.max(a, ww);
+    var a = e.r1d_1;
+    tmp_1.r1d_1 = Math.max(a, ww);
     var tmp_2 = e;
     // Inline function 'kotlin.math.max' call
-    var a_0 = e.r1d_1;
-    tmp_2.r1d_1 = Math.max(a_0, wh);
-    e.s1d_1 = refreshSec * 1000;
-    if (e.n1d_1 == null && !e.p1d_1) {
+    var a_0 = e.s1d_1;
+    tmp_2.s1d_1 = Math.max(a_0, wh);
+    e.t1d_1 = refreshSec * 1000;
+    if (e.o1d_1 == null && !e.q1d_1) {
       load(this, url, e);
     }
-    return e.n1d_1;
+    return e.o1d_1;
   };
   var WebImages_instance;
   function WebImages_getInstance() {
@@ -28107,9 +28108,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebPlatform$Loop$lambda(this$0) {
     return function (_unused_var__etf5q3) {
-      this$0.z1d_1 = false;
-      var now = ArrayList_init_$Create$_1(this$0.w1d_1);
-      this$0.w1d_1.j4();
+      this$0.a1e_1 = false;
+      var now = ArrayList_init_$Create$_1(this$0.x1d_1);
+      this$0.x1d_1.j4();
       var _iterator__ex2g4s = now.g();
       while (_iterator__ex2g4s.h()) {
         var r = _iterator__ex2g4s.i();
@@ -28120,7 +28121,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebPlatform$Loop$postDelayed$lambda($r, $id) {
     return function () {
-      var tmp0_safe_receiver = Loop_getInstance().x1d_1.w1($r);
+      var tmp0_safe_receiver = Loop_getInstance().y1d_1.w1($r);
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -28136,7 +28137,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var element = tmp;
         (isInterface(tmp0_safe_receiver, MutableCollection) ? tmp0_safe_receiver : THROW_CCE()).z1(element);
         if (tmp0_safe_receiver.l()) {
-          Loop_getInstance().x1d_1.u4($r);
+          Loop_getInstance().y1d_1.u4($r);
         }
       }
       run(Loop_getInstance(), $r);
@@ -28170,24 +28171,24 @@ if (typeof String.prototype.startsWith === 'undefined') {
           m.t4(key, value);
         }
       }
-      Icons_instance_0.a1e_1 = m;
-      var w = ensureNotNull(Icons_instance_0.b1e_1);
-      Icons_instance_0.b1e_1 = null;
+      Icons_instance_0.b1e_1 = m;
+      var w = ensureNotNull(Icons_instance_0.c1e_1);
+      Icons_instance_0.c1e_1 = null;
       var tmp0_iterator = w.g();
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'io.baldwin.pane.web.Icons.find.<anonymous>.<anonymous>' call
         var k = element.ob();
         var d = element.pb();
-        Icons_instance_0.c1e($base, k, d);
+        Icons_instance_0.d1e($base, k, d);
       }
       return Unit_instance;
     };
   }
   function WebPlatform$Icons$find$lambda_1(e) {
     Platform_getInstance().sf_1('icons: ' + e);
-    var w = ensureNotNull(Icons_instance_0.b1e_1);
-    Icons_instance_0.b1e_1 = null;
+    var w = ensureNotNull(Icons_instance_0.c1e_1);
+    Icons_instance_0.c1e_1 = null;
     // Inline function 'kotlin.collections.forEach' call
     var tmp0_iterator = w.g();
     while (tmp0_iterator.h()) {
@@ -28234,18 +28235,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function Loop() {
     Loop_instance = this;
-    this.w1d_1 = ArrayList_init_$Create$();
-    this.x1d_1 = HashMap_init_$Create$();
-    this.y1d_1 = new MessageChannel();
-    this.z1d_1 = false;
-    this.y1d_1.port1.onmessage = WebPlatform$Loop$lambda(this);
+    this.x1d_1 = ArrayList_init_$Create$();
+    this.y1d_1 = HashMap_init_$Create$();
+    this.z1d_1 = new MessageChannel();
+    this.a1e_1 = false;
+    this.z1d_1.port1.onmessage = WebPlatform$Loop$lambda(this);
   }
   protoOf(Loop).fg = function (r) {
     // Inline function 'kotlin.collections.plusAssign' call
-    this.w1d_1.f(r);
-    if (!this.z1d_1) {
-      this.z1d_1 = true;
-      this.y1d_1.port2.postMessage(null);
+    this.x1d_1.f(r);
+    if (!this.a1e_1) {
+      this.a1e_1 = true;
+      this.z1d_1.port2.postMessage(null);
     }
   };
   protoOf(Loop).ri = function (r, ms) {
@@ -28258,7 +28259,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     id._v = tmp.setTimeout(WebPlatform$Loop$postDelayed$lambda(r, id), ms.z());
     // Inline function 'kotlin.collections.plusAssign' call
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.x1d_1;
+    var this_0 = this.y1d_1;
     var value = this_0.w1(r);
     var tmp_0;
     if (value == null) {
@@ -28281,8 +28282,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
     this_1.f(element);
   };
   protoOf(Loop).si = function (r) {
-    removeAll(this.w1d_1, WebPlatform$Loop$remove$lambda(r));
-    var tmp0_safe_receiver = this.x1d_1.u4(r);
+    removeAll(this.x1d_1, WebPlatform$Loop$remove$lambda(r));
+    var tmp0_safe_receiver = this.y1d_1.u4(r);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -28302,11 +28303,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Loop_instance;
   }
   function Icons_0() {
-    this.a1e_1 = null;
     this.b1e_1 = null;
+    this.c1e_1 = null;
   }
-  protoOf(Icons_0).c1e = function (base, want, done) {
-    var tmp0_safe_receiver = this.a1e_1;
+  protoOf(Icons_0).d1e = function (base, want, done) {
+    var tmp0_safe_receiver = this.b1e_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -28343,7 +28344,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       done(toMap(destination));
       return Unit_instance;
     }
-    var tmp1_safe_receiver = this.b1e_1;
+    var tmp1_safe_receiver = this.c1e_1;
     if (tmp1_safe_receiver == null)
       null;
     else {
@@ -28354,7 +28355,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp1_safe_receiver.f(element_0);
       return Unit_instance;
     }
-    this.b1e_1 = mutableListOf([to(want, done)]);
+    this.c1e_1 = mutableListOf([to(want, done)]);
     // Inline function 'kotlin.js.then' call
     var tmp_0 = window.fetch(base + 'mdi.txt');
     var this_0 = tmp_0.then(WebPlatform$Icons$find$lambda);
@@ -28371,16 +28372,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function WebPlatform$install$lambda(s) {
     console.log(s);
     // Inline function 'kotlin.collections.plusAssign' call
-    WebPlatform_getInstance().q1b_1.f(s);
-    if (WebPlatform_getInstance().q1b_1.j() > 300) {
-      WebPlatform_getInstance().q1b_1.q3(0);
+    WebPlatform_getInstance().r1b_1.f(s);
+    if (WebPlatform_getInstance().r1b_1.j() > 300) {
+      WebPlatform_getInstance().r1b_1.q3(0);
     }
     return Unit_instance;
   }
   function WebPlatform$install$lambda_0(k, n) {
     // Inline function 'kotlin.collections.set' call
-    var this_0 = WebPlatform_getInstance().p1b_1;
-    var tmp0_elvis_lhs = WebPlatform_getInstance().p1b_1.w1(k);
+    var this_0 = WebPlatform_getInstance().q1b_1;
+    var tmp0_elvis_lhs = WebPlatform_getInstance().q1b_1.w1(k);
     var value = (tmp0_elvis_lhs == null ? new Long(0, 0) : tmp0_elvis_lhs).h2(n);
     this_0.t4(k, value);
     return Unit_instance;
@@ -28390,7 +28391,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebPlatform$install$4() {
   }
-  protoOf(WebPlatform$install$4).xs = function (url, headers, done) {
+  protoOf(WebPlatform$install$4).ys = function (url, headers, done) {
     var h = {};
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
@@ -28436,16 +28437,16 @@ if (typeof String.prototype.startsWith === 'undefined') {
   };
   function WebPlatform$install$lambda_2($base) {
     return function (want, done) {
-      Icons_instance_0.c1e($base, want, done);
+      Icons_instance_0.d1e($base, want, done);
       return Unit_instance;
     };
   }
   function WebPlatform() {
     WebPlatform_instance = this;
-    this.p1b_1 = HashMap_init_$Create$();
-    this.q1b_1 = ArrayList_init_$Create$();
+    this.q1b_1 = HashMap_init_$Create$();
+    this.r1b_1 = ArrayList_init_$Create$();
   }
-  protoOf(WebPlatform).r1b = function (base) {
+  protoOf(WebPlatform).s1b = function (base) {
     var tmp = Platform_getInstance();
     tmp.sf_1 = WebPlatform$install$lambda;
     var tmp_0 = Platform_getInstance();
@@ -28467,17 +28468,17 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return WebPlatform_instance;
   }
   function applyXf($this) {
-    var k = _get_dpr__e678bv($this.o1e_1);
-    var s = $this.e1e_1.style;
-    s.transformOrigin = '' + $this.n1e_1.t19_1 / k + 'px ' + $this.n1e_1.u19_1 / k + 'px';
-    s.transform = 'translate(' + $this.n1e_1.v19_1 / k + 'px,' + $this.n1e_1.w19_1 / k + 'px) rotate(' + $this.n1e_1.x19_1 + 'deg) scale(' + $this.n1e_1.y19_1 + ',' + $this.n1e_1.z19_1 + ')';
-    s.opacity = $this.n1e_1.a1a_1.toString();
+    var k = _get_dpr__e678bv($this.p1e_1);
+    var s = $this.f1e_1.style;
+    s.transformOrigin = '' + $this.o1e_1.u19_1 / k + 'px ' + $this.o1e_1.v19_1 / k + 'px';
+    s.transform = 'translate(' + $this.o1e_1.w19_1 / k + 'px,' + $this.o1e_1.x19_1 / k + 'px) rotate(' + $this.o1e_1.y19_1 + 'deg) scale(' + $this.o1e_1.z19_1 + ',' + $this.o1e_1.a1a_1 + ')';
+    s.opacity = $this.o1e_1.b1a_1.toString();
     s.setProperty('will-change', 'transform,opacity');
   }
   function apply_1($this) {
-    var e = $this.v1e_1;
-    var m = $this.w1e_1;
-    var run = $this.z1e_1 && !(e == null) && !(m == null) && !(m === 'snapshot');
+    var e = $this.w1e_1;
+    var m = $this.x1e_1;
+    var run = $this.a1f_1 && !(e == null) && !(m == null) && !(m === 'snapshot');
     var tmp;
     if (run) {
       var tmp0_safe_receiver = Ha_getInstance().ne_1.w1(ensureNotNull(e));
@@ -28514,21 +28515,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp = null;
     }
     var url = tmp;
-    if (url == $this.y1e_1)
+    if (url == $this.z1e_1)
       return Unit_instance;
-    $this.y1e_1 = url;
-    $this.s1e_1.style.visibility = 'hidden';
+    $this.z1e_1 = url;
+    $this.t1e_1.style.visibility = 'hidden';
     // Inline function 'kotlin.js.asDynamic' call
-    $this.s1e_1.src = url == null ? '' : url;
+    $this.t1e_1.src = url == null ? '' : url;
   }
   function sam$io_baldwin_pane_Runnable$0_29(function_0) {
-    this.b1f_1 = function_0;
+    this.c1f_1 = function_0;
   }
   protoOf(sam$io_baldwin_pane_Runnable$0_29).ng = function () {
-    return this.b1f_1();
+    return this.c1f_1();
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_29).s2 = function () {
-    return this.b1f_1;
+    return this.c1f_1;
   };
   protoOf(sam$io_baldwin_pane_Runnable$0_29).equals = function (other) {
     var tmp;
@@ -28551,8 +28552,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function WebScreen$CameraEl$lambda(this$0) {
     return function () {
       var tmp;
-      if (!(this$0.y1e_1 == null)) {
-        this$0.s1e_1.style.visibility = 'visible';
+      if (!(this$0.z1e_1 == null)) {
+        this$0.t1e_1.style.visibility = 'visible';
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -28566,22 +28567,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebScreen$InputEl$lambda(this$0, this$1) {
     return function (it) {
-      var tmp = this$0.f1f_1.value;
+      var tmp = this$0.g1f_1.value;
       var t = (!(tmp == null) ? typeof tmp === 'string' : false) ? tmp : THROW_CCE();
       var tmp_0;
       // Inline function 'kotlin.text.isNotEmpty' call
-      var this_0 = this$0.e1f_1;
+      var this_0 = this$0.f1f_1;
       if (charSequenceLength(this_0) > 0) {
-        Ui_getInstance().ep(this$0.e1f_1, t);
+        Ui_getInstance().fp(this$0.f1f_1, t);
         tmp_0 = Unit_instance;
       }
-      var tmp0_safe_receiver = this$0.c1f_1.zm_1.nh('change');
+      var tmp0_safe_receiver = this$0.d1f_1.zm_1.nh('change');
       if (tmp0_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.contracts.contract' call
-        Actions_getInstance().up(tmp0_safe_receiver, this$0.c1f_1, this$1.n1c_1, mapOf(to('value', t)));
+        Actions_getInstance().vp(tmp0_safe_receiver, this$0.d1f_1, this$1.o1c_1, mapOf(to('value', t)));
       }
       return Unit_instance;
     };
@@ -28591,14 +28592,14 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp;
       // Inline function 'kotlin.js.asDynamic' call
       if (e.key == 'Enter') {
-        this$0.h1f();
-        var tmp0_safe_receiver = this$0.c1f_1.zm_1.nh('submit');
+        this$0.i1f();
+        var tmp0_safe_receiver = this$0.d1f_1.zm_1.nh('submit');
         if (tmp0_safe_receiver == null)
           null;
         else {
           // Inline function 'kotlin.let' call
           // Inline function 'kotlin.contracts.contract' call
-          Actions_getInstance().qq(tmp0_safe_receiver, this$0.c1f_1, this$1.n1c_1);
+          Actions_getInstance().rq(tmp0_safe_receiver, this$0.d1f_1, this$1.o1c_1);
         }
         tmp = Unit_instance;
       }
@@ -28609,29 +28610,29 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return window.devicePixelRatio;
   }
   function Frm($outer, cb) {
-    this.l1f_1 = $outer;
-    this.i1f_1 = cb;
-    this.j1f_1 = false;
-    this.k1f_1 = null;
+    this.m1f_1 = $outer;
+    this.j1f_1 = cb;
+    this.k1f_1 = false;
+    this.l1f_1 = null;
   }
   function requestRaf($this) {
-    if ($this.p1c_1)
+    if ($this.q1c_1)
       return Unit_instance;
-    $this.p1c_1 = true;
+    $this.q1c_1 = true;
     var tmp = window;
     tmp.requestAnimationFrame(WebScreen$requestRaf$lambda($this));
   }
   function onRaf($this, ts) {
-    $this.p1c_1 = false;
+    $this.q1c_1 = false;
     var ns = numberToLong(ts * 1000000);
-    var run = $this.o1c_1;
-    $this.o1c_1 = ArrayList_init_$Create$();
+    var run = $this.p1c_1;
+    $this.p1c_1 = ArrayList_init_$Create$();
     var _iterator__ex2g4s = run.g();
     while (_iterator__ex2g4s.h()) {
       var f = _iterator__ex2g4s.i();
-      if (!f.j1f_1)
+      if (!f.k1f_1)
         try {
-          f.i1f_1(ns);
+          f.j1f_1(ns);
         } catch ($p) {
           if ($p instanceof Error) {
             var e = $p;
@@ -28643,19 +28644,19 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
     }
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!$this.q1c_1.l()) {
+    if (!$this.r1c_1.l()) {
       var t0 = window.performance.now();
-      var d = ArrayList_init_$Create$_1($this.q1c_1);
-      $this.q1c_1.j4();
+      var d = ArrayList_init_$Create$_1($this.r1c_1);
+      $this.r1c_1.j4();
       var _iterator__ex2g4s_0 = d.g();
       while (_iterator__ex2g4s_0.h()) {
         var r = _iterator__ex2g4s_0.i();
-        var tmp = r.ew_1;
+        var tmp = r.fw_1;
         var tmp0_safe_receiver = tmp instanceof RegionEl ? tmp : null;
         if (tmp0_safe_receiver == null)
           null;
         else {
-          tmp0_safe_receiver.m1f();
+          tmp0_safe_receiver.n1f();
         }
       }
       Platform_getInstance().tf_1('draw_us', numberToLong((window.performance.now() - t0) * 1000));
@@ -28663,66 +28664,66 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function place($this, lv) {
     var k = _get_dpr__e678bv($this);
-    var _iterator__ex2g4s = lv.n1f_1.mx_1.g();
+    var _iterator__ex2g4s = lv.o1f_1.nx_1.g();
     while (_iterator__ex2g4s.h()) {
       var reg = _iterator__ex2g4s.i();
-      var tmp = reg.ew_1;
+      var tmp = reg.fw_1;
       var tmp0_safe_receiver = tmp instanceof RegionEl ? tmp : null;
       if (tmp0_safe_receiver == null)
         null;
       else {
-        tmp0_safe_receiver.r1f(k);
+        tmp0_safe_receiver.s1f(k);
       }
     }
-    var _iterator__ex2g4s_0 = lv.p1f_1.g();
+    var _iterator__ex2g4s_0 = lv.q1f_1.g();
     while (_iterator__ex2g4s_0.h()) {
       var c = _iterator__ex2g4s_0.i();
-      c.r1f(k);
+      c.s1f(k);
     }
-    var _iterator__ex2g4s_1 = lv.q1f_1.g();
+    var _iterator__ex2g4s_1 = lv.r1f_1.g();
     while (_iterator__ex2g4s_1.h()) {
       var i = _iterator__ex2g4s_1.i();
-      i.r1f(k);
+      i.s1f(k);
     }
   }
   function LayerEl(layer, el) {
-    this.n1f_1 = layer;
-    this.o1f_1 = el;
+    this.o1f_1 = layer;
+    this.p1f_1 = el;
     var tmp = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp.p1f_1 = ArrayList_init_$Create$();
+    tmp.q1f_1 = ArrayList_init_$Create$();
     var tmp_0 = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp_0.q1f_1 = ArrayList_init_$Create$();
+    tmp_0.r1f_1 = ArrayList_init_$Create$();
   }
   function RegionEl($outer, region) {
-    this.o1e_1 = $outer;
-    this.d1e_1 = region;
+    this.p1e_1 = $outer;
+    this.e1e_1 = region;
     var tmp = this;
     var tmp_0 = document.createElement('canvas');
-    tmp.e1e_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
+    tmp.f1e_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
     var tmp_1 = this;
     // Inline function 'kotlin.js.asDynamic' call
-    tmp_1.f1e_1 = this.e1e_1.getContext('2d');
-    this.g1e_1 = new WebCanvas(this.f1e_1);
-    this.h1e_1 = (!(this.d1e_1.zv_1.en_1 == null) && this.d1e_1.zv_1.ux());
-    this.i1e_1 = 0.0;
-    this.j1e_1 = 0;
+    tmp_1.g1e_1 = this.f1e_1.getContext('2d');
+    this.h1e_1 = new WebCanvas(this.g1e_1);
+    this.i1e_1 = (!(this.e1e_1.aw_1.en_1 == null) && this.e1e_1.aw_1.vx());
+    this.j1e_1 = 0.0;
     this.k1e_1 = 0;
     this.l1e_1 = 0;
     this.m1e_1 = 0;
-    this.n1e_1 = new Xf();
-    this.e1e_1.style.cssText = 'position:absolute;left:0;top:0;display:none';
+    this.n1e_1 = 0;
+    this.o1e_1 = new Xf();
+    this.f1e_1.style.cssText = 'position:absolute;left:0;top:0;display:none';
   }
-  protoOf(RegionEl).r1f = function (k) {
-    var n = this.d1e_1.zv_1;
-    if (!n.vx() || n.hn_1 <= 0 || n.in_1 <= 0) {
-      this.e1e_1.style.display = 'none';
+  protoOf(RegionEl).s1f = function (k) {
+    var n = this.e1e_1.aw_1;
+    if (!n.wx() || n.hn_1 <= 0 || n.in_1 <= 0) {
+      this.f1e_1.style.display = 'none';
       return Unit_instance;
     }
     var tmp = this;
     var tmp_0;
-    if (this.h1e_1) {
+    if (this.i1e_1) {
       // Inline function 'kotlin.comparisons.maxOf' call
       var a = n.hn_1;
       var b = n.in_1;
@@ -28730,102 +28731,102 @@ if (typeof String.prototype.startsWith === 'undefined') {
     } else {
       tmp_0 = 0.0;
     }
-    tmp.i1e_1 = tmp_0;
-    var b_0 = this.i1e_1;
+    tmp.j1e_1 = tmp_0;
+    var b_0 = this.j1e_1;
     var l = numberToInt(n.fn_1 - b_0);
     var t = numberToInt(n.gn_1 - b_0);
     var r = numberToInt(n.fn_1 + n.hn_1 + b_0);
     var bt = numberToInt(n.gn_1 + n.in_1 + b_0);
     // Inline function 'kotlin.js.asDynamic' call
-    var c = this.e1e_1;
-    if (!((r - l | 0) === this.l1e_1) || !((bt - t | 0) === this.m1e_1)) {
-      this.l1e_1 = r - l | 0;
-      this.m1e_1 = bt - t | 0;
-      c.width = this.l1e_1;
-      c.height = this.m1e_1;
+    var c = this.f1e_1;
+    if (!((r - l | 0) === this.m1e_1) || !((bt - t | 0) === this.n1e_1)) {
+      this.m1e_1 = r - l | 0;
+      this.n1e_1 = bt - t | 0;
+      c.width = this.m1e_1;
+      c.height = this.n1e_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var this_0 = this.o1e_1.q1c_1;
-      var element = this.d1e_1;
+      var this_0 = this.p1e_1.r1c_1;
+      var element = this.e1e_1;
       this_0.f(element);
-      requestRaf(this.o1e_1);
+      requestRaf(this.p1e_1);
     }
-    if (!(l === this.j1e_1) || !(t === this.k1e_1) || this.e1e_1.style.display === 'none') {
-      this.j1e_1 = l;
-      this.k1e_1 = t;
-      this.e1e_1.style.left = '' + l / k + 'px';
-      this.e1e_1.style.top = '' + t / k + 'px';
+    if (!(l === this.k1e_1) || !(t === this.l1e_1) || this.f1e_1.style.display === 'none') {
+      this.k1e_1 = l;
+      this.l1e_1 = t;
+      this.f1e_1.style.left = '' + l / k + 'px';
+      this.f1e_1.style.top = '' + t / k + 'px';
     }
-    this.e1e_1.style.width = '' + this.l1e_1 / k + 'px';
-    this.e1e_1.style.height = '' + this.m1e_1 / k + 'px';
-    this.e1e_1.style.display = 'block';
+    this.f1e_1.style.width = '' + this.m1e_1 / k + 'px';
+    this.f1e_1.style.height = '' + this.n1e_1 / k + 'px';
+    this.f1e_1.style.display = 'block';
   };
-  protoOf(RegionEl).m1f = function () {
-    if (this.l1e_1 <= 0 || this.m1e_1 <= 0 || this.e1e_1.style.display === 'none')
+  protoOf(RegionEl).n1f = function () {
+    if (this.m1e_1 <= 0 || this.n1e_1 <= 0 || this.f1e_1.style.display === 'none')
       return Unit_instance;
-    var n = this.d1e_1.zv_1;
-    this.f1e_1.setTransform(1, 0, 0, 1, 0, 0);
-    this.f1e_1.clearRect(0, 0, this.l1e_1, this.m1e_1);
-    this.f1e_1.translate(-n.fn_1 + this.i1e_1, -n.gn_1 + this.i1e_1);
-    this.g1e_1.v1c_1 = this.f1e_1;
-    this.o1e_1.n1c_1.q19(this.d1e_1, this.g1e_1, !this.h1e_1, this.h1e_1 ? this.n1e_1 : null, this.i1e_1);
-    if (this.h1e_1) {
+    var n = this.e1e_1.aw_1;
+    this.g1e_1.setTransform(1, 0, 0, 1, 0, 0);
+    this.g1e_1.clearRect(0, 0, this.m1e_1, this.n1e_1);
+    this.g1e_1.translate(-n.fn_1 + this.j1e_1, -n.gn_1 + this.j1e_1);
+    this.h1e_1.w1c_1 = this.g1e_1;
+    this.p1e_1.o1c_1.r19(this.e1e_1, this.h1e_1, !this.i1e_1, this.i1e_1 ? this.o1e_1 : null, this.j1e_1);
+    if (this.i1e_1) {
       applyXf(this);
     }
   };
-  protoOf(RegionEl).s1f = function () {
-    if (!this.h1e_1) {
-      this.o1e_1.k18(this.d1e_1);
+  protoOf(RegionEl).t1f = function () {
+    if (!this.i1e_1) {
+      this.p1e_1.l18(this.e1e_1);
       return Unit_instance;
     }
-    this.o1e_1.n1c_1.s19(this.d1e_1, this.i1e_1, this.n1e_1);
+    this.p1e_1.o1c_1.t19(this.e1e_1, this.j1e_1, this.o1e_1);
     applyXf(this);
   };
   function CameraEl($outer, node) {
-    this.a1f_1 = $outer;
-    this.p1e_1 = node;
+    this.b1f_1 = $outer;
+    this.q1e_1 = node;
     var tmp = this;
     var tmp_0 = document.createElement('div');
-    tmp.q1e_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
+    tmp.r1e_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
     var tmp_1 = this;
     var tmp_2 = document.createElement('img');
-    tmp_1.r1e_1 = tmp_2 instanceof HTMLElement ? tmp_2 : THROW_CCE();
+    tmp_1.s1e_1 = tmp_2 instanceof HTMLElement ? tmp_2 : THROW_CCE();
     var tmp_3 = this;
     var tmp_4 = document.createElement('img');
-    tmp_3.s1e_1 = tmp_4 instanceof HTMLElement ? tmp_4 : THROW_CCE();
+    tmp_3.t1e_1 = tmp_4 instanceof HTMLElement ? tmp_4 : THROW_CCE();
     var tmp_5 = this;
     var tmp_6 = document.createElement('canvas');
-    tmp_5.t1e_1 = tmp_6 instanceof HTMLElement ? tmp_6 : THROW_CCE();
+    tmp_5.u1e_1 = tmp_6 instanceof HTMLElement ? tmp_6 : THROW_CCE();
     var tmp_7 = this;
     // Inline function 'kotlin.js.asDynamic' call
-    tmp_7.u1e_1 = this.t1e_1.getContext('2d');
-    this.v1e_1 = null;
+    tmp_7.v1e_1 = this.u1e_1.getContext('2d');
     this.w1e_1 = null;
     this.x1e_1 = null;
     this.y1e_1 = null;
-    this.z1e_1 = false;
-    this.p1e_1.cn_1 = this;
-    this.q1e_1.style.cssText = 'position:absolute;overflow:hidden;background:#000;display:none';
+    this.z1e_1 = null;
+    this.a1f_1 = false;
+    this.q1e_1.cn_1 = this;
+    this.r1e_1.style.cssText = 'position:absolute;overflow:hidden;background:#000;display:none';
     var fill = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
-    this.r1e_1.style.cssText = fill;
-    this.s1e_1.style.cssText = fill + ';visibility:hidden';
-    this.t1e_1.style.cssText = 'position:absolute;left:0;top:0';
+    this.s1e_1.style.cssText = fill;
+    this.t1e_1.style.cssText = fill + ';visibility:hidden';
+    this.u1e_1.style.cssText = 'position:absolute;left:0;top:0';
     // Inline function 'kotlin.js.asDynamic' call
-    this.s1e_1.onload = WebScreen$CameraEl$lambda(this);
-    this.q1e_1.appendChild(this.r1e_1);
-    this.q1e_1.appendChild(this.s1e_1);
-    this.q1e_1.appendChild(this.t1e_1);
+    this.t1e_1.onload = WebScreen$CameraEl$lambda(this);
+    this.r1e_1.appendChild(this.s1e_1);
+    this.r1e_1.appendChild(this.t1e_1);
+    this.r1e_1.appendChild(this.u1e_1);
   }
-  protoOf(CameraEl).t1f = function (v) {
-    if (!(this.z1e_1 === v)) {
-      this.z1e_1 = v;
+  protoOf(CameraEl).u1f = function (v) {
+    if (!(this.a1f_1 === v)) {
+      this.a1f_1 = v;
       apply_1(this);
     }
   };
-  protoOf(CameraEl).u1f = function (entity, mode, posterUrl) {
-    if (!(posterUrl == this.x1e_1)) {
-      this.x1e_1 = posterUrl;
+  protoOf(CameraEl).v1f = function (entity, mode, posterUrl) {
+    if (!(posterUrl == this.y1e_1)) {
+      this.y1e_1 = posterUrl;
       // Inline function 'kotlin.js.asDynamic' call
-      var tmp$ret$0 = this.r1e_1;
+      var tmp$ret$0 = this.s1e_1;
       var tmp;
       if (posterUrl == null) {
         tmp = null;
@@ -28838,42 +28839,42 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp1_elvis_lhs = tmp;
       tmp$ret$0.src = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
     }
-    if (entity === this.v1e_1 && mode === this.w1e_1)
+    if (entity === this.w1e_1 && mode === this.x1e_1)
       return Unit_instance;
-    this.v1e_1 = entity;
-    this.w1e_1 = mode;
+    this.w1e_1 = entity;
+    this.x1e_1 = mode;
     var tmp_0 = Platform_getInstance();
     var tmp_1 = WebScreen$CameraEl$want$lambda(this);
     tmp_0.fg(new sam$io_baldwin_pane_Runnable$0_29(tmp_1));
   };
-  protoOf(CameraEl).r1f = function (k) {
-    var n = this.p1e_1;
-    if (!n.vx() || n.hn_1 <= 0) {
-      this.q1e_1.style.display = 'none';
+  protoOf(CameraEl).s1f = function (k) {
+    var n = this.q1e_1;
+    if (!n.wx() || n.hn_1 <= 0) {
+      this.r1e_1.style.display = 'none';
       return Unit_instance;
     }
-    this.q1e_1.style.display = 'block';
-    this.q1e_1.style.left = '' + numberToInt(n.fn_1) / k + 'px';
-    this.q1e_1.style.top = '' + numberToInt(n.gn_1) / k + 'px';
-    this.q1e_1.style.width = '' + numberToInt(n.hn_1) / k + 'px';
-    this.q1e_1.style.height = '' + numberToInt(n.in_1) / k + 'px';
-    this.q1e_1.style.borderRadius = '' + Style_getInstance().ps(n.qs('radius', 0.0)) / k + 'px';
+    this.r1e_1.style.display = 'block';
+    this.r1e_1.style.left = '' + numberToInt(n.fn_1) / k + 'px';
+    this.r1e_1.style.top = '' + numberToInt(n.gn_1) / k + 'px';
+    this.r1e_1.style.width = '' + numberToInt(n.hn_1) / k + 'px';
+    this.r1e_1.style.height = '' + numberToInt(n.in_1) / k + 'px';
+    this.r1e_1.style.borderRadius = '' + Style_getInstance().qs(n.rs('radius', 0.0)) / k + 'px';
     // Inline function 'kotlin.js.asDynamic' call
-    this.t1e_1.width = numberToInt(n.hn_1);
+    this.u1e_1.width = numberToInt(n.hn_1);
     // Inline function 'kotlin.js.asDynamic' call
-    this.t1e_1.height = numberToInt(n.in_1);
-    this.t1e_1.style.width = '' + numberToInt(n.hn_1) / k + 'px';
-    this.t1e_1.style.height = '' + numberToInt(n.in_1) / k + 'px';
-    this.v1f();
+    this.u1e_1.height = numberToInt(n.in_1);
+    this.u1e_1.style.width = '' + numberToInt(n.hn_1) / k + 'px';
+    this.u1e_1.style.height = '' + numberToInt(n.in_1) / k + 'px';
+    this.w1f();
   };
-  protoOf(CameraEl).v1f = function () {
-    if (this.z1e_1) {
+  protoOf(CameraEl).w1f = function () {
+    if (this.a1f_1) {
       apply_1(this);
     }
-    var c = this.u1e_1;
+    var c = this.v1e_1;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, this.p1e_1.hn_1, this.p1e_1.in_1);
-    var tmp0_elvis_lhs = this.p1e_1.en_1;
+    c.clearRect(0, 0, this.q1e_1.hn_1, this.q1e_1.in_1);
+    var tmp0_elvis_lhs = this.q1e_1.en_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -28883,57 +28884,57 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var parent = tmp;
     if (!(parent.ym_1 === 'stack'))
       return Unit_instance;
-    var i = parent.an_1.r(this.p1e_1);
+    var i = parent.an_1.r(this.q1e_1);
     var over = drop(parent.an_1, i + 1 | 0);
     if (over.l())
       return Unit_instance;
-    c.translate(-this.p1e_1.fn_1, -this.p1e_1.gn_1);
-    var p = this.p1e_1;
+    c.translate(-this.q1e_1.fn_1, -this.q1e_1.gn_1);
+    var p = this.q1e_1;
     while (!(p == null) && p.ln_1 == null)
       p = p.en_1;
     var tmp1_safe_receiver = p;
     var reg = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.ln_1;
     var tmp_0 = Deps_instance;
-    var prev = tmp_0.es(reg == null ? null : reg.cw_1);
+    var prev = tmp_0.fs(reg == null ? null : reg.dw_1);
     try {
       var g = new WebCanvas(c);
       var _iterator__ex2g4s = over.g();
       while (_iterator__ex2g4s.h()) {
         var k = _iterator__ex2g4s.i();
         var tmp_1 = Render_getInstance();
-        var tmp4_elvis_lhs = reg == null ? null : reg.lw_1;
-        tmp_1.v17(g, k, tmp4_elvis_lhs == null ? this.a1f_1.n1c_1.cz_1 : tmp4_elvis_lhs, k, this.a1f_1.n1c_1.bz_1);
+        var tmp4_elvis_lhs = reg == null ? null : reg.mw_1;
+        tmp_1.w17(g, k, tmp4_elvis_lhs == null ? this.b1f_1.o1c_1.dz_1 : tmp4_elvis_lhs, k, this.b1f_1.o1c_1.cz_1);
       }
     }finally {
-      Deps_instance.es(prev);
+      Deps_instance.fs(prev);
     }
   };
-  protoOf(CameraEl).w1f = function () {
+  protoOf(CameraEl).x1f = function () {
     // Inline function 'kotlin.js.asDynamic' call
-    this.s1e_1.src = '';
-    this.y1e_1 = null;
+    this.t1e_1.src = '';
+    this.z1e_1 = null;
   };
   function InputEl($outer, node) {
-    this.g1f_1 = $outer;
-    this.c1f_1 = node;
+    this.h1f_1 = $outer;
+    this.d1f_1 = node;
     var tmp = this;
     var tmp_0 = document.createElement('input');
-    tmp.d1f_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
-    this.e1f_1 = this.c1f_1.zm_1.mf('var');
+    tmp.e1f_1 = tmp_0 instanceof HTMLElement ? tmp_0 : THROW_CCE();
+    this.f1f_1 = this.d1f_1.zm_1.mf('var');
     var tmp_1 = this;
     // Inline function 'kotlin.js.asDynamic' call
-    tmp_1.f1f_1 = this.d1f_1;
-    this.c1f_1.cn_1 = this;
-    var tmp0_subject = this.c1f_1.ov('kind');
-    this.f1f_1.type = tmp0_subject === 'time' ? 'time' : tmp0_subject === 'password' ? 'password' : 'text';
-    this.f1f_1.autocomplete = 'off';
-    this.f1f_1.spellcheck = false;
-    this.f1f_1.setAttribute('enterkeyhint', 'search');
-    var tmp1_elvis_lhs = this.c1f_1.ov('hint');
-    this.f1f_1.placeholder = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
-    this.d1f_1.className = 'pane-input';
-    this.d1f_1.style.cssText = 'position:absolute;background:transparent;border:0;outline:0;padding:0;margin:0;pointer-events:auto;' + ('font-family:' + family('sans-serif') + ';display:none');
-    var tmp2_safe_receiver = Ui_getInstance().ca(this.e1f_1);
+    tmp_1.g1f_1 = this.e1f_1;
+    this.d1f_1.cn_1 = this;
+    var tmp0_subject = this.d1f_1.pv('kind');
+    this.g1f_1.type = tmp0_subject === 'time' ? 'time' : tmp0_subject === 'password' ? 'password' : 'text';
+    this.g1f_1.autocomplete = 'off';
+    this.g1f_1.spellcheck = false;
+    this.g1f_1.setAttribute('enterkeyhint', 'search');
+    var tmp1_elvis_lhs = this.d1f_1.pv('hint');
+    this.g1f_1.placeholder = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
+    this.e1f_1.className = 'pane-input';
+    this.e1f_1.style.cssText = 'position:absolute;background:transparent;border:0;outline:0;padding:0;margin:0;pointer-events:auto;' + ('font-family:' + family('sans-serif') + ';display:none');
+    var tmp2_safe_receiver = Ui_getInstance().ca(this.f1f_1);
     var tmp_2;
     if (tmp2_safe_receiver == null) {
       tmp_2 = null;
@@ -28944,38 +28945,38 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp_2 = Expr_getInstance().sn(tmp2_safe_receiver);
     }
     var tmp3_elvis_lhs = tmp_2;
-    this.f1f_1.value = tmp3_elvis_lhs == null ? '' : tmp3_elvis_lhs;
-    this.d1f_1.addEventListener('input', WebScreen$InputEl$lambda(this, this.g1f_1));
-    this.d1f_1.addEventListener('keydown', WebScreen$InputEl$lambda_0(this, this.g1f_1));
+    this.g1f_1.value = tmp3_elvis_lhs == null ? '' : tmp3_elvis_lhs;
+    this.e1f_1.addEventListener('input', WebScreen$InputEl$lambda(this, this.h1f_1));
+    this.e1f_1.addEventListener('keydown', WebScreen$InputEl$lambda_0(this, this.h1f_1));
   }
-  protoOf(InputEl).r1f = function (k) {
-    var n = this.c1f_1;
-    if (!n.vx() || n.hn_1 <= 0) {
-      this.d1f_1.style.display = 'none';
+  protoOf(InputEl).s1f = function (k) {
+    var n = this.d1f_1;
+    if (!n.wx() || n.hn_1 <= 0) {
+      this.e1f_1.style.display = 'none';
       return Unit_instance;
     }
-    var p = LayoutEngine_instance.nv(n);
-    this.d1f_1.style.display = 'block';
-    this.d1f_1.style.left = '' + numberToInt(n.fn_1 + p[3]) / k + 'px';
-    this.d1f_1.style.top = '' + numberToInt(n.gn_1 + p[0]) / k + 'px';
-    this.d1f_1.style.width = '' + numberToInt(n.hn_1 - p[1] - p[3]) / k + 'px';
-    this.d1f_1.style.height = '' + numberToInt(n.in_1 - p[0] - p[2]) / k + 'px';
-    this.d1f_1.style.fontSize = '' + Style_getInstance().ps(n.qs('size', 16.0)) / k + 'px';
-    var tmp = this.d1f_1.style;
+    var p = LayoutEngine_instance.ov(n);
+    this.e1f_1.style.display = 'block';
+    this.e1f_1.style.left = '' + numberToInt(n.fn_1 + p[3]) / k + 'px';
+    this.e1f_1.style.top = '' + numberToInt(n.gn_1 + p[0]) / k + 'px';
+    this.e1f_1.style.width = '' + numberToInt(n.hn_1 - p[1] - p[3]) / k + 'px';
+    this.e1f_1.style.height = '' + numberToInt(n.in_1 - p[0] - p[2]) / k + 'px';
+    this.e1f_1.style.fontSize = '' + Style_getInstance().qs(n.rs('size', 16.0)) / k + 'px';
+    var tmp = this.e1f_1.style;
     var tmp_0 = Style_getInstance();
-    var tmp0_elvis_lhs = n.ss('fg');
-    tmp.color = css(tmp_0.z1a(tmp0_elvis_lhs == null ? 'fg' : tmp0_elvis_lhs, -1973791));
-    var tmp_1 = this.d1f_1.style;
+    var tmp0_elvis_lhs = n.ts('fg');
+    tmp.color = css(tmp_0.a1b(tmp0_elvis_lhs == null ? 'fg' : tmp0_elvis_lhs, -1973791));
+    var tmp_1 = this.e1f_1.style;
     var tmp_2 = Style_getInstance();
-    var tmp1_elvis_lhs = n.ss('hintFg');
-    tmp_1.setProperty('--hint', css(tmp_2.z1a(tmp1_elvis_lhs == null ? 'sec' : tmp1_elvis_lhs, -6579301)));
-    var tmp2_elvis_lhs = n.ov('hint');
+    var tmp1_elvis_lhs = n.ts('hintFg');
+    tmp_1.setProperty('--hint', css(tmp_2.a1b(tmp1_elvis_lhs == null ? 'sec' : tmp1_elvis_lhs, -6579301)));
+    var tmp2_elvis_lhs = n.pv('hint');
     var h = tmp2_elvis_lhs == null ? '' : tmp2_elvis_lhs;
-    if (!equals(h, this.f1f_1.placeholder))
-      this.f1f_1.placeholder = h;
+    if (!equals(h, this.g1f_1.placeholder))
+      this.g1f_1.placeholder = h;
   };
-  protoOf(InputEl).x1f = function () {
-    var tmp0_safe_receiver = Ui_getInstance().ca(this.e1f_1);
+  protoOf(InputEl).y1f = function () {
+    var tmp0_safe_receiver = Ui_getInstance().ca(this.f1f_1);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -28987,26 +28988,26 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp1_elvis_lhs = tmp;
     var v = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
-    if (!equals(v, this.f1f_1.value))
-      this.f1f_1.value = v;
+    if (!equals(v, this.g1f_1.value))
+      this.g1f_1.value = v;
   };
-  protoOf(InputEl).y1f = function () {
-    this.d1f_1.focus();
-    var tmp = this.f1f_1.value;
+  protoOf(InputEl).z1f = function () {
+    this.e1f_1.focus();
+    var tmp = this.g1f_1.value;
     var l = ((!(tmp == null) ? typeof tmp === 'string' : false) ? tmp : THROW_CCE()).length;
-    this.f1f_1.setSelectionRange(l, l);
+    this.g1f_1.setSelectionRange(l, l);
   };
-  protoOf(InputEl).h1f = function () {
-    this.d1f_1.blur();
+  protoOf(InputEl).i1f = function () {
+    this.e1f_1.blur();
   };
   function touch($this) {
     var id = {_v: null};
-    $this.m1c_1.addEventListener('pointerdown', WebScreen$touch$lambda(id, $this));
-    $this.m1c_1.addEventListener('pointermove', WebScreen$touch$lambda_0(id, $this));
-    $this.m1c_1.addEventListener('pointerup', WebScreen$touch$lambda_1(id, $this));
-    $this.m1c_1.addEventListener('pointercancel', WebScreen$touch$lambda_2(id, $this));
-    $this.m1c_1.addEventListener('wheel', WebScreen$touch$lambda_3($this), {passive: false});
-    $this.m1c_1.addEventListener('contextmenu', WebScreen$touch$lambda_4);
+    $this.n1c_1.addEventListener('pointerdown', WebScreen$touch$lambda(id, $this));
+    $this.n1c_1.addEventListener('pointermove', WebScreen$touch$lambda_0(id, $this));
+    $this.n1c_1.addEventListener('pointerup', WebScreen$touch$lambda_1(id, $this));
+    $this.n1c_1.addEventListener('pointercancel', WebScreen$touch$lambda_2(id, $this));
+    $this.n1c_1.addEventListener('wheel', WebScreen$touch$lambda_3($this), {passive: false});
+    $this.n1c_1.addEventListener('contextmenu', WebScreen$touch$lambda_4);
   }
   function touch$xy(this$0, e) {
     // Inline function 'kotlin.floatArrayOf' call
@@ -29021,7 +29022,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebScreen$lambda(this$0) {
     return function (it) {
-      this$0.n1c_1.gt(it);
+      this$0.o1c_1.ht(it);
       return Unit_instance;
     };
   }
@@ -29031,13 +29032,13 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (tmp0_safe_receiver == null)
       null;
     else {
-      tmp0_safe_receiver.u1f(entity, mode, poster);
+      tmp0_safe_receiver.v1f(entity, mode, poster);
     }
     return Unit_instance;
   }
   function WebScreen$lambda_1(this$0) {
     return function (it) {
-      this$0.r1c();
+      this$0.s1c();
       return Unit_instance;
     };
   }
@@ -29045,7 +29046,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return function (it) {
       // Inline function 'kotlin.js.asDynamic' call
       var tmp$ret$0 = document;
-      this$0.n1c_1.j19(tmp$ret$0.visibilityState == 'visible');
+      this$0.o1c_1.k19(tmp$ret$0.visibilityState == 'visible');
       return Unit_instance;
     };
   }
@@ -29057,11 +29058,11 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function WebScreen$frame$lambda($f, this$0) {
     return function () {
-      $f.k1f_1 = null;
+      $f.l1f_1 = null;
       var tmp;
-      if (!$f.j1f_1) {
+      if (!$f.k1f_1) {
         // Inline function 'kotlin.collections.plusAssign' call
-        var this_0 = this$0.o1c_1;
+        var this_0 = this$0.p1c_1;
         var element = $f;
         this_0.f(element);
         requestRaf(this$0);
@@ -29079,8 +29080,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.web.WebScreen.addLayer.<anonymous>.<anonymous>' call
         // Inline function 'kotlin.collections.plusAssign' call
-        $lv.p1f_1.f(this_0);
-        $el.appendChild(this_0.q1e_1);
+        $lv.q1f_1.f(this_0);
+        $el.appendChild(this_0.r1e_1);
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -29095,8 +29096,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
         // Inline function 'kotlin.contracts.contract' call
         // Inline function 'io.baldwin.pane.web.WebScreen.addLayer.<anonymous>.<anonymous>' call
         // Inline function 'kotlin.collections.plusAssign' call
-        $lv.q1f_1.f(this_0);
-        $el.appendChild(this_0.d1f_1);
+        $lv.r1f_1.f(this_0);
+        $el.appendChild(this_0.e1f_1);
         tmp = Unit_instance;
       }
       return Unit_instance;
@@ -29108,7 +29109,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     if (tmp0_safe_receiver == null)
       null;
     else {
-      tmp0_safe_receiver.v1f();
+      tmp0_safe_receiver.w1f();
     }
     return Unit_instance;
   }
@@ -29117,7 +29118,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       // Inline function 'kotlin.js.asDynamic' call
       var e = e0;
       var tmp;
-      if (!($id._v == null) || this$0.n1c_1.az_1.l()) {
+      if (!($id._v == null) || this$0.o1c_1.bz_1.l()) {
         return Unit_instance;
       }
       var tmp_0;
@@ -29129,7 +29130,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       $id._v = (!(tmp_2 == null) ? typeof tmp_2 === 'number' : false) ? tmp_2 : THROW_CCE();
       try {
         // Inline function 'kotlin.js.asDynamic' call
-        this$0.m1c_1.setPointerCapture(e.pointerId);
+        this$0.n1c_1.setPointerCapture(e.pointerId);
       } catch ($p) {
         if ($p instanceof Error) {
           var _unused_var__etf5q3 = $p;
@@ -29138,7 +29139,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         }
       }
       var p = touch$xy(this$0, e);
-      this$0.n1c_1.b1a(p[0], p[1], touch$t(e));
+      this$0.o1c_1.c1a(p[0], p[1], touch$t(e));
       return Unit_instance;
     };
   }
@@ -29151,7 +29152,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         return Unit_instance;
       }
       var p = touch$xy(this$0, e);
-      this$0.n1c_1.e1a(p[0], p[1], touch$t(e));
+      this$0.o1c_1.f1a(p[0], p[1], touch$t(e));
       return Unit_instance;
     };
   }
@@ -29165,7 +29166,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       $id._v = null;
       var p = touch$xy(this$0, e);
-      this$0.n1c_1.f1a(p[0], p[1], touch$t(e));
+      this$0.o1c_1.g1a(p[0], p[1], touch$t(e));
       return Unit_instance;
     };
   }
@@ -29178,7 +29179,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
         return Unit_instance;
       }
       $id._v = null;
-      this$0.n1c_1.j1a();
+      this$0.o1c_1.k1a();
       return Unit_instance;
     };
   }
@@ -29201,7 +29202,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       var tmp_3 = e.deltaX;
       var tmp_4 = ((!(tmp_3 == null) ? typeof tmp_3 === 'number' : false) ? tmp_3 : THROW_CCE()) * unit * _get_dpr__e678bv(this$0);
       var tmp_5 = e.deltaY;
-      this$0.n1c_1.i1a(tmp_1, tmp_2, tmp_4, ((!(tmp_5 == null) ? typeof tmp_5 === 'number' : false) ? tmp_5 : THROW_CCE()) * unit * _get_dpr__e678bv(this$0));
+      this$0.o1c_1.j1a(tmp_1, tmp_2, tmp_4, ((!(tmp_5 == null) ? typeof tmp_5 === 'number' : false) ? tmp_5 : THROW_CCE()) * unit * _get_dpr__e678bv(this$0));
       return Unit_instance;
     };
   }
@@ -29210,25 +29211,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return Unit_instance;
   }
   function WebScreen(root) {
-    this.m1c_1 = root;
-    this.m1c_1.style.cssText = 'position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default';
+    this.n1c_1 = root;
+    this.n1c_1.style.cssText = 'position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default';
     var tmp = WebImages_getInstance();
-    tmp.v1b_1 = WebScreen$lambda(this);
-    this.n1c_1 = new ScreenCore(this);
+    tmp.w1b_1 = WebScreen$lambda(this);
+    this.o1c_1 = new ScreenCore(this);
     var tmp_0 = Render_getInstance();
-    tmp_0.w16_1 = WebScreen$lambda_0;
+    tmp_0.x16_1 = WebScreen$lambda_0;
     var tmp_1 = window;
     tmp_1.addEventListener('resize', WebScreen$lambda_1(this));
     var tmp_2 = document;
     tmp_2.addEventListener('visibilitychange', WebScreen$lambda_2(this));
     touch(this);
-    this.o1c_1 = ArrayList_init_$Create$();
-    this.p1c_1 = false;
-    this.q1c_1 = LinkedHashSet_init_$Create$();
+    this.p1c_1 = ArrayList_init_$Create$();
+    this.q1c_1 = false;
+    this.r1c_1 = LinkedHashSet_init_$Create$();
   }
-  protoOf(WebScreen).r1c = function () {
-    var w = this.m1c_1.clientWidth;
-    var h = this.m1c_1.clientHeight;
+  protoOf(WebScreen).s1c = function () {
+    var w = this.n1c_1.clientWidth;
+    var h = this.n1c_1.clientHeight;
     // Inline function 'kotlin.math.round' call
     var x = w * _get_dpr__e678bv(this);
     var tmp$ret$0 = round(x);
@@ -29236,28 +29237,28 @@ if (typeof String.prototype.startsWith === 'undefined') {
     // Inline function 'kotlin.math.round' call
     var x_0 = h * _get_dpr__e678bv(this);
     var tmp$ret$1 = round(x_0);
-    this.n1c_1.n19(tmp, numberToInt(tmp$ret$1));
+    this.o1c_1.o19(tmp, numberToInt(tmp$ret$1));
   };
-  protoOf(WebScreen).o19 = function () {
+  protoOf(WebScreen).p19 = function () {
     return _get_dpr__e678bv(this);
   };
-  protoOf(WebScreen).e18 = function (delayMs, cb) {
+  protoOf(WebScreen).f18 = function (delayMs, cb) {
     var f = new Frm(this, cb);
     if (delayMs.x(new Long(0, 0)) <= 0) {
       // Inline function 'kotlin.collections.plusAssign' call
-      this.o1c_1.f(f);
+      this.p1c_1.f(f);
       requestRaf(this);
     } else {
       var tmp = f;
       var tmp_0 = window;
-      tmp.k1f_1 = tmp_0.setTimeout(WebScreen$frame$lambda(f, this), delayMs.z());
+      tmp.l1f_1 = tmp_0.setTimeout(WebScreen$frame$lambda(f, this), delayMs.z());
     }
     return f;
   };
-  protoOf(WebScreen).m18 = function (token) {
+  protoOf(WebScreen).n18 = function (token) {
     var f = token instanceof Frm ? token : THROW_CCE();
-    f.j1f_1 = true;
-    var tmp0_safe_receiver = f.k1f_1;
+    f.k1f_1 = true;
+    var tmp0_safe_receiver = f.l1f_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -29266,8 +29267,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
       window.clearTimeout(tmp0_safe_receiver);
     }
   };
-  protoOf(WebScreen).x17 = function (color) {
-    this.m1c_1.style.background = css(color);
+  protoOf(WebScreen).y17 = function (color) {
+    this.n1c_1.style.background = css(color);
     var tmp0_safe_receiver = document.body;
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.style;
     if (tmp1_safe_receiver == null)
@@ -29276,25 +29277,25 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp1_safe_receiver.background = css(color);
     }
   };
-  protoOf(WebScreen).y17 = function (l) {
+  protoOf(WebScreen).z17 = function (l) {
     var tmp = document.createElement('div');
     var el = tmp instanceof HTMLElement ? tmp : THROW_CCE();
-    el.style.cssText = 'position:absolute;inset:0;pointer-events:none' + (l.rx_1 ? ';background:rgba(0,0,0,0.6)' : '');
+    el.style.cssText = 'position:absolute;inset:0;pointer-events:none' + (l.sx_1 ? ';background:rgba(0,0,0,0.6)' : '');
     var lv = new LayerEl(l, el);
-    l.sx_1 = lv;
-    var _iterator__ex2g4s = l.mx_1.g();
+    l.tx_1 = lv;
+    var _iterator__ex2g4s = l.nx_1.g();
     while (_iterator__ex2g4s.h()) {
       var reg = _iterator__ex2g4s.i();
       var r = new RegionEl(this, reg);
-      reg.ew_1 = r;
-      el.appendChild(r.e1e_1);
+      reg.fw_1 = r;
+      el.appendChild(r.f1e_1);
     }
-    l.kx_1.yv(WebScreen$addLayer$lambda(this, lv, el));
-    l.kx_1.yv(WebScreen$addLayer$lambda_0(this, lv, el));
-    this.m1c_1.appendChild(el);
+    l.lx_1.zv(WebScreen$addLayer$lambda(this, lv, el));
+    l.lx_1.zv(WebScreen$addLayer$lambda_0(this, lv, el));
+    this.n1c_1.appendChild(el);
   };
-  protoOf(WebScreen).a18 = function (l) {
-    var tmp = l.sx_1;
+  protoOf(WebScreen).b18 = function (l) {
+    var tmp = l.tx_1;
     var tmp0_elvis_lhs = tmp instanceof LayerEl ? tmp : null;
     var tmp_0;
     if (tmp0_elvis_lhs == null) {
@@ -29304,32 +29305,32 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var lv = tmp_0;
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator = lv.q1f_1.g();
+    var tmp0_iterator = lv.r1f_1.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.web.WebScreen.removeLayer.<anonymous>' call
-      if (document.activeElement === element.d1f_1) {
-        element.h1f();
+      if (document.activeElement === element.e1f_1) {
+        element.i1f();
       }
     }
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator_0 = lv.p1f_1.g();
+    var tmp0_iterator_0 = lv.q1f_1.g();
     while (tmp0_iterator_0.h()) {
       var element_0 = tmp0_iterator_0.i();
       // Inline function 'io.baldwin.pane.web.WebScreen.removeLayer.<anonymous>' call
-      element_0.w1f();
+      element_0.x1f();
     }
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator_1 = l.mx_1.g();
+    var tmp0_iterator_1 = l.nx_1.g();
     while (tmp0_iterator_1.h()) {
       var element_1 = tmp0_iterator_1.i();
       // Inline function 'io.baldwin.pane.web.WebScreen.removeLayer.<anonymous>' call
-      this.q1c_1.z1(element_1);
+      this.r1c_1.z1(element_1);
     }
-    lv.o1f_1.remove();
+    lv.p1f_1.remove();
   };
-  protoOf(WebScreen).b18 = function (l) {
-    var tmp = l.sx_1;
+  protoOf(WebScreen).c18 = function (l) {
+    var tmp = l.tx_1;
     var tmp0_elvis_lhs = tmp instanceof LayerEl ? tmp : null;
     var tmp_0;
     if (tmp0_elvis_lhs == null) {
@@ -29340,22 +29341,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     var lv = tmp_0;
     place(this, lv);
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator = l.mx_1.g();
+    var tmp0_iterator = l.nx_1.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'io.baldwin.pane.web.WebScreen.layerLaidOut.<anonymous>' call
-      this.k18(element);
+      this.l18(element);
     }
     // Inline function 'kotlin.collections.forEach' call
-    var tmp0_iterator_0 = lv.p1f_1.g();
+    var tmp0_iterator_0 = lv.q1f_1.g();
     while (tmp0_iterator_0.h()) {
       var element_0 = tmp0_iterator_0.i();
       // Inline function 'io.baldwin.pane.web.WebScreen.layerLaidOut.<anonymous>' call
-      element_0.v1f();
+      element_0.w1f();
     }
   };
-  protoOf(WebScreen).j18 = function (l) {
-    var tmp = l.sx_1;
+  protoOf(WebScreen).k18 = function (l) {
+    var tmp = l.tx_1;
     var tmp0_safe_receiver = tmp instanceof LayerEl ? tmp : null;
     if (tmp0_safe_receiver == null)
       null;
@@ -29365,31 +29366,31 @@ if (typeof String.prototype.startsWith === 'undefined') {
       place(this, tmp0_safe_receiver);
     }
   };
-  protoOf(WebScreen).k18 = function (r) {
+  protoOf(WebScreen).l18 = function (r) {
     // Inline function 'kotlin.collections.plusAssign' call
-    this.q1c_1.f(r);
+    this.r1c_1.f(r);
     requestRaf(this);
   };
-  protoOf(WebScreen).i18 = function (r) {
-    var tmp = r.ew_1;
+  protoOf(WebScreen).j18 = function (r) {
+    var tmp = r.fw_1;
     var tmp0_safe_receiver = tmp instanceof RegionEl ? tmp : null;
     if (tmp0_safe_receiver == null)
       null;
     else {
-      tmp0_safe_receiver.s1f();
+      tmp0_safe_receiver.t1f();
     }
-    r.zv_1.yv(WebScreen$animFrame$lambda);
+    r.aw_1.zv(WebScreen$animFrame$lambda);
   };
-  protoOf(WebScreen).g19 = function (n) {
+  protoOf(WebScreen).h19 = function (n) {
     var tmp = n.cn_1;
     var tmp0_safe_receiver = tmp instanceof CameraEl ? tmp : null;
     if (tmp0_safe_receiver == null)
       null;
     else {
-      tmp0_safe_receiver.v1f();
+      tmp0_safe_receiver.w1f();
     }
   };
-  protoOf(WebScreen).f18 = function (changed) {
+  protoOf(WebScreen).g18 = function (changed) {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
@@ -29415,12 +29416,12 @@ if (typeof String.prototype.startsWith === 'undefined') {
       tmp$ret$0 = false;
     }
     if (tmp$ret$0) {
-      var _iterator__ex2g4s = this.n1c_1.az_1.g();
+      var _iterator__ex2g4s = this.o1c_1.bz_1.g();
       while (_iterator__ex2g4s.h()) {
         var l = _iterator__ex2g4s.i();
-        var tmp_0 = l.sx_1;
+        var tmp_0 = l.tx_1;
         var tmp0_safe_receiver = tmp_0 instanceof LayerEl ? tmp_0 : null;
-        var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.q1f_1;
+        var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.r1f_1;
         if (tmp1_safe_receiver == null)
           null;
         else {
@@ -29429,41 +29430,18 @@ if (typeof String.prototype.startsWith === 'undefined') {
           while (tmp0_iterator_0.h()) {
             var element_0 = tmp0_iterator_0.i();
             // Inline function 'io.baldwin.pane.web.WebScreen.changesApplied.<anonymous>' call
-            element_0.x1f();
+            element_0.y1f();
           }
         }
       }
     }
   };
-  protoOf(WebScreen).z17 = function () {
-    var top = lastOrNull(this.n1c_1.az_1);
-    var _iterator__ex2g4s = this.n1c_1.az_1.g();
+  protoOf(WebScreen).a18 = function () {
+    var top = lastOrNull(this.o1c_1.bz_1);
+    var _iterator__ex2g4s = this.o1c_1.bz_1.g();
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
-      var tmp = l.sx_1;
-      var tmp0_safe_receiver = tmp instanceof LayerEl ? tmp : null;
-      var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.p1f_1;
-      if (tmp1_safe_receiver == null)
-        null;
-      else {
-        // Inline function 'kotlin.collections.forEach' call
-        var tmp0_iterator = tmp1_safe_receiver.g();
-        while (tmp0_iterator.h()) {
-          var element = tmp0_iterator.i();
-          // Inline function 'io.baldwin.pane.web.WebScreen.layersChanged.<anonymous>' call
-          element.t1f(this.n1c_1.fz_1 && l === top && element.p1e_1.nn_1);
-        }
-      }
-    }
-  };
-  protoOf(WebScreen).f19 = function (list, at) {
-    Fx_getInstance().o1b(this.m1c_1, list, at, _get_dpr__e678bv(this));
-  };
-  protoOf(WebScreen).d1a = function (n) {
-    var _iterator__ex2g4s = this.n1c_1.az_1.g();
-    while (_iterator__ex2g4s.h()) {
-      var l = _iterator__ex2g4s.i();
-      var tmp = l.sx_1;
+      var tmp = l.tx_1;
       var tmp0_safe_receiver = tmp instanceof LayerEl ? tmp : null;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.q1f_1;
       if (tmp1_safe_receiver == null)
@@ -29473,21 +29451,44 @@ if (typeof String.prototype.startsWith === 'undefined') {
         var tmp0_iterator = tmp1_safe_receiver.g();
         while (tmp0_iterator.h()) {
           var element = tmp0_iterator.i();
+          // Inline function 'io.baldwin.pane.web.WebScreen.layersChanged.<anonymous>' call
+          element.u1f(this.o1c_1.gz_1 && l === top && element.q1e_1.nn_1);
+        }
+      }
+    }
+  };
+  protoOf(WebScreen).g19 = function (list, at) {
+    Fx_getInstance().p1b(this.n1c_1, list, at, _get_dpr__e678bv(this));
+  };
+  protoOf(WebScreen).e1a = function (n) {
+    var _iterator__ex2g4s = this.o1c_1.bz_1.g();
+    while (_iterator__ex2g4s.h()) {
+      var l = _iterator__ex2g4s.i();
+      var tmp = l.tx_1;
+      var tmp0_safe_receiver = tmp instanceof LayerEl ? tmp : null;
+      var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.r1f_1;
+      if (tmp1_safe_receiver == null)
+        null;
+      else {
+        // Inline function 'kotlin.collections.forEach' call
+        var tmp0_iterator = tmp1_safe_receiver.g();
+        while (tmp0_iterator.h()) {
+          var element = tmp0_iterator.i();
           // Inline function 'io.baldwin.pane.web.WebScreen.touchStarted.<anonymous>' call
-          if (document.activeElement === element.d1f_1 && !(n === element.c1f_1)) {
-            element.h1f();
+          if (document.activeElement === element.e1f_1 && !(n === element.d1f_1)) {
+            element.i1f();
           }
         }
       }
     }
   };
-  protoOf(WebScreen).h1a = function (n) {
+  protoOf(WebScreen).i1a = function (n) {
     var tmp = n.cn_1;
     var tmp0_safe_receiver = tmp instanceof InputEl ? tmp : null;
     if (tmp0_safe_receiver == null)
       null;
     else {
-      tmp0_safe_receiver.y1f();
+      tmp0_safe_receiver.z1f();
     }
   };
   function family(font) {
@@ -29509,45 +29510,45 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   function TLine(glyphs, xs, bold, w, x) {
     x = x === VOID ? 0.0 : x;
-    this.h1d_1 = glyphs;
-    this.i1d_1 = xs;
-    this.j1d_1 = bold;
-    this.k1d_1 = w;
-    this.l1d_1 = x;
+    this.i1d_1 = glyphs;
+    this.j1d_1 = xs;
+    this.k1d_1 = bold;
+    this.l1d_1 = w;
+    this.m1d_1 = x;
   }
   function WText(st, lines, width, ascent, lineStep, lineH, half) {
-    this.z1c_1 = st;
-    this.a1d_1 = lines;
-    this.b1d_1 = width;
-    this.c1d_1 = ascent;
-    this.d1d_1 = lineStep;
-    this.e1d_1 = half;
+    this.a1d_1 = st;
+    this.b1d_1 = lines;
+    this.c1d_1 = width;
+    this.d1d_1 = ascent;
+    this.e1d_1 = lineStep;
+    this.f1d_1 = half;
     var tmp = this;
     var tmp_0;
-    if (this.a1d_1.l()) {
+    if (this.b1d_1.l()) {
       tmp_0 = 0;
     } else {
       // Inline function 'kotlin.math.ceil' call
-      var x = lineH + (this.a1d_1.j() - 1 | 0) * this.d1d_1;
+      var x = lineH + (this.b1d_1.j() - 1 | 0) * this.e1d_1;
       var tmp$ret$0 = Math.ceil(x);
       tmp_0 = numberToInt(tmp$ret$0);
     }
-    tmp.f1d_1 = tmp_0;
+    tmp.g1d_1 = tmp_0;
     var tmp_1 = this;
     // Inline function 'kotlin.math.ceil' call
     var tmp$ret$1;
     $l$block: {
       // Inline function 'kotlin.collections.maxOfOrNull' call
-      var iterator = this.a1d_1.g();
+      var iterator = this.b1d_1.g();
       if (!iterator.h()) {
         tmp$ret$1 = null;
         break $l$block;
       }
       // Inline function 'io.baldwin.pane.web.WText.measured.<anonymous>' call
-      var maxValue = iterator.i().k1d_1;
+      var maxValue = iterator.i().l1d_1;
       while (iterator.h()) {
         // Inline function 'io.baldwin.pane.web.WText.measured.<anonymous>' call
-        var v = iterator.i().k1d_1;
+        var v = iterator.i().l1d_1;
         // Inline function 'kotlin.comparisons.maxOf' call
         var a = maxValue;
         maxValue = Math.max(a, v);
@@ -29556,44 +29557,44 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp0_elvis_lhs = tmp$ret$1;
     var x_0 = tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs;
-    tmp_1.g1d_1 = Math.ceil(x_0);
+    tmp_1.h1d_1 = Math.ceil(x_0);
   }
   protoOf(WText).fj = function () {
-    return this.b1d_1;
+    return this.c1d_1;
   };
   protoOf(WText).gj = function () {
-    return this.f1d_1;
-  };
-  protoOf(WText).rv = function () {
     return this.g1d_1;
+  };
+  protoOf(WText).sv = function () {
+    return this.h1d_1;
   };
   function setFont($this, st, bold) {
     var tmp;
     if (bold) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var b = st.j17_1;
+      var b = st.k17_1;
       tmp = Math.max(700, b);
     } else {
-      tmp = st.j17_1;
+      tmp = st.k17_1;
     }
-    var f = cssFont(tmp, st.i17_1, st.k17_1);
-    if (!(f === $this.k1c_1)) {
-      $this.g1c_1.font = f;
-      $this.g1c_1.letterSpacing = '0px';
-      $this.k1c_1 = f;
+    var f = cssFont(tmp, st.j17_1, st.l17_1);
+    if (!(f === $this.l1c_1)) {
+      $this.h1c_1.font = f;
+      $this.h1c_1.letterSpacing = '0px';
+      $this.l1c_1 = f;
     }
     return f;
   }
   function advance($this, g, st, bold) {
     var f = setFont($this, st, bold);
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = $this.j1c_1;
+    var this_0 = $this.k1c_1;
     var key = f + '\x00' + g;
     var value = this_0.w1(key);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.web.WebText.advance.<anonymous>' call
-      var tmp_0 = WebText_getInstance().g1c_1.measureText(g).width;
+      var tmp_0 = WebText_getInstance().h1c_1.measureText(g).width;
       var answer = numberToDouble(isNumber(tmp_0) ? tmp_0 : THROW_CCE());
       this_0.t4(key, answer);
       tmp = answer;
@@ -29603,7 +29604,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     return tmp;
   }
   function clusters($this, s) {
-    if ($this.h1c_1 == null) {
+    if ($this.i1c_1 == null) {
       var tmp = 0;
       var tmp_0 = s.length;
       // Inline function 'kotlin.arrayOfNulls' call
@@ -29616,7 +29617,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
       return tmp_1;
     }
     var out = ArrayList_init_$Create$();
-    var it = $this.h1c_1.segment(s)[Symbol.iterator]();
+    var it = $this.i1c_1.segment(s)[Symbol.iterator]();
     $l$loop: while (true) {
       var r = it.next();
       var tmp_3 = r.done;
@@ -29664,7 +29665,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     WebText_instance = this;
     var tmp = this;
     // Inline function 'kotlin.js.asDynamic' call
-    tmp.g1c_1 = document.createElement('canvas').getContext('2d');
+    tmp.h1c_1 = document.createElement('canvas').getContext('2d');
     var tmp_0 = this;
     var tmp_1;
     try {
@@ -29679,29 +29680,29 @@ if (typeof String.prototype.startsWith === 'undefined') {
       }
       tmp_1 = tmp_2;
     }
-    tmp_0.h1c_1 = tmp_1;
-    this.i1c_1 = HashMap_init_$Create$();
+    tmp_0.i1c_1 = tmp_1;
     this.j1c_1 = HashMap_init_$Create$();
-    this.k1c_1 = '';
+    this.k1c_1 = HashMap_init_$Create$();
+    this.l1c_1 = '';
   }
-  protoOf(WebText).z1f = function (st) {
+  protoOf(WebText).a1g = function (st) {
     // Inline function 'kotlin.collections.getOrPut' call
-    var this_0 = this.i1c_1;
-    var key = st.k17_1 + '/' + st.j17_1 + '/' + st.i17_1;
+    var this_0 = this.j1c_1;
+    var key = st.l17_1 + '/' + st.k17_1 + '/' + st.j17_1;
     var value = this_0.w1(key);
     var tmp;
     if (value == null) {
       // Inline function 'io.baldwin.pane.web.WebText.metrics.<anonymous>' call
       setFont(WebText_getInstance(), st, false);
-      var m = WebText_getInstance().g1c_1.measureText('Hg');
+      var m = WebText_getInstance().h1c_1.measureText('Hg');
       var tmp_0 = m.fontBoundingBoxAscent;
       var tmp0_safe_receiver = isNumber(tmp_0) ? tmp_0 : null;
       var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : numberToDouble(tmp0_safe_receiver);
-      var a = tmp1_elvis_lhs == null ? st.i17_1 * 0.93 : tmp1_elvis_lhs;
+      var a = tmp1_elvis_lhs == null ? st.j17_1 * 0.93 : tmp1_elvis_lhs;
       var tmp_1 = m.fontBoundingBoxDescent;
       var tmp2_safe_receiver = isNumber(tmp_1) ? tmp_1 : null;
       var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : numberToDouble(tmp2_safe_receiver);
-      var d = tmp3_elvis_lhs == null ? st.i17_1 * 0.25 : tmp3_elvis_lhs;
+      var d = tmp3_elvis_lhs == null ? st.j17_1 * 0.25 : tmp3_elvis_lhs;
       // Inline function 'kotlin.floatArrayOf' call
       // Inline function 'kotlin.math.ceil' call
       var tmp_2 = Math.ceil(a);
@@ -29715,21 +29716,21 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     return tmp;
   };
-  protoOf(WebText).l1c = function () {
-    this.i1c_1.j4();
+  protoOf(WebText).m1c = function () {
     this.j1c_1.j4();
-    this.k1c_1 = '';
+    this.k1c_1.j4();
+    this.l1c_1 = '';
   };
-  protoOf(WebText).sv = function (st) {
-    if (st.n17_1 <= 0.0)
+  protoOf(WebText).tv = function (st) {
+    if (st.o17_1 <= 0.0)
       return 0.0;
-    var m = this.z1f(st);
-    return st.n17_1 * st.i17_1 - (m[0] + m[1]);
+    var m = this.a1g(st);
+    return st.o17_1 * st.j17_1 - (m[0] + m[1]);
   };
-  protoOf(WebText).qv = function (s, st, maxW, lines) {
+  protoOf(WebText).rv = function (s, st, maxW, lines) {
     var width = coerceAtLeast(maxW, 1);
     // Inline function 'kotlin.takeIf' call
-    var this_0 = Style_getInstance().yq_1;
+    var this_0 = Style_getInstance().zq_1;
     // Inline function 'kotlin.contracts.contract' call
     var tmp;
     // Inline function 'io.baldwin.pane.web.WebText.layout.<anonymous>' call
@@ -29740,7 +29741,7 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     var tmp0_elvis_lhs = tmp;
     var k = tmp0_elvis_lhs == null ? 1.0 : tmp0_elvis_lhs;
-    var spacing = st.m17_1 * st.i17_1;
+    var spacing = st.n17_1 * st.j17_1;
     // Inline function 'kotlin.math.round' call
     var x = spacing / k;
     var sp = round(x) * k;
@@ -29884,22 +29885,22 @@ if (typeof String.prototype.startsWith === 'undefined') {
     while (_iterator__ex2g4s.h()) {
       var l = _iterator__ex2g4s.i();
       var tmp_5 = l;
-      switch (st.l17_1) {
+      switch (st.m17_1) {
         case 'center':
-          tmp_5.l1d_1 = (width - l.k1d_1) / 2;
+          tmp_5.m1d_1 = (width - l.l1d_1) / 2;
           break;
         case 'end':
         case 'right':
-          tmp_5.l1d_1 = width - l.k1d_1;
+          tmp_5.m1d_1 = width - l.l1d_1;
           break;
         default:
-          tmp_5.l1d_1 = 0.0;
+          tmp_5.m1d_1 = 0.0;
           break;
       }
     }
-    var m = this.z1f(st);
+    var m = this.a1g(st);
     var lh = m[0] + m[1];
-    return new WText(st, out, width, m[0], lh + this.sv(st), lh, sp / 2);
+    return new WText(st, out, width, m[0], lh + this.tv(st), lh, sp / 2);
   };
   var WebText_instance;
   function WebText_getInstance() {
@@ -29909,8 +29910,8 @@ if (typeof String.prototype.startsWith === 'undefined') {
   }
   //region block: post-declaration
   protoOf(InternalHashMap).d6 = containsAllEntries;
-  protoOf(ScreenCore).rq = toast$default;
-  protoOf(ScreenCore).sq = close$default;
+  protoOf(ScreenCore).sq = toast$default;
+  protoOf(ScreenCore).tq = close$default;
   protoOf(WImage).hj = get_arrived;
   protoOf(WebCanvas).pj = scale$default;
   //endregion
