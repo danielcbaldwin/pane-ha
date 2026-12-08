@@ -537,10 +537,17 @@ class Photos:
         if near and abs(_taken(near[0]) - t) < 3 * 86400:
             return near[0]
         want = {i for ids in self._tiers().values() for i in ids}
-        pid = next((p.get("id") for p in a.get("people") or [] if p.get("id") in want), None)
-        if pid:
-            return await self._person_photo(pid, sid, tall=True, near=t, skip=a.get("id"))
-        return near[0] if near else None
+        if near:
+            return near[0]
+        # someone in it, at another time; else anyone the frame is for: a tall photo alone is the last resort
+        mine = [p.get("id") for p in a.get("people") or [] if p.get("id") in want]
+        others = [i for i in want if i not in mine]
+        random.shuffle(others)
+        for pid in (mine + others)[:4]:
+            b = await self._person_photo(pid, sid, tall=True, near=t if pid in mine else None, skip=a.get("id"))
+            if b is not None and not _same_moment(a, b):
+                return b
+        return None
 
     # ------------------------------------------------------------------ answers
     def _night(self) -> bool:
@@ -589,7 +596,8 @@ class Photos:
 
     def _focus(self, a: dict, slot: float) -> dict:
         """Where to crop a photo to fill its space (slot: width/height) so its people stay in view, a little zoomed
-        in when they're small. A tall photo alone whose people won't fit (or with none) shows whole instead."""
+        in when they're small. Always a fill, never a small picture with bars: a tall photo alone is cropped around
+        its people (the biggest face when they don't all fit), or its upper part, where heads usually are."""
         w, h = _dims(a)
         faces = self._faces(a)
         if not w or not h:
@@ -597,13 +605,14 @@ class Photos:
         ar = w / h
         wf, hf = (slot / ar, 1.0) if ar > slot else (1.0, ar / slot)     # how much of the picture a plain cover shows
         if not faces:
-            return {"fit": "contain"} if ar < 1 and slot > 1 else {"fx": 0.5, "fy": 0.4}
+            return {"fx": 0.5, "fy": 0.33 if ar < 1 else 0.4}
         x1, y1 = min(b[0] for b in faces), min(b[1] for b in faces)
         x2, y2 = max(b[2] for b in faces), max(b[3] for b in faces)
         bw, bh = x2 - x1, y2 - y1
         if bw * 1.2 > wf or bh * 1.4 > hf:                               # they don't all fit in a fill
-            if ar < 1 and slot > 1:
-                return {"fit": "contain"}
+            if ar < 1 and slot > 1:                                       # a tall one alone: keep the biggest face
+                b = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1]))
+                return {"fx": round((b[0] + b[2]) / 2, 3), "fy": round((b[1] + b[3]) / 2 + (b[3] - b[1]) * 0.25, 3)}
             return {"fx": round((x1 + x2) / 2, 3), "fy": round(y1 + bh * 0.4, 3)}
         zoom = max(1.0, min(wf / (bw * 2.2), hf / (bh * 2.6), MAX_ZOOM))
         # faces a little above the middle: room for shoulders, none wasted above the heads
