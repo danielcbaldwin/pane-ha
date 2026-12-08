@@ -122,3 +122,37 @@ recipe_image:
       selector:
         text:
           type: url
+cast_start:
+  fields:
+    player:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+    screen:
+      required: true
+      selector:
+        text:
+    dashboard:
+      selector:
+        text:
+    view:
+      selector:
+        text:
+    dark_entity:
+      selector:
+        entity:
+          domain: sensor
+    dark_below:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: lx
+cast_stop:
+  fields:
+    player:
+      required: true
+      selector:
+        entity:
+          domain: media_player

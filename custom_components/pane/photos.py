@@ -687,6 +687,7 @@ class PhotoView(HomeAssistantView):
     url = "/api/pane/photo/{asset_id}"
     name = "api:pane:photo"
     requires_auth = True
+    cors_allowed = True       # a Nest Hub runs Pane inside HA's cast receiver (another origin)
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass

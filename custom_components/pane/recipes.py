@@ -577,6 +577,7 @@ class RecipeImageView(HomeAssistantView):
     url = "/api/pane/recipe_image/{key}"
     name = "api:pane:recipe_image"
     requires_auth = True
+    cors_allowed = True       # a Nest Hub runs Pane inside HA's cast receiver (another origin)
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass

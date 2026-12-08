@@ -38,7 +38,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import pair, photos, recipe_phone, recipes, reload, timers
+from . import cast, pair, photos, recipe_phone, recipes, reload, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -63,6 +63,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     rs = await recipes.setup(hass, hub)        # recipes: scan or import, cook step by step, voice
     recipe_phone.setup(hass, rs)               # ...sent from a phone (QR code page, share menu)
     await photos.setup(hass, hub)              # the photo frame: Immich photos, picked like a Nest Hub
+    await cast.setup(hass)                     # Pane on Nest Hubs, through HA Cast
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
     await recipe_phone.register_panel(hass, str(integration.version))
@@ -82,6 +83,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         hass.async_create_task(hub.refresh_layouts())
         hass.async_create_task(hub.refresh_app())
         hass.async_create_task(reload.check(hass))
+        if "pane_casts" in hass.data:
+            hass.async_create_task(hass.data["pane_casts"].tick())
     async_track_time_interval(hass, minute, timedelta(minutes=1))
     return True
 
@@ -124,6 +127,7 @@ class WebView(HomeAssistantView):
     extra_urls = ["/pane/{path:.*}"]
     name = "pane:web"
     requires_auth = False
+    cors_allowed = True       # a Nest Hub runs Pane inside HA's cast receiver (another origin)
 
     async def get(self, request: web.Request, path: str = "") -> web.StreamResponse:
         if path == "" and not request.path.endswith("/"):
@@ -141,6 +145,7 @@ class LayoutView(HomeAssistantView):
 
     url = "/api/pane/layout"
     name = "api:pane:layout"
+    cors_allowed = True       # a Nest Hub runs Pane inside HA's cast receiver (another origin)
 
     def __init__(self, hub: Hub) -> None:
         self.hub = hub

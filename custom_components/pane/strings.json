@@ -188,6 +188,46 @@
     "reload_code": {
       "name": "Load updated code",
       "description": "Load an updated photo frame, recipes and timers without restarting Home Assistant (this also happens by itself within a minute of an update). Screens stay connected."
+    },
+    "cast_start": {
+      "name": "Show Pane on a Nest Hub",
+      "description": "Keep a Pane screen cast to a Google Nest Hub (through Home Assistant Cast), coming back when the Hub is free again and off while the room is dark.",
+      "fields": {
+        "player": {
+          "name": "Hub",
+          "description": "The Nest Hub's media player."
+        },
+        "screen": {
+          "name": "Screen name",
+          "description": "The Pane screen's name (its layout)."
+        },
+        "dashboard": {
+          "name": "Dashboard",
+          "description": "The dashboard with the Pane card (default pane-cast)."
+        },
+        "view": {
+          "name": "View",
+          "description": "Its view (default: the screen name)."
+        },
+        "dark_entity": {
+          "name": "Light sensor",
+          "description": "A light sensor in that room: the Hub goes back to its own clock while it's dark."
+        },
+        "dark_below": {
+          "name": "Dark below",
+          "description": "Lux under which the room counts as dark (default 5)."
+        }
+      }
+    },
+    "cast_stop": {
+      "name": "Stop Pane on a Nest Hub",
+      "description": "Stop showing Pane on a Nest Hub and stop putting it back.",
+      "fields": {
+        "player": {
+          "name": "Hub",
+          "description": "The Nest Hub's media player."
+        }
+      }
     }
   },
   "entity": {

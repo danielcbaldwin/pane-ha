@@ -25,14 +25,15 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 # reloaded in this order (each after what it uses)
-LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "timers", "photos"]
+LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "timers", "photos", "cast"]
 KEEP = ["__init__", "hub", "const", "pair", "reload", "screen", "sensor", "binary_sensor", "select", "number", "switch",
         "button", "text", "update", "media_player", "config_flow", "diagnostics"]
 # the live objects and what of them is tied to the old code (never carried over)
 OBJECTS = {"timers": ("pane_timers", {"hass", "hub", "registered"}),
            "recipes": ("pane_recipes", {"hass", "hub"}),
            "recipe_phone": ("pane_recipe_phones", {"hass", "rs"}),
-           "photos": ("pane_photos", {"hass", "hub"})}
+           "photos": ("pane_photos", {"hass", "hub"}),
+           "cast": ("pane_casts", {"hass"})}
 
 
 def _sums(names: list[str]) -> dict[str, str]:
@@ -111,7 +112,7 @@ async def reload_code(hass: HomeAssistant) -> list[str]:
         _LOGGER.exception("pane: the new code didn't load; keeping what runs (restart to recover)")
         hass.data.pop("pane_code", None)                  # don't try again every minute
         return []
-    from . import photos, recipe_phone, recipes, timers
+    from . import cast, photos, recipe_phone, recipes, timers
 
     st2 = await timers.setup(hass, hub)
     _adopt(st2, st, OBJECTS["timers"][1])
@@ -125,6 +126,8 @@ async def reload_code(hass: HomeAssistant) -> list[str]:
     _adopt(phones, ph_old, OBJECTS["recipe_phone"][1])
     ph = await photos.setup(hass, hub)
     _adopt(ph, old.get("photos"), OBJECTS["photos"][1])
+    cs = await cast.setup(hass)
+    _adopt(cs, old.get("cast"), OBJECTS["cast"][1])
     hass.data["pane_code"] = await hass.async_add_executor_job(_sums, _all_py())
     _LOGGER.info("pane: reloaded %s without a restart", ", ".join(LIVE))
     return LIVE
