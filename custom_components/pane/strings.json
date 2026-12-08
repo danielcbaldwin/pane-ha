@@ -155,6 +155,9 @@
       },
       "layout": {
         "name": "Layout"
+      },
+      "wake_word": {
+        "name": "Wake word"
       }
     },
     "number": {
@@ -178,6 +181,9 @@
       },
       "noise_sens": {
         "name": "Noise sensitivity"
+      },
+      "wake_sens": {
+        "name": "Wake word sensitivity"
       }
     },
     "switch": {

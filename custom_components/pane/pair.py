@@ -8,7 +8,8 @@
    It's listed on the person's profile as "Pane: <tablet>", so it can be revoked there; pairing the same tablet again
    replaces it.
 
-Pairings live 10 minutes, in memory only. Nothing here works without an admin approving it on a signed-in phone.
+Pairings live 10 minutes, in memory only. Nothing here works without an admin approving it on a signed-in phone, and a
+tablet never signs in as an admin.
 """
 
 from __future__ import annotations
@@ -93,6 +94,8 @@ class Pairings:
             user = await auth.async_get_user(user_id or "")
             if user is None or user.system_generated or not user.is_active:
                 raise ValueError("that person can't be used")
+            if user.is_admin:       # a wall tablet with a 10-year admin token could change anything
+                raise ValueError("A tablet can't sign in as an admin. Pick someone else or make a new person.")
         client = f"Pane: {p.name}"
         for rt in list(user.refresh_tokens.values()):      # pairing the same tablet again replaces its old sign-in
             if rt.token_type == TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN and rt.client_name == client:
@@ -196,8 +199,8 @@ async def ws_pair_info(hass: HomeAssistant, connection: websocket_api.ActiveConn
     if p is None:
         connection.send_error(msg["id"], "not_found", "That code has expired. The tablet shows a new one: scan it again.")
         return
-    users = [{"id": u.id, "name": u.name or "", "admin": u.is_admin}
-             for u in await hass.auth.async_get_users() if not u.system_generated and u.is_active]
+    users = [{"id": u.id, "name": u.name or "", "admin": False}       # admins aren't offered (see approve)
+             for u in await hass.auth.async_get_users() if not u.system_generated and u.is_active and not u.is_admin]
     users.sort(key=lambda u: (u["admin"], u["name"].lower()))
     connection.send_result(msg["id"], {"name": p.name, "device": p.device, "ip": p.ip, "expires_in": p.left,
                                        "approved": p.token is not None, "users": users, "suggested": _guess(users, p.name)})

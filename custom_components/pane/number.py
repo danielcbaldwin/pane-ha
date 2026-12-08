@@ -72,6 +72,7 @@ def _make(hub, s):
         Setting(hub, s, "full_off_after", "off", 0, 720, UnitOfTime.MINUTES, "mdi:power-sleep", NumberMode.BOX),
         Setting(hub, s, "motion_sens", "camera", 1, 10, None, "mdi:motion-sensor"),
         Setting(hub, s, "noise_sens", "mic", 1, 10, None, "mdi:ear-hearing"),
+        Setting(hub, s, "wake_sens", "wake", 1, 10, None, "mdi:account-voice"),
     ]
 
 
