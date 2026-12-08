@@ -2,7 +2,8 @@
 
 HA only offers timers to a voice request from a device that can show them. Each screen's device registers as one here,
 so its Assist requests (Pane passes its device id) can start, change and cancel timers, and every change goes to the
-screen: {"cmd": "timers", "timers": [{id, name, left, total, active}], "ringing": [{name}], "event": {"type", "id", "name"}}.
+screen: {"cmd": "timers", "timers": [{id, name, left, total, active}], "ringing": [{name}], "event": {"type", "id", "name"},
+"recent": [{name, secs}] (timers set lately, most used first, not a recipe's)}.
 The screen's own buttons (start, +1 min, cancel, pause) go through the pane/timer/* commands to the same timers, so
 voice and touch always agree. HA keeps the timers; a tablet that reconnects gets the current list.
 
@@ -29,6 +30,9 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 RING_FOR = 300          # seconds a finished timer rings unless stopped (as the app's own limit)
+HALF_LIFE = 21 * 86400  # a use counts half as much three weeks on (what's set lately ranks first)
+FORGET = 90 * 86400     # a timer not set in three months drops off the list
+RECENT_MAX = 12
 
 
 def _manager(hass: HomeAssistant) -> Any:
@@ -51,12 +55,15 @@ class ScreenTimers:
         self.totals: dict[str, float] = {}                      # timer id -> its full length, for restarted ones
         self.ringing: dict[str, list[dict[str, Any]]] = {}      # screen id -> [{name, at}] finished, not stopped
         self.saved: dict[str, list[dict[str, Any]]] = {}        # screen id -> timers to start again when it connects
+        self.recent: dict[str, list[dict[str, Any]]] = {}       # screen id -> [{name, secs, at, score}] timers set lately
+        self.restoring = False
         self.store: Store = Store(hass, 1, "pane.timers")
 
     async def load(self) -> None:
         data = await self.store.async_load() or {}
         self.saved = data.get("timers", {})
         self.ringing = data.get("ringing", {})
+        self.recent = data.get("recent", {})
 
     @callback
     def save(self) -> None:
@@ -70,7 +77,37 @@ class ScreenTimers:
                 continue
             timers[sid] = [{"name": t.name or "", "total": self.total(t), "active": t.is_active,
                             "left": t.seconds_left, "end": now + t.seconds_left} for t in ts.values()]
-        return {"timers": timers, "ringing": self.ringing}
+        return {"timers": timers, "ringing": self.ringing, "recent": self.recent}
+
+    @callback
+    def used(self, sid: str, t: Any) -> None:
+        """A timer was started (voice or touch): remember it, for the screen's "set lately" buttons. A recipe's own
+        timer isn't one (it belongs to the recipe), nor a timer restarted after HA restarted."""
+        if self.restoring:
+            return
+        name = (t.name or "").strip()
+        secs = int(round(self.total(t)))
+        rs = self.hass.data.get("pane_recipes")
+        if name and rs is not None:
+            from .recipes import _short
+            if name.lower() in {_short(r.get("title", "")).lower() for r in rs.saved.values()}:
+                return
+        now = time.time()
+        key = name.lower() or f"{secs}s"
+        lst = [r for r in self.recent.get(sid, []) if now - r["at"] < FORGET]
+        old = next((r for r in lst if (r["name"].lower() or f"{r['secs']}s") == key), None)
+        if old:
+            lst.remove(old)
+        score = (old["score"] * 0.5 ** ((now - old["at"]) / HALF_LIFE) if old else 0) + 1
+        lst.append({"name": name, "secs": secs, "at": now, "score": score})
+        self.recent[sid] = lst
+
+    def recent_list(self, sid: str) -> list[dict[str, Any]]:
+        """Most used lately first: [{name, secs}]."""
+        now = time.time()
+        lst = [r for r in self.recent.get(sid, []) if now - r["at"] < FORGET]
+        lst.sort(key=lambda r: r["score"] * 0.5 ** ((now - r["at"]) / HALF_LIFE), reverse=True)
+        return [{"name": r["name"], "secs": r["secs"]} for r in lst[:RECENT_MAX]]
 
     def total(self, t: Any) -> float:
         return max(self.totals.get(t.id, 0), getattr(t, "created_seconds", t.seconds))
@@ -88,6 +125,7 @@ class ScreenTimers:
                 self.ringing.setdefault(sid, []).append({"name": t.get("name", ""), "at": now})
                 continue
             try:
+                self.restoring = True
                 tid = mgr.start_timer(device, left // 3600, left % 3600 // 60, left % 60, self.hass.config.language,
                                       name=t.get("name") or None)
                 self.totals[tid] = t.get("total", left)
@@ -95,6 +133,8 @@ class ScreenTimers:
                     self.hass.async_create_task(_call(mgr, ("async_pause_timer", "pause_timer"), tid))
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("pane: couldn't restart a timer on %s", sid)
+            finally:
+                self.restoring = False
         self.save()
 
     @callback
@@ -126,6 +166,8 @@ class ScreenTimers:
                     self.ringing.setdefault(sid, []).append({"name": timer.name or "", "at": time.time()})
             else:
                 mine[timer.id] = timer
+                if kind == "started":
+                    self.used(sid, timer)
             self.save()
             self.push(sid, {"type": kind, "id": timer.id, "name": timer.name or ""})
 
@@ -150,7 +192,7 @@ class ScreenTimers:
         else:
             self.ringing.pop(sid, None)
         cmd: dict[str, Any] = {"cmd": "timers", "timers": [self.item(t) for t in self.timers.get(sid, {}).values()],
-                               "ringing": [{"name": r.get("name", "")} for r in ring]}
+                               "ringing": [{"name": r.get("name", "")} for r in ring], "recent": self.recent_list(sid)}
         if event:
             cmd["event"] = event
         self.hub.command(cmd, sid)
