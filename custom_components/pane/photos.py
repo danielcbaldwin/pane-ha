@@ -679,14 +679,15 @@ class PhotoView(HomeAssistantView):
     name = "api:pane:photo"
     requires_auth = True
 
-    def __init__(self, photos: Photos) -> None:
-        self.photos = photos
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
 
     async def get(self, request: web.Request, asset_id: str) -> web.StreamResponse:
-        if not UUID.match(asset_id) or asset_id not in self.photos.issued:
+        ph = _photos(self.hass)                 # the live one (the code can be reloaded without a restart)
+        if not UUID.match(asset_id) or asset_id not in ph.issued:
             return web.Response(status=404)
         try:
-            data, ctype = await self.photos.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
+            data, ctype = await ph.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
         except ImmichError as e:
             _LOGGER.warning("pane photos: %s", e)
             return web.Response(status=502)
@@ -703,7 +704,9 @@ async def setup(hass: HomeAssistant, hub: Any) -> Photos:
     ph = Photos(hass, hub)
     await ph.load()
     hass.data["pane_photos"] = ph
-    hass.http.register_view(PhotoView(ph))
+    if not hass.data.get("pane_view_photo"):   # once per HA start (views can't be replaced)
+        hass.http.register_view(PhotoView(hass))
+        hass.data["pane_view_photo"] = True
     for cmd in (ws_next, ws_do):
         websocket_api.async_register_command(hass, cmd)
 

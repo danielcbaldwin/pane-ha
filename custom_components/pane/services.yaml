@@ -43,6 +43,7 @@ reload:
     screen:
       selector:
         text:
+reload_code:
 set_layout:
   fields:
     screen:

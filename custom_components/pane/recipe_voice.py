@@ -219,7 +219,9 @@ def setup(hass: HomeAssistant, rs: Any) -> None:
             _LOGGER.warning("pane recipes: no conversation agent to add recipe sentences to")
             return
         for name, sentences in SENTENCES.items():
-            manager.register_trigger(sentences, _trigger(hass, name))
+            un = manager.register_trigger(sentences, _trigger(hass, name))
+            if callable(un):
+                hass.data.setdefault("pane_unsub", []).append(un)
     async_at_started(hass, triggers)
 
 

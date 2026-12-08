@@ -28,7 +28,7 @@ from aiohttp import web
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -38,7 +38,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import pair, photos, recipe_phone, recipes, timers
+from . import pair, photos, recipe_phone, recipes, reload, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -70,12 +70,18 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     async def start_modules(_h: HomeAssistant) -> None:     # modules that own services / background work
         await hub.start_modules()
     async_at_started(hass, start_modules)
+    await reload.remember(hass)                # updates to the live parts load without a restart (reload.py)
+
+    async def reload_code(call: ServiceCall) -> dict:
+        return {"reloaded": await reload.reload_code(hass)}
+    hass.services.async_register(DOMAIN, "reload_code", reload_code, supports_response=SupportsResponse.OPTIONAL)
 
     @callback
     def minute(now: Any) -> None:       # screens gone quiet; layout files and the app update added by hand
         hub.check_health(now)
         hass.async_create_task(hub.refresh_layouts())
         hass.async_create_task(hub.refresh_app())
+        hass.async_create_task(reload.check(hass))
     async_track_time_interval(hass, minute, timedelta(minutes=1))
     return True
 

@@ -161,7 +161,7 @@ def setup(hass: HomeAssistant, rs: Recipes) -> Phones:
             except HomeAssistantError:
                 pass                                    # the screen says what went wrong
         hass.async_create_task(go())
-    hass.bus.async_listen("mobile_app.share", shared)
+    hass.data.setdefault("pane_unsub", []).append(hass.bus.async_listen("mobile_app.share", shared))
     return phones
 
 

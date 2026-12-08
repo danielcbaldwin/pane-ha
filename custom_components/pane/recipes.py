@@ -578,14 +578,14 @@ class RecipeImageView(HomeAssistantView):
     name = "api:pane:recipe_image"
     requires_auth = True
 
-    def __init__(self, rs: "Recipes") -> None:
-        self.rs = rs
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
 
     async def get(self, request: web.Request, key: str) -> web.StreamResponse:
         if not re.fullmatch(r"[0-9a-f]{20}", key):
             return web.Response(status=404)
-        path = self.rs.img_dir / f"{key}.jpg"
-        if not await self.rs.hass.async_add_executor_job(path.is_file):
+        path = _recipes(self.hass).img_dir / f"{key}.jpg"
+        if not await self.hass.async_add_executor_job(path.is_file):
             return web.Response(status=404)
         return web.FileResponse(path, headers={"Cache-Control": "private, max-age=604800"})
 
@@ -615,7 +615,9 @@ async def setup(hass: HomeAssistant, hub: Any) -> Recipes:
     rs = Recipes(hass, hub)
     await rs.load()
     hass.data["pane_recipes"] = rs
-    hass.http.register_view(RecipeImageView(rs))
+    if not hass.data.get("pane_view_recipe_image"):   # once per HA start (views can't be replaced)
+        hass.http.register_view(RecipeImageView(hass))
+        hass.data["pane_view_recipe_image"] = True
     for cmd in (ws_page, ws_read, ws_do, ws_hear):
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, rs)

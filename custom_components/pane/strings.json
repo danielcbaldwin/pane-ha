@@ -184,6 +184,10 @@
           "description": "A picture's web address (leave empty to use the recipe's own page)."
         }
       }
+    },
+    "reload_code": {
+      "name": "Load updated code",
+      "description": "Load an updated photo frame, recipes and timers without restarting Home Assistant (this also happens by itself within a minute of an update). Screens stay connected."
     }
   },
   "entity": {
