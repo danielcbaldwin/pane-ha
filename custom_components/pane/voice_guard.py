@@ -6,7 +6,8 @@ worked out what a request would touch, a big one (things in BIG_AREAS rooms or m
 doesn't happen yet. The answer says what it would do ("That would turn off 23 lights in 9 rooms. Should I?") and,
 for an AI assistant, how to go ahead (the same request again). It happens when, within a minute:
   - someone says yes ("yes", "do it", "go ahead"; listened for only while something is waiting), or
-  - the same request comes again from the same place (an AI assistant asks, hears yes and calls again).
+  - the same request comes again from the same place (an AI assistant asks, hears yes and calls again); not for
+    "Ask first" things, where only a spoken yes counts (an AI could call twice without asking).
 Small things (the kitchen lights, one lamp) happen at once as before, except things given HA's "Ask first" label
 (Settings > Labels; e.g. vacation mode): those always ask, one at a time too.
 """
@@ -117,7 +118,8 @@ class Guard:
         ids = sorted(s.entity_id for s in states)
         now = time.time()
         p = self.pending.get(where)
-        if p and p["intent"] == name and p["ids"] == ids and now < p["until"]:
+        spoken = any(asks_first(self.hass, i) for i in ids)     # "Ask first" things: only a spoken yes, never a call again
+        if p and p["intent"] == name and p["ids"] == ids and now < p["until"] and not spoken:
             self.pending.pop(where, None)                  # asked again: that's the yes
             self._yes_maybe_off()
             _LOGGER.info("pane voice guard: %s on %d things, confirmed", name, len(ids))
@@ -134,9 +136,11 @@ class Guard:
         resp.async_set_speech(speech)
         # what an AI assistant reads in the tool's result (speech_slots go into it)
         resp.async_set_speech_slots({"needs_confirmation": True,
-                                     "how_to_confirm": "Nothing was changed. Ask the user. If they say yes, call this "
-                                                       "same tool again with the same arguments within a minute; "
-                                                       "if not, do nothing."})
+                                     "how_to_confirm": "Nothing was changed. Ask the user exactly this question. Their "
+                                                       "spoken yes does it by itself; do not call this tool again."
+                                     if spoken else
+                                     "Nothing was changed. Ask the user. If they say yes, call this "
+                                     "same tool again with the same arguments within a minute; if not, do nothing."})
         return resp
 
     async def yes(self, device_id: str | None) -> str:

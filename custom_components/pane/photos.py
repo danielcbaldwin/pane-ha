@@ -71,6 +71,9 @@ SHARP_MIN = 250               # face sharpness: good portraits ~470-830, soft on
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
 FACE_LIGHT = (65, 215)          # face brightness (mean luma): backlit faces were 34-40, good ones 90-185 (12-08)
+SHAKY = (1 / 15, 320, 500)    # hand-held in dim light: 1/15 s or slower at ISO 320+ is soft and grainy on the wall unless
+                              # the face measures really crisp (12-08: Del Mar 1/10 s ISO 320, and a 1/13 s ISO 800
+                              # close-up looked poor; a 1/11 s ISO 400 one measuring 593 was fine)
 MIN_SIDE = 1080               # short side: smaller ones are blown up past their own size (12-08: a 960x1280 copy)
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$|collage|animation|_effects|-effects", re.I)
@@ -148,6 +151,27 @@ def sharpness(data: bytes, box: tuple[float, float, float, float]) -> float | No
         return float(ImageStat.Stat(lap).var[0])
     except Exception:  # noqa: BLE001
         return None
+
+
+def _seconds(v: Any) -> float | None:
+    """An exposure time as Immich gives it ("1/13", "0.5", 2) in seconds."""
+    try:
+        t = str(v).strip()
+        if "/" in t:
+            n, d = t.split("/", 1)
+            return float(n) / float(d)
+        return float(t) if t else None
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
+def shaky(a: dict, score: float | None) -> bool:
+    """Taken hand-held in dim light (slow shutter, high ISO) and not measured really crisp."""
+    ex = a.get("exifInfo") or {}
+    t, iso = _seconds(ex.get("exposureTime")), ex.get("iso")
+    if t is None or not isinstance(iso, (int, float)):
+        return False
+    return t >= SHAKY[0] - 1e-9 and iso >= SHAKY[1] and (score is None or score < SHAKY[2])
 
 
 def face_light(data: bytes, box: tuple[float, float, float, float]) -> float | None:
@@ -451,6 +475,9 @@ class Photos:
         score = await self.hass.async_add_executor_job(sharpness, data, box)
         if score is not None and score < SHARP_MIN:
             _LOGGER.debug("pane photos: %s is soft (%.0f)", a.get("originalFileName"), score)
+            return False
+        if shaky(a, score):
+            _LOGGER.debug("pane photos: %s was taken hand-held in dim light", a.get("originalFileName"))
             return False
         light = await self.hass.async_add_executor_job(face_light, data, box)
         if light is not None and not FACE_LIGHT[0] <= light <= FACE_LIGHT[1]:
