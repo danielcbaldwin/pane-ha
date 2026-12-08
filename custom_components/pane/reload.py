@@ -25,7 +25,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 # reloaded in this order (each after what it uses)
-LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "timers", "photos", "cast", "answers"]
+LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "recipe_manage", "timers", "photos", "cast", "recipe_search", "answers"]
 KEEP = ["__init__", "hub", "const", "pair", "reload", "screen", "sensor", "binary_sensor", "select", "number", "switch",
         "button", "text", "update", "media_player", "config_flow", "diagnostics"]
 # the live objects and what of them is tied to the old code (never carried over)
@@ -34,7 +34,7 @@ OBJECTS = {"timers": ("pane_timers", {"hass", "hub", "registered"}),
            "recipe_phone": ("pane_recipe_phones", {"hass", "rs"}),
            "photos": ("pane_photos", {"hass", "hub"}),
            "cast": ("pane_casts", {"hass"}),
-           "answers": ("pane_answers", {"hass", "hub"})}
+           "answers": ("pane_answers", {"hass", "hub", "recipes"})}
 
 
 def _sums(names: list[str]) -> dict[str, str]:

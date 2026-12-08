@@ -106,6 +106,10 @@
         "screen": {
           "name": "Screen",
           "description": "Where to open it (default: kitchen)."
+        },
+        "open": {
+          "name": "Open it",
+          "description": "Open it on the screen to cook (default yes)."
         }
       }
     },

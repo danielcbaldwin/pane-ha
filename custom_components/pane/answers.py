@@ -30,7 +30,6 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
 
@@ -49,7 +48,11 @@ PROMPT = (
     "markdown: '# heading', '- bullet', '1. step', short paragraphs; keep it under about 120 words. For pictures, give "
     "image_search (a few plain words: 'Eiffel Tower', 'red fox', 'Brussels sprouts') unless you have exact image URLs. "
     "To answer from a web page, call read_web_page first, then show_on_screen with page_url so they can open it on "
-    "their phone. If show_on_screen says there's no screen, just answer in words."
+    "their phone. If show_on_screen says there's no screen, just answer in words. "
+    "For recipes (\"find me a lasagna recipe\", \"something with chicken and leeks\"), call find_recipes: it shows the "
+    "best rated ones with pictures and ratings on the screen, where they can save one to their recipes or cook it. "
+    "Give it a short query and, in urls, up to 6 links to real recipe pages you're confident exist (well-known recipe "
+    "sites); then say in one sentence how many there are and which is best rated."
 )
 
 
@@ -92,6 +95,7 @@ class Answers:
         self.hass = hass
         self.hub = hub
         self.images: dict[str, tuple[bytes, str, float]] = {}      # key -> (bytes, content type, when)
+        self.recipes: Any = None                                    # recipe_search.RecipeSearch
 
     def screen_for(self, device_id: str | None) -> str | None:
         if not device_id:
@@ -103,20 +107,19 @@ class Answers:
         return None
 
     async def fetch(self, url: str, limit: int = MAX_BYTES) -> tuple[bytes, str] | None:
-        if urlparse(url).scheme not in ("http", "https"):
+        """A public web address's whole body, or None. Recipe import's fetch: every redirect stop must be a public
+        address (never the home network, whatever a page asks for)."""
+        rs = self.hass.data.get("pane_recipes")
+        if rs is None or urlparse(url).scheme not in ("http", "https"):
             return None
         try:
-            async with async_get_clientsession(self.hass).get(url, headers={"User-Agent": UA}, timeout=15,
-                                                               allow_redirects=True) as r:
-                if r.status != 200:
-                    return None
-                body = await r.content.read(limit + 1)
-                if len(body) > limit:
-                    return None
-                return body, r.headers.get("Content-Type", "")
+            body, ctype, _cs = await rs.fetch(url, "*/*", limit + 1, ua=UA)
         except Exception as e:  # noqa: BLE001
             _LOGGER.debug("pane answers: %s: %s", url[:80], e)
             return None
+        if len(body) > limit:
+            return None
+        return body, ctype
 
     async def search_images(self, query: str, n: int) -> list[str]:
         """Wikimedia Commons: pictures for a few words (free, no account)."""
@@ -235,11 +238,32 @@ class ReadTool(llm.Tool):
         return _result(await _answers(hass).read_page(str(tool_input.tool_args.get("url", ""))))
 
 
+class FindRecipesTool(llm.Tool):
+    name = "find_recipes"
+    description = ("Find recipes on the web and show the best rated on the screen (picture, rating, time), where the "
+                   "person can save one to their recipes or start cooking it. query: a few words; urls: optional "
+                   "recipe page links you know of.")
+    parameters = vol.Schema({vol.Required("query"): str, vol.Optional("urls"): [str]})
+    integration = DOMAIN
+
+    async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> Any:
+        a = _answers(hass)
+        q = _clean(tool_input.tool_args.get("query"), 80)
+        found = await a.recipes.find(q, tool_input.tool_args.get("urls"))
+        sid = a.screen_for(llm_context.device_id)
+        if sid and found:
+            await a.recipes.show(sid, q, found)
+        brief = [{k: r.get(k) for k in ("title", "site", "rating", "count", "time")} for r in found]
+        if not found:
+            return _result({"found": 0, "note": "no recipe pages could be read; suggest different words or sites"})
+        return _result({"found": len(found), "shown": bool(sid), "recipes": brief})
+
+
 class PaneAPI(llm.API):
     """(llm.API is a slotted dataclass: hass, id, name are its fields.)"""
 
     async def async_get_api_instance(self, llm_context: llm.LLMContext) -> llm.APIInstance:
-        return llm.APIInstance(api=self, api_prompt=PROMPT, llm_context=llm_context, tools=[ShowTool(), ReadTool()])
+        return llm.APIInstance(api=self, api_prompt=PROMPT, llm_context=llm_context, tools=[ShowTool(), ReadTool(), FindRecipesTool()])
 
 
 class AnswerImageView(HomeAssistantView):
@@ -264,6 +288,8 @@ def _answers(hass: HomeAssistant) -> Answers:
 
 async def setup(hass: HomeAssistant, hub: Any) -> Answers:
     a = Answers(hass, hub)
+    from .recipe_search import RecipeSearch
+    a.recipes = RecipeSearch(hass, a)
     hass.data["pane_answers"] = a
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))

@@ -39,6 +39,7 @@ BUSY = ("playing", "paused", "buffering")
 AGAIN = 90                            # seconds between casts to a Hub that keeps dropping it
 DARK_FOR = 120                        # seconds under the level before it goes off
 LEFT_ALONE = 1800                     # someone stopped it ("Hey Google, stop", or off by hand): back after this
+NO_SHOW = 240                         # the dashboard's up but Pane hasn't connected this long after a cast: cast again
 
 
 class Casts:
@@ -121,11 +122,22 @@ class Casts:
                 _LOGGER.info("pane cast: %s: stopped on the Hub, back in %d min", player, LEFT_ALONE // 60)
             if now < self.alone_until.get(player, 0):
                 continue
+            if mine and not self.connected(t) and now - self.cast_at.get(player, 0) > NO_SHOW:
+                _LOGGER.info("pane cast: %s: the dashboard's up but Pane didn't start; again", player)
+                await self.cast(player, t)
+                continue
             if mine or st.state in BUSY:
                 continue                                        # showing Pane, or someone's using it
             if time.time() - self.cast_at.get(player, 0) < AGAIN:
                 continue
             await self.cast(player, t)
+
+    def connected(self, t: dict[str, Any]) -> bool:
+        """Pane is running on it: its screen (cast-<name>) is connected."""
+        hub = self.hass.data.get(DOMAIN)
+        sid = "cast-" + "-".join(filter(None, "".join(c if c.isalnum() else " " for c in t["screen"].lower()).split()))
+        s = getattr(hub, "screens", {}).get(sid) if hub is not None else None
+        return bool(s and getattr(s, "connected", False))
 
     async def cast(self, player: str, t: dict[str, Any]) -> None:
         self.cast_at[player] = time.time()

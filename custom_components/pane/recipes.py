@@ -24,6 +24,7 @@ import hashlib
 import logging
 import os
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -420,7 +421,7 @@ class Recipes:
                 return False
         return bool(infos)
 
-    async def fetch(self, url: str, accept: str, cap: int) -> tuple[bytes, str, str]:
+    async def fetch(self, url: str, accept: str, cap: int, ua: str | None = None) -> tuple[bytes, str, str]:
         """A public web address's body (redirects followed, every stop checked): (bytes, content type, charset)."""
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
         async with asyncio.timeout(25):
@@ -428,7 +429,7 @@ class Recipes:
             for _hop in range(6):                    # follow redirects ourselves: each stop must be public too
                 if not await self._public(url):
                     raise HomeAssistantError(SAY_LINK)
-                resp = await session.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
+                resp = await session.get(url, headers={"User-Agent": ua or "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)",
                                                        "Accept": accept}, allow_redirects=False)
                 if resp.status in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
                     url = str(resp.url.join(URL(resp.headers["Location"])))
@@ -622,8 +623,15 @@ async def setup(hass: HomeAssistant, hub: Any) -> Recipes:
     for cmd in (ws_page, ws_read, ws_do, ws_hear):
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, rs)
-    from . import recipe_voice
+    from . import recipe_manage, recipe_voice
     recipe_voice.setup(hass, rs)
+    recipe_manage.setup(hass)                      # HA's Recipes page (edit, delete); here so a code reload brings it
+    try:
+        from homeassistant.loader import async_get_integration
+        version = str((await async_get_integration(hass, DOMAIN)).version)
+    except Exception:  # noqa: BLE001
+        version = str(int(time.time()))
+    await recipe_manage.register_panel(hass, version)
     return rs
 
 
@@ -698,7 +706,7 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
         sid = rs.screen(call.data["screen"]) if call.data.get("screen") else rs.default_screen()
         recipe = await rs.import_url(call.data["url"])
         rid = rs.store_recipe(recipe, url=call.data["url"])       # chosen on purpose: kept
-        if sid is not None:
+        if sid is not None and call.data.get("open", True):
             rs.open_recipe(sid, dict(rs.saved[rid]), rid)
         return {"id": rid, "title": recipe["title"], "screen": sid}
 
@@ -716,7 +724,7 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
         return rm.to_jsonld(rs.saved[rid])
 
     hass.services.async_register(DOMAIN, "recipe_import", recipe_import,
-                                 vol.Schema({vol.Required("url"): vol.Url(), vol.Optional("screen"): str}),
+                                 vol.Schema({vol.Required("url"): vol.Url(), vol.Optional("screen"): str, vol.Optional("open"): bool}),
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "recipe_open", recipe_open,
                                  vol.Schema({vol.Required("recipe"): str, vol.Optional("screen"): str}))
