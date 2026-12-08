@@ -9,7 +9,8 @@ What it shows (the Nest's sources):
   other named person (`others`)
 - favourites: always eligible and never filtered (as on the Nest)
 - recent highlights: the last couple of months' photos that have someone from the lists in them
-- memories: Immich's "on this day" photos from earlier years, a few in a row now and then ("5 years ago today")
+- memories: Immich's "on this day" photos from earlier years, a few in a row now and then ("5 years ago today"),
+  only ones with people from the lists (the household first); a day of museums and views alone isn't shown
 Curation (as the Nest's "personal photo curation"): no videos, screenshots, tiny pictures, archived or hidden photos,
 near-duplicates or bursts, and nothing shown in the last 30 days (memories: the last day). `never` people never show,
 nor photos hidden from the frame (pane/photo/do "hide"; the photo stays in Immich).
@@ -55,6 +56,7 @@ MEMORY_AGAIN = 20 * 3600        # memories come round once a day
 BURST = 90                      # seconds: photos taken this close together are one moment
 RECENT_DAYS = 60
 MEMORY_EVERY = 8                # a run of memories after this many other photos...
+MEMORY_LOOK = 12                # memory photos whose details are fetched per pick (they come without people)
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
 MIN_SIDE = 700
@@ -285,13 +287,29 @@ class Photos:
         return a
 
     async def _memory_photo(self, sid: str, assets: list[dict], skip: dict | None = None, tall: bool | None = None) -> dict | None:
+        """The best photo of a memory: one with people from the lists (a museum or a view on its own isn't a memory
+        worth showing), the household before grandparents before others. Details are fetched for a few at a time."""
+        best, best_score, looked = None, 0, 0
         for a in assets:
             if (skip is not None and a.get("id") == skip.get("id")) or not self.ok(a, sid, "memory") or (tall is not None and _tall(a) != tall):
                 continue
+            if "exifInfo" not in a or not a.get("people"):
+                if looked >= MEMORY_LOOK:
+                    continue
+                looked += 1
             await self._full(a)
-            if self.ok(a, sid, "memory"):
-                return a
-        return None
+            score = self._score(a) if self.ok(a, sid, "memory") else 0
+            if score > best_score:
+                best, best_score = a, score
+                if score >= WEIGHTS["often"]:
+                    break
+        return best
+
+    def _score(self, a: dict) -> int:
+        """How much the people in a photo are wanted: the best tier in it (0: nobody from the lists)."""
+        tiers = self._tiers()
+        ids = {p.get("id") for p in a.get("people") or []}
+        return max((WEIGHTS[k] for k, v in tiers.items() if ids & set(v)), default=0)
 
     async def _person_photo(self, pid: str, sid: str, tall: bool | None = None, near: float | None = None,
                             skip: str | None = None) -> dict | None:
@@ -340,6 +358,9 @@ class Photos:
                     self.memories.append(mems[0])   # to the back of the queue
                 a = await self._memory_photo(sid, run["m"]["assets"])
                 run["left"] -= 1
+                if a is None and run["m"] in self.memories and all("exifInfo" in x for x in run["m"]["assets"]) \
+                        and not any(self._score(x) for x in run["m"]["assets"]):
+                    self.memories.remove(run["m"])  # nobody we want in any of it: not a memory for this frame
                 if run["left"] <= 0 or a is None:
                     st["memory"], st["since_memory"] = None, 0
                 if a is not None:
