@@ -37,7 +37,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, PLATFORMS
 from .hub import FeedContext, Hub
-from . import pair, recipes, timers
+from . import pair, recipe_phone, recipes, timers
 
 _LOGGER = logging.getLogger(__name__)
 WWW = Path(__file__).parent / "www"
@@ -59,9 +59,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     _register_services(hass, hub)
     pair.setup(hass)                     # signing tablets in from a phone (QR code)
     await timers.setup(hass, hub)              # Assist timers shown and run on screens
-    await recipes.setup(hass, hub)             # recipes: scan or import, cook step by step, voice
+    rs = await recipes.setup(hass, hub)        # recipes: scan or import, cook step by step, voice
+    recipe_phone.setup(hass, rs)               # ...sent from a phone (QR code page, share menu)
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
+    await recipe_phone.register_panel(hass, str(integration.version))
 
     async def start_modules(_h: HomeAssistant) -> None:     # modules that own services / background work
         await hub.start_modules()

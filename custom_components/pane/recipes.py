@@ -50,6 +50,7 @@ SAY_UNREADABLE = "I couldn't find a recipe in that. Hold the page closer, in goo
 SAY_FAILED = "Reading the recipe didn't work this time. Please try again in a minute."
 SAY_NO_READER = "The recipe reader isn't set up yet."
 SAY_LINK = "I couldn't open that recipe link."
+SAYINGS = (SAY_UNREADABLE, SAY_FAILED, SAY_NO_READER, SAY_LINK)
 
 INSTRUCTIONS = """Read the recipe and return it as structured data. Several photos are pages of one recipe, in order.
 Write everything in English, in short plain words a child could follow.
@@ -352,30 +353,42 @@ class Recipes:
         if files:
             await self.hass.async_add_executor_job(lambda: [f.unlink(missing_ok=True) for f in files])
 
-    async def read_scan(self, sid: str, count: int) -> None:
-        """Read the screen's photos (pages 0..count-1), open the recipe there, delete the photos."""
-        pages = self.pages.get(sid, {})
+    async def read_pages(self, key: str, count: int) -> dict:
+        """Read the photos sent under key (a screen's id, or a phone's intake), pages 0..count-1, then delete them.
+        Raises HomeAssistantError with words for the screen."""
+        pages = self.pages.get(key, {})
         files = [pages[i] for i in range(count) if i in pages]
         try:
             if not files:
                 raise HomeAssistantError(SAY_FAILED)
             att = [{"media_content_id": f"media-source://media_source/{self.media_key}/{MEDIA_SUB}/{f.name}",
                     "media_content_type": "image/jpeg"} for f in files]
-            recipe = await self.ai_read(attachments=att)
+            return await self.ai_read(attachments=att)
         except HomeAssistantError as e:
-            self.push(sid, scan={"state": "failed", "message": str(e) if str(e) in
-                                 (SAY_UNREADABLE, SAY_FAILED, SAY_NO_READER) else SAY_FAILED}, recipe=False)
-            return
-        except Exception:  # noqa: BLE001
-            _LOGGER.exception("pane recipes: reading a scan failed")
-            self.push(sid, scan={"state": "failed", "message": SAY_FAILED}, recipe=False)
+            raise HomeAssistantError(plain(e)) from e
+        except Exception as e:
+            _LOGGER.exception("pane recipes: reading photos failed")
+            raise HomeAssistantError(SAY_FAILED) from e
+        finally:
+            await self.drop_pages(key)
+
+    async def read_scan(self, sid: str, count: int) -> None:
+        """Read the screen's photos, open the recipe there."""
+        try:
+            recipe = await self.read_pages(sid, count)
+        except HomeAssistantError as e:
+            self.push(sid, scan={"state": "failed", "message": str(e)}, recipe=False)
             return
         finally:
-            await self.drop_pages(sid)
             self.reading.pop(sid, None)
+        self.open_unsaved(sid, recipe)
+        self.push(sid, scan={"state": "done", "message": ""}, show=True)
+
+    @callback
+    def open_unsaved(self, sid: str, recipe: dict) -> None:
+        """A recipe just read (not kept until someone taps Save) open on the screen; the caller pushes."""
         self.open[sid] = {"recipe": recipe, "id": None, "servings": recipe["servings"], "step": 0}
         self.save()
-        self.push(sid, scan={"state": "done", "message": ""}, show=True)
 
     async def _public(self, url: str) -> bool:
         """Only pages on the public internet: never an address in the house (the link is anyone's to give)."""
@@ -448,6 +461,11 @@ class Recipes:
         s = v["steps"][v["step"]]
         extra = f" It takes {rm.duration_text(s['timer'])}: say “start the timer” to time it." if s["timer"] else ""
         return rm.speakable(f"Step {v['step'] + 1}. {s['text']}{extra}")
+
+
+def plain(e: Exception) -> str:
+    """What to show for an error: our own plain words, else the general "didn't work"."""
+    return str(e) if str(e) in SAYINGS else SAY_FAILED
 
 
 def _differs(original: str, shown: str) -> bool:
