@@ -24877,6 +24877,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
   function Timers$ring$lambda(it) {
     return Unit_instance;
   }
+  function Timers$stop$lambda(it) {
+    return Unit_instance;
+  }
   function Timers$action$lambda(r) {
     if (!r.om('success', true)) {
       var tmp = Platform_getInstance().sf_1;
@@ -24918,30 +24921,67 @@ if (typeof String.prototype.startsWith === 'undefined') {
          while (inductionVariable < last);
     }
     Ui_getInstance().fo('timers', Expr_getInstance().qh(list));
-    var tmp1_elvis_lhs = ev.yg('event');
-    var tmp;
-    if (tmp1_elvis_lhs == null) {
+    var e = ev.yg('event');
+    var tmp1_safe_receiver = ev.lh('ringing');
+    if (tmp1_safe_receiver == null)
+      null;
+    else {
+      // Inline function 'kotlin.let' call
+      // Inline function 'kotlin.contracts.contract' call
+      var was = Timers_getInstance().s19();
+      while (Timers_getInstance().vn_1.ug() > 0) {
+        Timers_getInstance().vn_1.tm(0);
+      }
+      var inductionVariable_0 = 0;
+      var last_0 = tmp1_safe_receiver.ug();
+      if (inductionVariable_0 < last_0)
+        do {
+          var i_0 = inductionVariable_0;
+          inductionVariable_0 = inductionVariable_0 + 1 | 0;
+          Timers_getInstance().vn_1.sm((new JSONObject()).nf('name', tmp1_safe_receiver.sh(i_0).mf('name')));
+        }
+         while (inductionVariable_0 < last_0);
+      Ui_getInstance().fo('timersRinging', Expr_getInstance().qh(Timers_getInstance().vn_1));
+      var tmp;
+      if (Timers_getInstance().s19()) {
+        var tmp_0;
+        if (!was) {
+          tmp_0 = true;
+        } else {
+          tmp_0 = (e == null ? null : e.mf('type')) === 'finished';
+        }
+        tmp = tmp_0;
+      } else {
+        tmp = false;
+      }
+      if (tmp) {
+        Platform_getInstance().sf_1('timer: ringing (' + Timers_getInstance().vn_1.ug() + ')');
+        PaneLink_getInstance().tx_1('timer');
+        Timers_getInstance().un_1(true);
+      } else {
+        if (was && !Timers_getInstance().s19())
+          Timers_getInstance().un_1(false);
+      }
       return Unit_instance;
-    } else {
-      tmp = tmp1_elvis_lhs;
     }
-    var e = tmp;
+    if (e == null)
+      return Unit_instance;
     if (e.mf('type') === 'finished') {
       this.vn_1.sm((new JSONObject()).nf('name', e.mf('name')));
       Ui_getInstance().fo('timersRinging', Expr_getInstance().qh(this.vn_1));
-      var tmp_0 = Platform_getInstance().sf_1;
+      var tmp_1 = Platform_getInstance().sf_1;
       // Inline function 'kotlin.text.ifEmpty' call
       var this_0 = e.mf('name');
       // Inline function 'kotlin.contracts.contract' call
-      var tmp_1;
+      var tmp_2;
       // Inline function 'kotlin.text.isEmpty' call
       if (charSequenceLength(this_0) === 0) {
         // Inline function 'io.baldwin.pane.ml.Timers.update.<anonymous>' call
-        tmp_1 = 'timer';
+        tmp_2 = 'timer';
       } else {
-        tmp_1 = this_0;
+        tmp_2 = this_0;
       }
-      tmp_0("timer: '" + tmp_1 + "' is done");
+      tmp_1("timer: '" + tmp_2 + "' is done");
       PaneLink_getInstance().tx_1('timer');
       this.un_1(true);
     }
@@ -24954,6 +24994,9 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     Ui_getInstance().fo('timersRinging', Expr_getInstance().qh(this.vn_1));
     this.un_1(false);
+    var tmp = Ha_getInstance();
+    var tmp_0 = (new JSONObject()).nf('type', 'pane/timer/stop').nf('screen_id', PaneLink_getInstance().gx_1);
+    tmp.bg(tmp_0, Timers$stop$lambda);
   };
   protoOf(Timers).wn = function (a) {
     if (equals(a, 'stop')) {

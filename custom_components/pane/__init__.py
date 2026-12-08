@@ -57,7 +57,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, hub)
     pair.setup(hass)                     # signing tablets in from a phone (QR code)
-    timers.setup(hass, hub)              # Assist timers shown and run on screens
+    await timers.setup(hass, hub)              # Assist timers shown and run on screens
     integration = await async_get_integration(hass, DOMAIN)
     await pair.register_panel(hass, str(integration.version))
 

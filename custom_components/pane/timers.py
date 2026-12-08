@@ -2,15 +2,20 @@
 
 HA only offers timers to a voice request from a device that can show them. Each screen's device registers as one here,
 so its Assist requests (Pane passes its device id) can start, change and cancel timers, and every change goes to the
-screen: {"cmd": "timers", "timers": [{id, name, left, total, active}], "event": {"type", "id", "name"}}.
+screen: {"cmd": "timers", "timers": [{id, name, left, total, active}], "ringing": [{name}], "event": {"type", "id", "name"}}.
 The screen's own buttons (start, +1 min, cancel, pause) go through the pane/timer/* commands to the same timers, so
 voice and touch always agree. HA keeps the timers; a tablet that reconnects gets the current list.
+
+Durable: HA keeps its timers only in memory, so this saves them (when each ends, or how long a paused one has left)
+and starts them again when the screen reconnects after a restart. One that ran out meanwhile rings then. Finished
+timers ring until the screen says stop (pane/timer/stop) or 5 minutes pass, so a tablet that restarts mid-ring rings on.
 """
 
 from __future__ import annotations
 
 import inspect
 import logging
+import time
 from datetime import timedelta
 from typing import Any, Callable
 
@@ -18,10 +23,12 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+RING_FOR = 300          # seconds a finished timer rings unless stopped (as the app's own limit)
 
 
 def _manager(hass: HomeAssistant) -> Any:
@@ -41,11 +48,66 @@ class ScreenTimers:
         self.registered: dict[str, Callable[[], None]] = {}   # screen id -> unregister
         self.device_of: dict[str, str] = {}                     # screen id -> device id
         self.timers: dict[str, dict[str, Any]] = {}             # screen id -> timer id -> TimerInfo
+        self.totals: dict[str, float] = {}                      # timer id -> its full length, for restarted ones
+        self.ringing: dict[str, list[dict[str, Any]]] = {}      # screen id -> [{name, at}] finished, not stopped
+        self.saved: dict[str, list[dict[str, Any]]] = {}        # screen id -> timers to start again when it connects
+        self.store: Store = Store(hass, 1, "pane.timers")
+
+    async def load(self) -> None:
+        data = await self.store.async_load() or {}
+        self.saved = data.get("timers", {})
+        self.ringing = data.get("ringing", {})
+
+    @callback
+    def save(self) -> None:
+        self.store.async_delay_save(self._data, 1)
+
+    def _data(self) -> dict[str, Any]:
+        now = time.time()
+        timers = {sid: list(ts) for sid, ts in self.saved.items()}
+        for sid, ts in self.timers.items():
+            if sid in self.saved:
+                continue
+            timers[sid] = [{"name": t.name or "", "total": self.total(t), "active": t.is_active,
+                            "left": t.seconds_left, "end": now + t.seconds_left} for t in ts.values()]
+        return {"timers": timers, "ringing": self.ringing}
+
+    def total(self, t: Any) -> float:
+        return max(self.totals.get(t.id, 0), getattr(t, "created_seconds", t.seconds))
+
+    @callback
+    def restore(self, sid: str, device: str) -> None:
+        """After a restart: start this screen's saved timers again with the time they have left."""
+        saved = self.saved.pop(sid, None)
+        if not saved:
+            return
+        mgr, now = _manager(self.hass), time.time()
+        for t in saved:
+            left = int(round(t["end"] - now)) if t.get("active", True) else int(t.get("left", 0))
+            if left <= 0:                                       # it ran out while HA was down: ring now
+                self.ringing.setdefault(sid, []).append({"name": t.get("name", ""), "at": now})
+                continue
+            try:
+                tid = mgr.start_timer(device, left // 3600, left % 3600 // 60, left % 60, self.hass.config.language,
+                                      name=t.get("name") or None)
+                self.totals[tid] = t.get("total", left)
+                if not t.get("active", True):
+                    self.hass.async_create_task(_call(mgr, ("async_pause_timer", "pause_timer"), tid))
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("pane: couldn't restart a timer on %s", sid)
+        self.save()
+
+    @callback
+    def stop_ringing(self, sid: str) -> None:
+        if self.ringing.pop(sid, None):
+            self.save()
+            self.push(sid)
 
     @callback
     def attach(self, sid: str) -> str | None:
         """Make the screen's device a timer device (once). Returns its device id, or None if HA can't do timers yet."""
         if sid in self.registered:
+            self.restore(sid, self.device_of[sid])
             return self.device_of[sid]
         s = self.hub.screens.get(sid)
         dev = self.hub.device(s) if s else None
@@ -59,8 +121,12 @@ class ScreenTimers:
             kind = str(event_type)
             if kind in ("cancelled", "finished"):
                 mine.pop(timer.id, None)
+                self.totals.pop(timer.id, None)
+                if kind == "finished":
+                    self.ringing.setdefault(sid, []).append({"name": timer.name or "", "at": time.time()})
             else:
                 mine[timer.id] = timer
+            self.save()
             self.push(sid, {"type": kind, "id": timer.id, "name": timer.name or ""})
 
         try:
@@ -69,16 +135,22 @@ class ScreenTimers:
             _LOGGER.exception("pane: couldn't make %s a timer device", sid)
             return None
         self.device_of[sid] = dev.id
+        self.restore(sid, dev.id)
         return dev.id
 
-    @staticmethod
-    def item(t: Any) -> dict[str, Any]:
-        return {"id": t.id, "name": t.name or "", "left": t.seconds_left, "total": getattr(t, "created_seconds", t.seconds),
-                "active": t.is_active}
+    def item(self, t: Any) -> dict[str, Any]:
+        return {"id": t.id, "name": t.name or "", "left": t.seconds_left, "total": self.total(t), "active": t.is_active}
 
     @callback
     def push(self, sid: str, event: dict | None = None) -> None:
-        cmd: dict[str, Any] = {"cmd": "timers", "timers": [self.item(t) for t in self.timers.get(sid, {}).values()]}
+        now = time.time()
+        ring = [r for r in self.ringing.get(sid, []) if now - r.get("at", now) < RING_FOR]
+        if ring:
+            self.ringing[sid] = ring
+        else:
+            self.ringing.pop(sid, None)
+        cmd: dict[str, Any] = {"cmd": "timers", "timers": [self.item(t) for t in self.timers.get(sid, {}).values()],
+                               "ringing": [{"name": r.get("name", "")} for r in ring]}
         if event:
             cmd["event"] = event
         self.hub.command(cmd, sid)
@@ -92,10 +164,11 @@ def _timers(hass: HomeAssistant) -> ScreenTimers:
     return hass.data["pane_timers"]
 
 
-def setup(hass: HomeAssistant, hub: Any) -> ScreenTimers:
+async def setup(hass: HomeAssistant, hub: Any) -> ScreenTimers:
     st = ScreenTimers(hass, hub)
+    await st.load()
     hass.data["pane_timers"] = st
-    for cmd in (ws_timer_start, ws_timer_change):
+    for cmd in (ws_timer_start, ws_timer_change, ws_timer_stop):
         websocket_api.async_register_command(hass, cmd)
     return st
 
@@ -158,6 +231,14 @@ async def ws_timer_change(hass: HomeAssistant, connection: websocket_api.ActiveC
         _LOGGER.warning("pane timer %s %s: %s", msg["do"], tid, e)
         connection.send_error(msg["id"], "failed", str(e))
         return
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "pane/timer/stop", vol.Required("screen_id"): str})
+@callback
+def ws_timer_stop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """The screen silenced its finished timers (Stop, or "stop")."""
+    _timers(hass).stop_ringing(msg["screen_id"])
     connection.send_result(msg["id"])
 
 
