@@ -161,7 +161,7 @@ def _how_much(rs: Any, sid: str, s: dict, _i: Any) -> str:
 
 
 def _listen(rs: Any, sid: str, _s: dict, _i: Any) -> str:
-    """Hands-free by voice: the screen's Hands-free button, pressed (cooking commands without the wake word, 10 min)."""
+    """Hands-free by voice: the screen's Hands-free button, pressed (cooking commands without the wake word while the recipe's open)."""
     if not rs.view(sid):
         return NO_RECIPE
     rs.push(sid, show=True)                          # cooking mode in front: hands-free only listens while it's up
