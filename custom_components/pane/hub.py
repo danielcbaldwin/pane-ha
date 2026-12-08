@@ -26,7 +26,7 @@ from .const import DOMAIN, CONFIG_DIR, SIGNAL_SCREEN_ADDED, SIGNAL_SCREEN_UPDATE
 _LOGGER = logging.getLogger(__name__)
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 KIOSK = ("auto_brightness", "night_level", "day_level", "off_after", "wake_motion", "wake_noise", "motion_sens", "noise_sens", "full_off_after",
-         "pin", "wake_word", "wake_sens")
+         "pin", "wake_word", "wake_sens", "voice_volume")
 # what a screen reports about its own health (sensors in HA)
 HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold", "charge_limit", "battery_reported", "battery_held")
 QUIET_AFTER = 180          # seconds without a word from a connected screen: something is wrong with it
@@ -75,6 +75,7 @@ class Screen:
     pin: str = ""               # the PIN for the tablet's own settings screen (empty: no PIN asked)
     wake_word: str = ""         # on-device wake word model ("okay_nabu", "hey_jarvis", "hey_mycroft"); "" = off
     wake_sens: int = 5          # 1-10
+    voice_volume: int = 80      # % of the speaker for spoken answers; 0 = the media volume
     # health (Pane on a tablet reports these about once a minute)
     rssi: int | None = field(default=None, metadata={"live": True})             # Wi-Fi signal, dBm
     ssid: str | None = field(default=None, metadata={"live": True})

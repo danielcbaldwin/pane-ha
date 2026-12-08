@@ -184,6 +184,9 @@
       },
       "wake_sens": {
         "name": "Wake word sensitivity"
+      },
+      "voice_volume": {
+        "name": "Voice volume"
       }
     },
     "switch": {

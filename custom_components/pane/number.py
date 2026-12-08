@@ -73,6 +73,7 @@ def _make(hub, s):
         Setting(hub, s, "motion_sens", "camera", 1, 10, None, "mdi:motion-sensor"),
         Setting(hub, s, "noise_sens", "mic", 1, 10, None, "mdi:ear-hearing"),
         Setting(hub, s, "wake_sens", "wake", 1, 10, None, "mdi:account-voice"),
+        Setting(hub, s, "voice_volume", "wake", 0, 100, PERCENTAGE, "mdi:volume-high"),
     ]
 
 
