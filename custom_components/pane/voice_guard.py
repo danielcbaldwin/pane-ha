@@ -7,7 +7,8 @@ doesn't happen yet. The answer says what it would do ("That would turn off 23 li
 for an AI assistant, how to go ahead (the same request again). It happens when, within a minute:
   - someone says yes ("yes", "do it", "go ahead"; listened for only while something is waiting), or
   - the same request comes again from the same place (an AI assistant asks, hears yes and calls again).
-Small things (the kitchen lights, one lamp) happen at once as before.
+Small things (the kitchen lights, one lamp) happen at once as before, except things given HA's "Ask first" label
+(Settings > Labels; e.g. vacation mode): those always ask, one at a time too.
 """
 
 from __future__ import annotations
@@ -25,12 +26,13 @@ BIG_AREAS = 3
 BIG_COUNT = 10
 WAIT = 60
 MARK = "_pane_guard"
+ASK_LABEL = "ask_first"            # HA label "Ask first": always asks
 YES = ["(yes|yeah|yep|sure|ok|okay) [please|do it|go ahead]", "(do it|go ahead|go for it)", "yes, (turn|switch) them [all] (on|off)"]
 VERB = {"HassTurnOn": "turn on", "HassTurnOff": "turn off", "HassToggle": "switch", "HassLightSet": "change",
         "HassSetPosition": "move"}
 DONE = {"HassTurnOn": "turned on", "HassTurnOff": "turned off", "HassToggle": "switched", "HassLightSet": "changed",
         "HassSetPosition": "moved"}
-NOUN = {"light": ("light", "lights"), "switch": ("switch", "switches"), "fan": ("fan", "fans"),
+NOUN = {"input_boolean": ("thing", "things"), "light": ("light", "lights"), "switch": ("switch", "switches"), "fan": ("fan", "fans"),
         "cover": ("blind", "blinds"), "media_player": ("speaker", "speakers")}
 
 
@@ -45,9 +47,17 @@ def _area_of(hass: HomeAssistant, entity_id: str) -> str | None:
     return None
 
 
+def asks_first(hass: HomeAssistant, entity_id: str) -> bool:
+    e = er.async_get(hass).async_get(entity_id)
+    return e is not None and ASK_LABEL in (e.labels or ())
+
+
 def describe(hass: HomeAssistant, intent_type: str, states: list[Any]) -> str:
     domains = {s.domain for s in states}
     n = len(states)
+    if n <= 2:                                           # one or two things: say which
+        names = " and ".join(s.name for s in states)
+        return f"That would {VERB.get(intent_type, 'change')} {names}. Should I?"
     one, many = NOUN.get(next(iter(domains)), ("thing", "things")) if len(domains) == 1 else ("thing", "things")
     areas = {a for a in (_area_of(hass, s.entity_id) for s in states) if a}
     where = f" in {len(areas)} rooms" if len(areas) > 1 else ""
@@ -91,6 +101,8 @@ class Guard:
 
     # ------------------------------------------------------------ the check
     def big(self, states: list[Any]) -> bool:
+        if any(asks_first(self.hass, s.entity_id) for s in states):
+            return True
         if len(states) >= BIG_COUNT:
             return True
         areas = {a for a in (_area_of(self.hass, s.entity_id) for s in states) if a}
