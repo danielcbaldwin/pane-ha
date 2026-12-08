@@ -68,6 +68,9 @@ recipe_import:
     open:
       selector:
         boolean:
+    keep:
+      selector:
+        boolean:
 recipe_open:
   fields:
     recipe:

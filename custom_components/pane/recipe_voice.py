@@ -39,6 +39,9 @@ SENTENCES: dict[str, list[str]] = {
                           "how (much|many) {ingredient} [again]", "how (much|many) {ingredient} (goes|go) in",
                           "how (much|many) {ingredient} is it", "(do|did) (i|we) need {ingredient}",
                           "what amount of {ingredient}", "remind me how (much|many) {ingredient}"],
+    "PaneRecipeListen": ["[start|turn on|use|go] (hands free|hands-free|handsfree) [mode|cooking]",
+                         "(listen|keep listening) (while|as) (i|we) cook", "(start|keep) listening [to me] [for the recipe]",
+                         "cook (hands free|hands-free|handsfree)"],
     "PaneRecipeQuiet": ["(stop|done|finish|quit) listening", "you can stop listening", "(that's|that is) all [thanks|thank you]",
                         "stop cooking mode", "(we're|we are) done (cooking|listening)"],
 }
@@ -157,6 +160,15 @@ def _how_much(rs: Any, sid: str, s: dict, _i: Any) -> str:
     return rm.speakable("; ".join(v["ingredients"][n]["text"] for n in found) + ".")
 
 
+def _listen(rs: Any, sid: str, _s: dict, _i: Any) -> str:
+    """Hands-free by voice: the screen's Hands-free button, pressed (cooking commands without the wake word, 10 min)."""
+    if not rs.view(sid):
+        return NO_RECIPE
+    rs.push(sid, show=True)                          # cooking mode in front: hands-free only listens while it's up
+    rs.hub.command({"cmd": "run", "action": {"voice": "cook"}}, sid)
+    return "Hands-free is on. Say next step, repeat, or how much of something. Say stop listening when you're done."
+
+
 def _quiet(rs: Any, sid: str, _s: dict, _i: Any) -> str:
     rs.hub.command({"cmd": "recipe", "listen": False}, sid)
     return "Okay, I'll stop listening. Say the wake word if you need me."
@@ -164,7 +176,8 @@ def _quiet(rs: Any, sid: str, _s: dict, _i: Any) -> str:
 
 HANDLERS = {"PaneRecipeNext": _next, "PaneRecipePrevious": _previous, "PaneRecipeRepeat": _repeat,
             "PaneRecipeIngredients": _ingredients, "PaneRecipeScale": _scale, "PaneRecipeServings": _servings,
-            "PaneRecipeOpen": _open, "PaneRecipeTimer": _timer, "PaneRecipeHowMuch": _how_much, "PaneRecipeQuiet": _quiet}
+            "PaneRecipeOpen": _open, "PaneRecipeTimer": _timer, "PaneRecipeHowMuch": _how_much, "PaneRecipeListen": _listen,
+            "PaneRecipeQuiet": _quiet}
 
 _MATCHER: Any = None
 

@@ -110,6 +110,10 @@
         "open": {
           "name": "Open it",
           "description": "Open it on the screen to cook (default yes)."
+        },
+        "keep": {
+          "name": "Keep it",
+          "description": "Save it to the recipes (default yes). No: just cook it; it goes in the recent list."
         }
       }
     },

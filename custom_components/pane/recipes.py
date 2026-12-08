@@ -110,6 +110,10 @@ def _now() -> str:
     return dt_util.utcnow().isoformat(timespec="seconds")
 
 
+RECENT_MAX = 8
+RECENT_DAYS = 14
+
+
 class Recipes:
     """Saved recipes, each screen's open recipe, and the photos being read."""
 
@@ -119,6 +123,7 @@ class Recipes:
         self.store: Store = Store(hass, 1, "pane.recipes")
         self.saved: dict[str, dict] = {}                 # id -> recipe
         self.open: dict[str, dict] = {}                  # screen id -> {"recipe", "id", "servings", "step"}
+        self.recent: list[dict] = []                     # unsaved recipes cooked lately: [{"key", "recipe", "url", "at"}]
         self.chunks: dict[tuple[str, int], list[str]] = {}
         self.pages: dict[str, dict[int, Path]] = {}      # screen id -> page number -> file
         self.reading: dict[str, asyncio.Task] = {}
@@ -132,6 +137,7 @@ class Recipes:
         data = await self.store.async_load() or {}
         self.saved = data.get("recipes", {})
         self.open = data.get("open", {})
+        self.recent = data.get("recent", [])
         self.ai_task = data.get("ai_task") or RECIPE_AI_TASK
 
         def tidy() -> None:                             # photos left behind by a restart mid-read
@@ -142,7 +148,8 @@ class Recipes:
 
     @callback
     def save(self) -> None:
-        self.store.async_delay_save(lambda: {"recipes": self.saved, "open": self.open, "ai_task": self.ai_task}, 1)
+        self.store.async_delay_save(lambda: {"recipes": self.saved, "open": self.open, "recent": self.recent,
+                                             "ai_task": self.ai_task}, 1)
 
     # ------------------------------------------------------------------ screens
     def screen(self, who: str | None) -> str | None:
@@ -222,19 +229,65 @@ class Recipes:
         if scan is not None:
             cmd["scan"] = scan
         self.hub.command(cmd, sid)
+        self.push_recent(sid)
 
     @callback
     def push_lists(self) -> None:
         """The saved list changed: every screen gets it (their open recipes stay as they are)."""
         self.hub.command({"cmd": "recipe", "recipes": self.listing()})
+        self.push_recent()
+
+    # ------------------------------------------------------------------ recent: cooked, not saved
+    def recent_listing(self) -> list[dict]:
+        now = time.time()
+        return [{"key": e["key"], "title": e["recipe"].get("title", ""), "image": image_src(e["recipe"]),
+                 "servings": e["recipe"].get("servings", 4), "steps": len(e["recipe"].get("steps", [])),
+                 "ingredients": len(e["recipe"].get("ingredients", [])), "source": e["recipe"].get("source", ""),
+                 "days": int((now - e.get("at", now)) // 86_400)} for e in self.recent]
 
     @callback
-    def open_recipe(self, sid: str, recipe: dict, rid: str | None) -> None:
-        self.open[sid] = {"recipe": recipe, "id": rid, "servings": recipe.get("servings", 4), "step": 0}
+    def push_recent(self, sid: str | None = None) -> None:
+        """Screens get the recent list as ui('recipeRecent') (a run/set: no app change needed)."""
+        self.hub.command({"cmd": "run", "action": {"set": {"recipeRecent": self.recent_listing()}}}, sid)
+
+    @callback
+    def remember_recent(self, recipe: dict, url: str | None) -> None:
+        """An unsaved recipe was opened: first in the recent list (the same one moves up), at most RECENT_MAX, for
+        RECENT_DAYS; one saved since isn't there."""
+        now = time.time()
+        k = (url or recipe.get("title", "")).lower()
+        old = [e for e in self.recent if (e.get("url") or e["recipe"].get("title", "")).lower() == k]
+        key = old[0]["key"] if old else uuid.uuid4().hex[:8]
+        keep = [e for e in self.recent if e not in old and now - e.get("at", now) < RECENT_DAYS * 86_400]
+        self.recent = [{"key": key, "recipe": {k2: v for k2, v in recipe.items() if k2 != "id"}, "url": url or "", "at": now},
+                       *keep][:RECENT_MAX]
+        for e in old + [e for e in keep if e not in self.recent]:
+            self.drop_image(e["recipe"].get("image"))
+        self.save()
+        self.push_recent()
+
+    @callback
+    def forget_recent(self, key: str | None = None, url: str | None = None, title: str | None = None) -> None:
+        gone = [e for e in self.recent if (key and e["key"] == key) or (url and e.get("url") == url) or
+                (title and not e.get("url") and e["recipe"].get("title") == title)]
+        if not gone:
+            return
+        self.recent = [e for e in self.recent if e not in gone]
+        for e in gone:
+            self.drop_image(e["recipe"].get("image"))
+        self.save()
+        self.push_recent()
+
+    @callback
+    def open_recipe(self, sid: str, recipe: dict, rid: str | None, url: str | None = None) -> None:
+        self.open[sid] = {"recipe": recipe, "id": rid, "servings": recipe.get("servings", 4), "step": 0,
+                          **({"url": url} if url else {})}
         if rid and rid in self.saved:
             self.saved[rid]["made"] = _now()
         self.save()
         self.push(sid, show=True)
+        if not rid:
+            self.remember_recent(recipe, url)           # cooked, not saved: back to it from the recent list
 
     @callback
     def store_recipe(self, recipe: dict, url: str | None = None) -> str:
@@ -255,6 +308,15 @@ class Recipes:
     @callback
     def do(self, sid: str, op: str, value: Any = None) -> str | None:
         """Change a screen's recipe. Returns what to say (voice), or None when there's nothing to act on."""
+        if op == "open" and str(value or "").startswith("recent:"):
+            e = next((e for e in self.recent if e["key"] == str(value)[7:]), None)
+            if e is None:
+                return None
+            self.open_recipe(sid, dict(e["recipe"]), None, e.get("url") or None)
+            return f"Here's {e['recipe'].get('title', 'the recipe')}."
+        if op == "delete" and str(value or "").startswith("recent:"):
+            self.forget_recent(key=str(value)[7:])
+            return "Removed."
         if op == "open":
             rid = self.find(str(value or ""))
             if rid is None:
@@ -286,8 +348,9 @@ class Recipes:
             del self.open[sid]
         elif op == "save":
             if not o.get("id"):
-                o["id"] = self.store_recipe(r)
+                o["id"] = self.store_recipe(r, url=o.get("url"))
                 o["recipe"] = dict(self.saved[o["id"]])
+                self.forget_recent(url=o.get("url"), title=r.get("title"))      # saved now: not "recent" any more
         elif op == "step":
             o["step"] = max(0, min(n - 1, int(o.get("step", 0)) + int(value or 1)))
         elif op == "goto":
@@ -401,6 +464,7 @@ class Recipes:
         """A recipe just read (not kept until someone taps Save) open on the screen; the caller pushes."""
         self.open[sid] = {"recipe": recipe, "id": None, "servings": recipe["servings"], "step": 0}
         self.save()
+        self.remember_recent(recipe, None)           # back to it from the recent list, unless it's saved
 
     async def _public(self, url: str) -> bool:
         """Only pages on the public internet: never an address in the house (the link is anyone's to give)."""
@@ -509,7 +573,8 @@ class Recipes:
     @callback
     def drop_image(self, key: str | None) -> None:
         if not key or any(r.get("image") == key for r in self.saved.values()) or \
-                any(o["recipe"].get("image") == key for o in self.open.values()):
+                any(o["recipe"].get("image") == key for o in self.open.values()) or \
+                any(e["recipe"].get("image") == key for e in self.recent):
             return
         path = self.img_dir / f"{key}.jpg"
         self.hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
@@ -704,8 +769,16 @@ async def ws_do(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
     async def recipe_import(call: ServiceCall) -> dict:
         sid = rs.screen(call.data["screen"]) if call.data.get("screen") else rs.default_screen()
-        recipe = await rs.import_url(call.data["url"])
-        rid = rs.store_recipe(recipe, url=call.data["url"])       # chosen on purpose: kept
+        url = call.data["url"]
+        if not call.data.get("keep", True):           # "cook it now": opened, in the recent list, not saved
+            if sid is None:
+                raise ServiceValidationError(f"no screen '{call.data.get('screen') or RECIPE_SCREEN}'")
+            recipe = await rs.import_url(url)
+            rs.open_recipe(sid, recipe, None, url)
+            return {"id": None, "title": recipe["title"], "screen": sid}
+        recipe = await rs.import_url(url)
+        rid = rs.store_recipe(recipe, url=url)       # chosen on purpose: kept
+        rs.forget_recent(url=url)
         if sid is not None and call.data.get("open", True):
             rs.open_recipe(sid, dict(rs.saved[rid]), rid)
         return {"id": rid, "title": recipe["title"], "screen": sid}
@@ -724,7 +797,8 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
         return rm.to_jsonld(rs.saved[rid])
 
     hass.services.async_register(DOMAIN, "recipe_import", recipe_import,
-                                 vol.Schema({vol.Required("url"): vol.Url(), vol.Optional("screen"): str, vol.Optional("open"): bool}),
+                                 vol.Schema({vol.Required("url"): vol.Url(), vol.Optional("screen"): str, vol.Optional("open"): bool,
+                                             vol.Optional("keep"): bool}),
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "recipe_open", recipe_open,
                                  vol.Schema({vol.Required("recipe"): str, vol.Optional("screen"): str}))
