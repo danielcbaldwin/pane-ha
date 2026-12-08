@@ -14,7 +14,9 @@ from __future__ import annotations
 import hashlib
 import importlib
 import logging
+import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -28,13 +30,14 @@ HERE = Path(__file__).parent
 LIVE = ["recipe_math", "recipe_voice", "recipes", "recipe_phone", "recipe_manage", "timers", "photos", "cast", "recipe_search", "answers"]
 KEEP = ["__init__", "hub", "const", "pair", "reload", "screen", "sensor", "binary_sensor", "select", "number", "switch",
         "button", "text", "update", "media_player", "config_flow", "diagnostics"]
+SETTLE = int(os.environ.get("PANE_RELOAD_SETTLE", "20"))   # seconds files must be untouched before a reload
 # the live objects and what of them is tied to the old code (never carried over)
 OBJECTS = {"timers": ("pane_timers", {"hass", "hub", "registered"}),
            "recipes": ("pane_recipes", {"hass", "hub"}),
            "recipe_phone": ("pane_recipe_phones", {"hass", "rs"}),
            "photos": ("pane_photos", {"hass", "hub"}),
            "cast": ("pane_casts", {"hass"}),
-           "answers": ("pane_answers", {"hass", "hub", "recipes"})}
+           "answers": ("pane_answers", {"hass", "hub", "finder"})}
 
 
 def _sums(names: list[str]) -> dict[str, str]:
@@ -63,6 +66,8 @@ async def check(hass: HomeAssistant) -> None:
     now = await hass.async_add_executor_job(_sums, _all_py())
     if now == was:
         return
+    if await hass.async_add_executor_job(_settling):
+        return                                            # files still being written (an update): next minute
     changed = sorted(n for n in set(now) | set(was) if now.get(n) != was.get(n))
     live = [n for n in changed if n in LIVE]
     other = [n for n in changed if n not in LIVE]
@@ -78,10 +83,32 @@ async def check(hass: HomeAssistant) -> None:
     hass.data["pane_code"] = {**now, **{n: was[n] for n in other if n in was}}   # the rest is still the old code
 
 
+def _settling() -> bool:
+    """A file here changed in the last SETTLE seconds: an update is still writing them."""
+    now = time.time()
+    return any(now - p.stat().st_mtime < SETTLE for p in HERE.glob("*.py"))
+
+
+def _broken() -> str | None:
+    """Why the live parts' new code can't load (a file missing or not Python), or None. Checked before anything of the
+    running code is taken down."""
+    for n in LIVE:
+        p = HERE / f"{n}.py"
+        try:
+            compile(p.read_bytes(), str(p), "exec")
+        except (OSError, SyntaxError, ValueError) as e:
+            return f"{n}.py: {e}"
+    return None
+
+
 async def reload_code(hass: HomeAssistant) -> list[str]:
     """Load the new code of the live parts and move their state over. Screens stay connected."""
     hub = hass.data[DOMAIN]
     pkg = __package__
+    why = await hass.async_add_executor_job(_broken)
+    if why:
+        _LOGGER.warning("pane: not reloading the code yet (%s); the running code stays", why)
+        return []
     old = {k: hass.data.get(key) for k, (key, _skip) in OBJECTS.items()}
     for un in hass.data.pop("pane_unsub", []):            # listeners and sentence triggers of the old code
         try:

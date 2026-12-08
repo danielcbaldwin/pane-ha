@@ -95,7 +95,7 @@ class Answers:
         self.hass = hass
         self.hub = hub
         self.images: dict[str, tuple[bytes, str, float]] = {}      # key -> (bytes, content type, when)
-        self.recipes: Any = None                                    # recipe_search.RecipeSearch
+        self.finder: Any = None              # recipe_search.RecipeSearch (not named `recipes`: 0.4.21's reload copied that over)
 
     def screen_for(self, device_id: str | None) -> str | None:
         if not device_id:
@@ -249,10 +249,10 @@ class FindRecipesTool(llm.Tool):
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> Any:
         a = _answers(hass)
         q = _clean(tool_input.tool_args.get("query"), 80)
-        found = await a.recipes.find(q, tool_input.tool_args.get("urls"))
+        found = await a.finder.find(q, tool_input.tool_args.get("urls"))
         sid = a.screen_for(llm_context.device_id)
         if sid and found:
-            await a.recipes.show(sid, q, found)
+            await a.finder.show(sid, q, found)
         brief = [{k: r.get(k) for k in ("title", "site", "rating", "count", "time")} for r in found]
         if not found:
             return _result({"found": 0, "note": "no recipe pages could be read; suggest different words or sites"})
@@ -290,20 +290,24 @@ async def setup(hass: HomeAssistant, hub: Any) -> Answers:
     a = Answers(hass, hub)
     import importlib
     from . import recipe_search
-    if hass.data.get("pane_answers") is not None:     # a code reload: bring recipe_search's new code too (an older
-        await hass.async_add_executor_job(importlib.reload, recipe_search)   # reload.py doesn't know it)
-    a.recipes = recipe_search.RecipeSearch(hass, a)
+    from . import reload as code
+    if hass.data.get("pane_answers") is not None:     # a code reload: bring recipe_search's and reload's new code too
+        await hass.async_add_executor_job(importlib.reload, recipe_search)   # (an older reload.py doesn't know them;
+        await hass.async_add_executor_job(importlib.reload, code)            # __init__ calls code.check by name)
+    a.finder = recipe_search.RecipeSearch(hass, a)
     hass.data["pane_answers"] = a
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))
         hass.data["pane_view_answer"] = True
     async def find_recipes(call: Any) -> dict:
         q = _clean(call.data["query"], 80)
-        found = await a.recipes.find(q, call.data.get("urls"))
+        found = await a.finder.find(q, call.data.get("urls"))
         rs = hass.data.get("pane_recipes")
-        sid = rs.screen(call.data["screen"]) if rs is not None and call.data.get("screen") else None
+        sid = None
+        if rs is not None:
+            sid = rs.screen(call.data["screen"]) if call.data.get("screen") else rs.default_screen()
         if sid and found:
-            await a.recipes.show(sid, q, found)
+            await a.finder.show(sid, q, found)
         return {"found": len(found), "shown": bool(sid and found),
                 "recipes": [{"title": r["title"], "site": r["site"], "rating": r["rating"], "count": r["count"],
                              "image": bool(r.get("image"))} for r in found]}

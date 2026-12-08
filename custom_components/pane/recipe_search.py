@@ -98,7 +98,12 @@ def score(r: dict[str, Any]) -> float:
 class RecipeSearch:
     def __init__(self, hass: HomeAssistant, answers: Any) -> None:
         self.hass = hass
-        self.answers = answers
+        self._answers = answers
+
+    @property
+    def answers(self) -> Any:
+        """The running Answers (its picture cache is what HA serves), whichever reload made this."""
+        return self.hass.data.get("pane_answers") or self._answers
 
     def _key(self) -> str | None:
         p = Path(self.hass.config.path("pane", "brave.key"))
@@ -190,12 +195,16 @@ class RecipeSearch:
                 cands.append(u)
         got = await asyncio.gather(*(self.preview(u) for u in cands[:MAX_CANDIDATES]))
         seen: set[str] = set()
+        sites: dict[str, int] = {}
         out = []
         for r in sorted((r for r in got if r), key=score, reverse=True):
             k = r["title"].lower()
-            if k in seen:
+            if k in seen or sites.get(r["site"], 0) >= 2:      # no repeats; two a site at most
+                continue
+            if not r.get("rating") and len(out) >= 4:          # unrated ones only fill a short list
                 continue
             seen.add(k)
+            sites[r["site"]] = sites.get(r["site"], 0) + 1
             out.append(r)
         return out[:SHOW]
 
