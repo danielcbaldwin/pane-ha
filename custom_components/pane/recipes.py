@@ -204,7 +204,8 @@ class Recipes:
             "ingredients": [{"text": rm.line(i, factor), "orig": i.get("original", "") if factor == 1 and
                              _differs(i.get("original", ""), rm.line(i)) else ""} for i in r.get("ingredients", [])],
             "steps": [{"text": s["text"], "timer": s.get("timer_seconds") or 0,
-                       "timerLabel": f"Start {rm.duration_text(s['timer_seconds'])} timer" if s.get("timer_seconds") else ""}
+                       "timerLabel": f"Start {rm.duration_text(s['timer_seconds'])} timer" if s.get("timer_seconds") else "",
+                       "oven": rm.oven(s["text"])}
                       for s in steps],
             "timerName": _short(r.get("title", "")),
         }
@@ -547,7 +548,22 @@ class Recipes:
             return "There's no recipe open."
         s = v["steps"][v["step"]]
         extra = f" It takes {rm.duration_text(s['timer'])}: say “start the timer” to time it." if s["timer"] else ""
+        # a reminder of how much, for what the step names without amounts ("add the butter": "that's ½ cup butter")
+        need = rm.mentioned(s["text"], self.open[sid]["recipe"].get("ingredients", []))[:4]
+        if need:
+            self.highlight(sid, need)
+            extra = " You'll need " + "; ".join(v["ingredients"][n]["text"] for n in need) + "." + extra
         return rm.speakable(f"Step {v['step'] + 1}. {s['text']}{extra}")
+
+    @callback
+    def highlight(self, sid: str, idx: list[int]) -> None:
+        """Light up ingredients on the screen for a while (the ones just spoken about)."""
+        self.hub.command({"cmd": "recipe", "highlight": idx}, sid)
+
+    def device_for_screen(self, sid: str) -> str | None:
+        s = self.hub.screens.get(sid)
+        dev = self.hub.device(s) if s else None
+        return dev.id if dev else None
 
 
 def image_src(r: dict) -> str:
@@ -600,7 +616,7 @@ async def setup(hass: HomeAssistant, hub: Any) -> Recipes:
     await rs.load()
     hass.data["pane_recipes"] = rs
     hass.http.register_view(RecipeImageView(rs))
-    for cmd in (ws_page, ws_read, ws_do):
+    for cmd in (ws_page, ws_read, ws_do, ws_hear):
         websocket_api.async_register_command(hass, cmd)
     _register_services(hass, rs)
     from . import recipe_voice
@@ -716,3 +732,16 @@ def _register_services(hass: HomeAssistant, rs: Recipes) -> None:
 
 
 __all__ = ["Recipes", "setup"]
+
+
+@websocket_api.websocket_command({vol.Required("type"): "pane/recipe/hear", vol.Required("screen_id"): str,
+                                  vol.Required("text"): str})
+@websocket_api.async_response
+async def ws_hear(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Hands-free cooking: what the screen heard without the wake word. Acted on only if it's a cooking command
+    ({matched, intent, speech}); anything else is dropped here and goes nowhere."""
+    rs = _check_screen(hass, connection, msg)
+    if rs is None:
+        return
+    from .recipe_voice import hear
+    connection.send_result(msg["id"], await hear(hass, rs, msg["screen_id"], msg["text"]))

@@ -97,6 +97,17 @@ def _local(a: dict) -> datetime | None:
     return d.replace(tzinfo=None) if d else None
 
 
+def _same_moment(a: dict, b: dict) -> bool:
+    """Two copies of one shot: the same file, a duplicate group, the same name (HEIC + JPG), or taken within a burst."""
+    if a.get("id") == b.get("id") or (a.get("duplicateId") and a.get("duplicateId") == b.get("duplicateId")):
+        return True
+    na, nb = (a.get("originalFileName") or "").rsplit(".", 1)[0], (b.get("originalFileName") or "").rsplit(".", 1)[0]
+    if na and na == nb:
+        return True
+    ta, tb = _taken(a), _taken(b)
+    return bool(ta and tb and abs(ta - tb) < BURST)
+
+
 def _tall(a: dict) -> bool:
     w, h = _dims(a)
     return bool(w and h and h > w * 1.1)
@@ -266,7 +277,7 @@ class Photos:
         if dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
             return False
         t = _taken(a)
-        if kind != "memory" and t:                  # one photo of a burst (moments next to each other count too)
+        if t:                                       # one photo of a burst (moments next to each other count too)
             b = int(t // BURST)
             if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in (-1, 0, 1)):
                 return False
@@ -343,12 +354,13 @@ class Photos:
         """(kind, the photo, the memory it's from)."""
         st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
         used_up: set[str] = set()
+        tried: set[int] = set()                     # memories with nobody wanted in what was looked at this time
         for _ in range(12):
             kind = self._kind(sid, used_up)
             if kind == "memory":
                 run = st.get("memory")
                 if run is None:                     # the next memory with something left to show
-                    mems = [m for m in self.memories if any(self.ok(a, sid, "memory") for a in m["assets"])]
+                    mems = [m for m in self.memories if id(m) not in tried and any(self.ok(a, sid, "memory") for a in m["assets"])]
                     if not mems:
                         st["since_memory"] = 0
                         used_up.add("memory")
@@ -361,6 +373,10 @@ class Photos:
                 if a is None and run["m"] in self.memories and all("exifInfo" in x for x in run["m"]["assets"]) \
                         and not any(self._score(x) for x in run["m"]["assets"]):
                     self.memories.remove(run["m"])  # nobody we want in any of it: not a memory for this frame
+                if a is None and run["left"] == MEMORY_RUN - 1:
+                    tried.add(id(run["m"]))           # nothing in this one: straight on to the next memory
+                    st["memory"] = None
+                    continue
                 if run["left"] <= 0 or a is None:
                     st["memory"], st["since_memory"] = None, 0
                 if a is not None:
@@ -388,12 +404,17 @@ class Photos:
         return None
 
     async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
-        """Another tall photo to go beside a tall one: the same memory, or the same person close in time."""
+        """Another tall photo to go beside a tall one: the same memory, or the same person close in time; never a
+        second copy of the same moment (a burst, a duplicate, the same shot saved twice)."""
+        b = await self._partner_of(sid, kind, a, mem)
+        return None if b is None or _same_moment(a, b) else b
+
+    async def _partner_of(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
         t = _taken(a)
         if mem is not None:
-            return await self._memory_photo(sid, mem["assets"], skip=a, tall=True)
+            return await self._memory_photo(sid, [x for x in mem["assets"] if not _same_moment(a, x)], skip=a, tall=True)
         pool = self.favs if kind == "favorite" else self.recent if kind == "recent" else []
-        near = sorted((b for b in pool if b.get("id") != a.get("id") and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
+        near = sorted((b for b in pool if b.get("id") != a.get("id") and not _same_moment(a, b) and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
         if near and abs(_taken(near[0]) - t) < 3 * 86400:
             return near[0]
         want = {i for ids in self._tiers().values() for i in ids}

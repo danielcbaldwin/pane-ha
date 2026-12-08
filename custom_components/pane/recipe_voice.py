@@ -6,6 +6,7 @@ Each intent is also an ordinary HA intent (intent.async_handle), so anything tha
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Callable
 
 from homeassistant.core import HomeAssistant, callback
@@ -34,7 +35,17 @@ SENTENCES: dict[str, list[str]] = {
                        "(make|cook) [the] {name} again", "let's (make|cook) [the] {name} again",
                        "let's (make|cook) [the] {name} recipe"],
     "PaneRecipeTimer": ["start the [step|recipe] timer", "start [the] timer for (this|the) step", "start that timer"],
+    "PaneRecipeHowMuch": ["how (much|many) {ingredient}", "how (much|many) {ingredient} (do|did|should) (i|we) (need|use|add|put in)",
+                          "how (much|many) {ingredient} [again]", "how (much|many) {ingredient} (goes|go) in",
+                          "how (much|many) {ingredient} is it", "(do|did) (i|we) need {ingredient}",
+                          "what amount of {ingredient}", "remind me how (much|many) {ingredient}"],
+    "PaneRecipeQuiet": ["(stop|done|finish|quit) listening", "you can stop listening", "(that's|that is) all [thanks|thank you]",
+                        "stop cooking mode", "(we're|we are) done (cooking|listening)"],
 }
+# hands-free cooking: what a screen hears without the wake word only counts when it's one of these (never HA's own
+# commands, so "turn off the lights" said across the kitchen does nothing)
+HANDS_FREE = ["PaneRecipeNext", "PaneRecipePrevious", "PaneRecipeRepeat", "PaneRecipeIngredients", "PaneRecipeScale",
+              "PaneRecipeServings", "PaneRecipeTimer", "PaneRecipeHowMuch", "PaneRecipeQuiet"]
 NO_RECIPE = "There's no recipe open."
 
 
@@ -133,9 +144,63 @@ def _timer(rs: Any, sid: str, _s: dict, _i: Any) -> str:
     return f"Timer started: {rm.duration_text(secs)}."
 
 
+def _how_much(rs: Any, sid: str, s: dict, _i: Any) -> str:
+    v = rs.view(sid)
+    if not v:
+        return NO_RECIPE
+    asked = str(s.get("ingredient") or "").strip()
+    raw = rs.open[sid]["recipe"].get("ingredients", [])
+    found = rm.ingredient_for(asked, raw)
+    if not found:
+        return f"This recipe doesn't use {asked}." if asked else "Which ingredient?"
+    rs.highlight(sid, found)
+    return rm.speakable("; ".join(v["ingredients"][n]["text"] for n in found) + ".")
+
+
+def _quiet(rs: Any, sid: str, _s: dict, _i: Any) -> str:
+    rs.hub.command({"cmd": "recipe", "listen": False}, sid)
+    return "Okay, I'll stop listening. Say the wake word if you need me."
+
+
 HANDLERS = {"PaneRecipeNext": _next, "PaneRecipePrevious": _previous, "PaneRecipeRepeat": _repeat,
             "PaneRecipeIngredients": _ingredients, "PaneRecipeScale": _scale, "PaneRecipeServings": _servings,
-            "PaneRecipeOpen": _open, "PaneRecipeTimer": _timer}
+            "PaneRecipeOpen": _open, "PaneRecipeTimer": _timer, "PaneRecipeHowMuch": _how_much, "PaneRecipeQuiet": _quiet}
+
+_MATCHER: Any = None
+
+
+def _matcher() -> Any:
+    """The hands-free sentences, for hassil (HA's own sentence matcher) alone: no conversation agent involved."""
+    global _MATCHER
+    if _MATCHER is None:
+        from hassil import Intents
+        _MATCHER = Intents.from_dict({
+            "language": "en",
+            "intents": {n: {"data": [{"sentences": SENTENCES[n]}]} for n in HANDS_FREE},
+            "lists": {k: {"wildcard": True} for k in ("name", "servings", "ingredient")}})
+    return _MATCHER
+
+
+async def hear(hass: HomeAssistant, rs: Any, sid: str, text: str) -> dict:
+    """Something said near a cooking screen without the wake word: acted on only when it's a cooking command."""
+    from hassil import recognize
+    t = re.sub(r"[^\w\s'’]", " ", (text or "").lower()).replace("’", "'")
+    t = re.sub(r"^(?:(?:ok|okay|alright|all right|um|uh|so|and|now|hey|please)\s+)+", "", " ".join(t.split()))
+    t = re.sub(r"\s+(?:please|thanks|thank you)$", "", t)
+    if not t or not rs.view(sid):
+        return {"matched": False}
+    r = recognize(t, _matcher())
+    if r is None:
+        return {"matched": False}
+    slots = {k: {"value": (e.value.strip() if isinstance(e.value, str) else e.value), "text": e.text}
+             for k, e in (r.entities or {}).items()}
+    dev = rs.device_for_screen(sid)
+    try:
+        resp = await intent.async_handle(hass, DOMAIN, r.intent.name, slots, text_input=t, language="en", device_id=dev)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("pane recipes: hands-free %s failed", r.intent.name)
+        return {"matched": False}
+    return {"matched": True, "intent": r.intent.name, "speech": (resp.speech.get("plain") or {}).get("speech") or ""}
 
 
 @callback

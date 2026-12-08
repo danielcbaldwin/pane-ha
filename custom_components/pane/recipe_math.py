@@ -515,3 +515,94 @@ def speakable(text: str) -> str:
     t = re.sub(r"\b(fl oz|tbsp|tsp|oz|lb|kg|ml|g|l)\b(?=[\s,.;:)]|$)", lambda m: _SAY_UNIT[m.group(1)], t)
     t = re.sub(r"(\d) (h|min|sec)\b", lambda m: f"{m.group(1)} " + ("hour" if m.group(1) == "1" and m.group(2) == "h" else _SAY_TIME[m.group(2)]), t)
     return t
+
+
+# ---------------------------------------------------------------------- oven
+_HEAT = re.compile(r"\b(pre-?heat|heat|set|turn)\b[^.;]*?\boven\b|\boven\b[^.;]*?\b(pre-?heat(ed)?|heated|to)\b", re.I)
+_TEMP = re.compile(r"(\d{3})\s*(?:°|º|degrees?|deg\.?)?\s*(F|C|Fahrenheit|Celsius)?\b(\s*\(?\s*(?:fan|convection))?", re.I)
+
+
+def oven(text: str) -> dict | None:
+    """A step that heats the oven: {"f": 355, "convection": False}. Fahrenheit (the oven's unit), whatever the recipe
+    used; a fan/convection figure next to an ordinary one is left aside (Bake at the ordinary one)."""
+    t = text or ""
+    if not _HEAT.search(t):
+        return None
+    found = []                                              # (°F, a fan figure)
+    for m in _TEMP.finditer(t):
+        n, unit = int(m.group(1)), (m.group(2) or "").upper()[:1]
+        if not unit:
+            if not re.search(r"°|º|deg", m.group(0), re.I):
+                continue                                    # a plain number: not a temperature
+            unit = "F" if n >= 250 else "C"
+        f = n if unit == "F" else round((n * 9 / 5 + 32) / 5) * 5
+        if 170 <= f <= 550:
+            found.append((f, bool(m.group(3))))
+    if not found:
+        return None
+    plain = [x for x in found if not x[1]]
+    if plain:
+        return {"f": plain[0][0], "convection": len(found) == 1 and bool(re.search(r"\bconvection\b", t, re.I))}
+    return {"f": found[0][0], "convection": True}
+
+
+# ---------------------------------------------------------------------- which ingredient
+_SKIP = {"the", "a", "an", "of", "some", "much", "many", "more", "again", "do", "we", "i", "need", "for", "this", "that",
+         "it", "in", "goes", "go", "is", "use", "and", "or", "to", "fresh", "large", "small", "medium", "cup", "cups"}
+
+
+def _sing(w: str) -> str:
+    w = w.lower()
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and w.endswith(("oes", "ches", "shes", "sses", "xes")):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        return w[:-1]
+    return w
+
+
+def _words(t: str) -> list[str]:
+    return [_sing(w) for w in re.findall(r"[a-zA-Z]+", t or "")]
+
+
+def _item(i: dict) -> str:
+    """The ingredient's name alone: "all-purpose flour" from "all-purpose flour, plus extra for dusting"."""
+    t = re.sub(r"\(.*?\)", "", i.get("item") or i.get("original") or "")
+    return t.split(",")[0].strip()
+
+
+def _noun(i: dict) -> str:
+    w = _words(_item(i))
+    return w[-1] if w else ""
+
+
+def ingredient_for(asked: str, ingredients: list[dict]) -> list[int]:
+    """The ingredients someone asked about ("how much flour", "the brown sugar"): the best matches, all of them when
+    a word fits several (sugar: "brown sugar" and "icing sugar")."""
+    want = [w for w in _words(asked) if w not in _SKIP]
+    if not want:
+        return []
+    scores = []
+    for n, i in enumerate(ingredients):
+        have = set(_words(_item(i)))
+        s = len(have & set(want)) + (1 if _noun(i) in want else 0)
+        scores.append((s, n))
+    best = max((s for s, _ in scores), default=0)
+    return [n for s, n in scores if s == best and best > 0]
+
+
+def mentioned(step: str, ingredients: list[dict]) -> list[int]:
+    """Ingredients a step names without saying how much ("sift the flour and sugar"); not "sift 2 cups flour"."""
+    toks = re.findall(r"[a-zA-Z]+|\d[\d/.,]*|[½¼¾⅓⅔⅛]", step or "")
+    words = [_sing(t) for t in toks]
+    out = []
+    for n, i in enumerate(ingredients):
+        k = _noun(i)
+        if not k or k in _SKIP or k not in words:
+            continue
+        at = words.index(k)
+        if any(re.match(r"\d|[½¼¾⅓⅔⅛]", t) for t in toks[max(0, at - 4):at]):
+            continue                                    # the step says how much itself
+        out.append(n)
+    return out
