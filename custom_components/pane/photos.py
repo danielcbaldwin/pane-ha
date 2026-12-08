@@ -269,7 +269,31 @@ class Photos:
                 return False
         return True
 
-    async def _person_photo(self, pid: str, sid: str, tall: bool | None = None, near: float | None = None) -> dict | None:
+    async def _full(self, a: dict) -> dict:
+        """Memories come without people and EXIF: fill them in (once) before judging the photo."""
+        if "exifInfo" not in a or not a.get("people"):
+            try:
+                d = await self.api("GET", f"/assets/{a['id']}")
+                for k in ("exifInfo", "people", "isFavorite", "duplicateId"):
+                    if k in (d or {}):
+                        a[k] = d[k]
+            except ImmichError as e:
+                _LOGGER.debug("pane photos: details of a memory photo: %s", e)
+            a.setdefault("exifInfo", {})
+            a.setdefault("people", [])
+        return a
+
+    async def _memory_photo(self, sid: str, assets: list[dict], skip: dict | None = None, tall: bool | None = None) -> dict | None:
+        for a in assets:
+            if (skip is not None and a.get("id") == skip.get("id")) or not self.ok(a, sid, "memory") or (tall is not None and _tall(a) != tall):
+                continue
+            await self._full(a)
+            if self.ok(a, sid, "memory"):
+                return a
+        return None
+
+    async def _person_photo(self, pid: str, sid: str, tall: bool | None = None, near: float | None = None,
+                            skip: str | None = None) -> dict | None:
         buf = self.buffers.setdefault(pid, [])
         for _ in range(3):
             if not buf:
@@ -278,7 +302,7 @@ class Photos:
                 buf.extend(r or [])
                 if not buf:
                     return None
-            pick = [a for a in buf if self.ok(a, sid, "people") and (tall is None or _tall(a) == tall)]
+            pick = [a for a in buf if a.get("id") != skip and self.ok(a, sid, "people") and (tall is None or _tall(a) == tall)]
             if near is not None and pick:
                 pick.sort(key=lambda a: abs(_taken(a) - near))
             if pick:
@@ -287,29 +311,33 @@ class Photos:
             buf.clear()
         return None
 
-    def _kind(self, sid: str) -> str:
+    def _kind(self, sid: str, used_up: set[str]) -> str:
+        """Which source next. [used_up]: ones with nothing left to show this time (tried, found nothing)."""
         st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
-        if st.get("memory") or (self.memories and st["since_memory"] >= MEMORY_EVERY):
+        if "memory" not in used_up and (st.get("memory") or (self.memories and st["since_memory"] >= MEMORY_EVERY)):
             return "memory"
         kinds = [("people", 45), ("favorite", 35 if self.favs else 0), ("recent", 20 if self.recent else 0)]
+        kinds = [(k, w) for k, w in kinds if w and k not in used_up] or [("people", 1)]
         return random.choices([k for k, _ in kinds], [w for _, w in kinds])[0]
 
     async def _choose(self, sid: str) -> tuple[str, dict, dict | None] | None:
         """(kind, the photo, the memory it's from)."""
         st = self.screens.setdefault(sid, {"since_memory": MEMORY_EVERY, "memory": None})
+        used_up: set[str] = set()
         for _ in range(12):
-            kind = self._kind(sid)
+            kind = self._kind(sid, used_up)
             if kind == "memory":
                 run = st.get("memory")
                 if run is None:                     # the next memory with something left to show
                     mems = [m for m in self.memories if any(self.ok(a, sid, "memory") for a in m["assets"])]
                     if not mems:
                         st["since_memory"] = 0
+                        used_up.add("memory")
                         continue
                     run = st["memory"] = {"m": mems[0], "left": MEMORY_RUN}
                     self.memories.remove(mems[0])
                     self.memories.append(mems[0])   # to the back of the queue
-                a = next((a for a in run["m"]["assets"] if self.ok(a, sid, "memory")), None)
+                a = await self._memory_photo(sid, run["m"]["assets"])
                 run["left"] -= 1
                 if run["left"] <= 0 or a is None:
                     st["memory"], st["since_memory"] = None, 0
@@ -321,10 +349,12 @@ class Photos:
                 pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind)]
                 if pick:
                     return kind, pick[0], None
+                used_up.add(kind)
             elif kind == "recent":
                 pick = [a for a in random.sample(self.recent, min(60, len(self.recent))) if self.ok(a, sid, kind)]
                 if pick:
                     return kind, pick[0], None
+                used_up.add(kind)
             else:
                 tiers = {k: v for k, v in self._tiers().items() if v}
                 if not tiers:
@@ -339,15 +369,15 @@ class Photos:
         """Another tall photo to go beside a tall one: the same memory, or the same person close in time."""
         t = _taken(a)
         if mem is not None:
-            return next((b for b in mem["assets"] if b is not a and _tall(b) and self.ok(b, sid, "memory")), None)
+            return await self._memory_photo(sid, mem["assets"], skip=a, tall=True)
         pool = self.favs if kind == "favorite" else self.recent if kind == "recent" else []
-        near = sorted((b for b in pool if b is not a and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
+        near = sorted((b for b in pool if b.get("id") != a.get("id") and _tall(b) and self.ok(b, sid, kind)), key=lambda b: abs(_taken(b) - t))
         if near and abs(_taken(near[0]) - t) < 3 * 86400:
             return near[0]
         want = {i for ids in self._tiers().values() for i in ids}
         pid = next((p.get("id") for p in a.get("people") or [] if p.get("id") in want), None)
         if pid:
-            return await self._person_photo(pid, sid, tall=True, near=t)
+            return await self._person_photo(pid, sid, tall=True, near=t, skip=a.get("id"))
         return near[0] if near else None
 
     # ------------------------------------------------------------------ answers
