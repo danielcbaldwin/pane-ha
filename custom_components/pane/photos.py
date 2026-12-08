@@ -408,7 +408,7 @@ class Photos:
         want = {i for ids in self._tiers().values() for i in ids}
         return any(p.get("id") in want for p in a.get("people") or [])
 
-    def ok(self, a: dict, sid: str, kind: str) -> bool:
+    def ok(self, a: dict, sid: str, kind: str, again: bool = True) -> bool:
         if a.get("type", "IMAGE") != "IMAGE" or a.get("isTrashed") or a.get("isOffline") or a.get("isArchived"):
             return False
         if a.get("visibility") not in (None, "timeline"):
@@ -417,7 +417,7 @@ class Photos:
         if not aid or aid in self.hidden or (aid in self.dull and kind != "favorite"):
             return False
         now = time.time()
-        if now - self.shown.get(aid, 0) < (MEMORY_AGAIN if kind == "memory" else AGAIN_AFTER):
+        if again and now - self.shown.get(aid, 0) < (MEMORY_AGAIN if kind == "memory" else AGAIN_AFTER):
             return False
         never = self._ids(self.settings["never"])
         if any(p.get("id") in never for p in a.get("people") or []):
@@ -434,23 +434,23 @@ class Photos:
         if w and h and min(w, h) < MIN_SIDE:
             return False
         dup = a.get("duplicateId")
-        if dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
+        if again and dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
             return False
         t = _taken(a)
-        if t:                                       # one photo of a burst (moments next to each other count too)
+        if t and again:                             # one photo of a burst (moments next to each other count too)
             b = int(t // BURST)
             if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in (-1, 0, 1)):
                 return False
         return True
 
-    async def _accept(self, a: dict, sid: str, kind: str) -> bool:
+    async def _accept(self, a: dict, sid: str, kind: str, again: bool = True) -> bool:
         """The close look before showing a photo: its people's faces (fetched if the search left them out) and the
         rules again with them. Favourites are as the family chose them."""
         if kind == "favorite":
             return True
         if not a.get("_faces"):
             await self._faces_of(a)
-        if self.ok(a, sid, kind) and self._big_face(a) and await self._sharp(a):
+        if self.ok(a, sid, kind, again) and self._big_face(a) and await self._sharp(a):
             return True
         self.dull.add(a["id"])
         return False
@@ -655,6 +655,21 @@ class Photos:
                         return kind, a, None
         return None
 
+    async def _oldest(self, sid: str) -> tuple[str, dict, dict | None] | None:
+        """When everything fresh is used up (a busy day across several screens): rather than an empty frame, the
+        photo that was shown longest ago, with every other rule still applied."""
+        seen: set[str] = set()
+        pool = []
+        for kind, xs in (("favorite", self.favs), ("recent", self.recent)):
+            for a in xs:
+                if a.get("id") not in seen and self.ok(a, sid, kind, again=False):
+                    seen.add(a.get("id")); pool.append((self.shown.get(a.get("id"), 0), kind, a))
+        pool.sort(key=lambda x: x[0])
+        for _, kind, a in pool[:8]:
+            if await self._accept(a, sid, kind, again=False):
+                return kind, a, None
+        return None
+
     async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
         """Another tall photo to go beside a tall one: the same memory, or the same person close in time; never a
         second copy of the same moment (a burst, a duplicate, the same shot saved twice)."""
@@ -771,7 +786,7 @@ class Photos:
         async with self.lock:
             try:
                 await self.refresh()
-                got = await self._choose(sid)
+                got = await self._choose(sid) or await self._oldest(sid)
                 if got is None:
                     return {"none": True, "every": every, "message": "No photos to show yet."}
                 kind, a, mem = got
