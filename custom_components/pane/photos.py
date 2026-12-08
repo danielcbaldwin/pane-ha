@@ -67,10 +67,10 @@ BEST_SHARE = 0.4                # of a ranked pool, the best this share is used
 MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
 # sharp enough: how crisp the main face is (the variance of a Laplacian over it, at a set size). Measured on this
 # frame's own photos: good portraits 470-830, the soft ones people noticed ~160; under this they're left out
-SHARP_MIN = 180
+SHARP_MIN = 250               # face sharpness: good portraits ~470-830, soft ones ~160-250 (12-08: 206 looked poor)
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
-MIN_SIDE = 700
+MIN_SIDE = 1080               # short side: smaller ones are blown up past their own size (12-08: a 960x1280 copy)
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$", re.I)
 
