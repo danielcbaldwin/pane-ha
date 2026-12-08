@@ -70,6 +70,7 @@ MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
 SHARP_MIN = 250               # face sharpness: good portraits ~470-830, soft ones ~160-250 (12-08: 206 looked poor)
 MEMORY_RUN = 3                  # ...this long
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
+FACE_LIGHT = (65, 215)          # face brightness (mean luma): backlit faces were 34-40, good ones 90-185 (12-08)
 MIN_SIDE = 1080               # short side: smaller ones are blown up past their own size (12-08: a 960x1280 copy)
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 SCREENSHOT = re.compile(r"screen ?shot|screen_?recording|^IMG_\d+\.PNG$", re.I)
@@ -145,6 +146,22 @@ def sharpness(data: bytes, box: tuple[float, float, float, float]) -> float | No
         c = c.resize((max(1, int(c.size[0] * 160 / c.size[1])), 160), Image.BILINEAR)
         lap = c.filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1, offset=128))
         return float(ImageStat.Stat(lap).var[0])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def face_light(data: bytes, box: tuple[float, float, float, float]) -> float | None:
+    """How bright a face is: its mean luma (0-255) inside the face box."""
+    try:
+        from io import BytesIO
+
+        from PIL import Image, ImageStat
+        with Image.open(BytesIO(data)) as im:
+            g = im.convert("L")
+        W, H = g.size
+        x1, y1, x2, y2 = box
+        c = g.crop((int(x1 * W), int(y1 * H), max(int(x1 * W) + 1, int(x2 * W)), max(int(y1 * H) + 1, int(y2 * H))))
+        return float(ImageStat.Stat(c).mean[0])
     except Exception:  # noqa: BLE001
         return None
 
@@ -375,7 +392,8 @@ class Photos:
         return False
 
     async def _sharp(self, a: dict) -> bool:
-        """The main face is in focus (not soft, shaken or blown up from a small old picture)."""
+        """The main face is in focus (not soft, shaken or blown up from a small old picture) and lit (not a dark
+        backlit face or a washed-out one)."""
         faces = self._faces(a)
         if not faces:
             return True
@@ -390,6 +408,11 @@ class Photos:
         score = await self.hass.async_add_executor_job(sharpness, data, box)
         if score is not None and score < SHARP_MIN:
             _LOGGER.debug("pane photos: %s is soft (%.0f)", a.get("originalFileName"), score)
+            return False
+        light = await self.hass.async_add_executor_job(face_light, data, box)
+        if light is not None and not FACE_LIGHT[0] <= light <= FACE_LIGHT[1]:
+            _LOGGER.debug("pane photos: %s has a %s face (%.0f)", a.get("originalFileName"),
+                          "dark" if light < FACE_LIGHT[0] else "washed-out", light)
             return False
         return True
 
