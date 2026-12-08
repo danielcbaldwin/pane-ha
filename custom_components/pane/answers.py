@@ -294,6 +294,22 @@ async def setup(hass: HomeAssistant, hub: Any) -> Answers:
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))
         hass.data["pane_view_answer"] = True
+    async def find_recipes(call: Any) -> dict:
+        q = _clean(call.data["query"], 80)
+        found = await a.recipes.find(q, call.data.get("urls"))
+        rs = hass.data.get("pane_recipes")
+        sid = rs.screen(call.data["screen"]) if rs is not None and call.data.get("screen") else None
+        if sid and found:
+            await a.recipes.show(sid, q, found)
+        return {"found": len(found), "shown": bool(sid and found),
+                "recipes": [{"title": r["title"], "site": r["site"], "rating": r["rating"], "count": r["count"],
+                             "image": bool(r.get("image"))} for r in found]}
+
+    import voluptuous as vol
+    from homeassistant.core import SupportsResponse
+    hass.services.async_register(DOMAIN, "find_recipes", find_recipes, vol.Schema({
+        vol.Required("query"): str, vol.Optional("screen"): str, vol.Optional("urls"): [str]}),
+        supports_response=SupportsResponse.OPTIONAL)
     try:
         hass.data.setdefault("pane_unsub", []).append(llm.async_register_api(hass, PaneAPI(hass=hass, id=API_ID, name="Pane screens")))
     except Exception:  # noqa: BLE001

@@ -159,3 +159,15 @@ cast_stop:
       selector:
         entity:
           domain: media_player
+
+find_recipes:
+  fields:
+    query:
+      required: true
+      example: banana bread
+      selector:
+        text:
+    screen:
+      example: kitchen
+      selector:
+        text:

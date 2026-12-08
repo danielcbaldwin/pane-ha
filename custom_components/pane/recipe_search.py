@@ -4,8 +4,9 @@ The candidates' pages are read for their schema.org Recipe (the same parser as i
 rating and how many rated it, time, servings, ingredients. Pages without one are dropped, so a made-up or dead link
 never reaches the screen. Best rated first (the rating, weighed by how many people gave it).
 
-Where the candidates come from: a web search when there's a Brave Search key in /config/pane/brave.key (free tier;
-https://brave.com/search/api/), plus any links the assistant gives itself.
+Where the candidates come from: Brave Search when there's a key in /config/pane/brave.key (free tier;
+https://brave.com/search/api/), else DuckDuckGo's plain results page and Allrecipes' search; plus any links the
+assistant gives itself. Also the pane.find_recipes service {query, screen}.
 
 The screen gets ui('recipeFind') = {query, items: [{url, title, site, rating, count, time, serves, image, ingredients,
 steps, description}], at}; saving one is the pane.recipe_import service (it opens on the screen too).
@@ -14,20 +15,22 @@ steps, description}], at}; saving one is the pane.recipe_import service (it open
 from __future__ import annotations
 
 import asyncio
+import html
 import logging
 import math
 import re
 import time
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from homeassistant.core import HomeAssistant
 
 from . import recipe_math as rm
 
 _LOGGER = logging.getLogger(__name__)
-MAX_CANDIDATES = 10
+MAX_CANDIDATES = 12
+BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 SHOW = 6
 
 
@@ -105,9 +108,44 @@ class RecipeSearch:
             return None
 
     async def search(self, query: str) -> list[str]:
+        """Recipe pages for a few words: Brave Search with a key; without one DuckDuckGo's plain results (no key) and
+        Allrecipes' own search (rated recipes, nearly always)."""
         key = await self.hass.async_add_executor_job(self._key)
-        if not key:
-            return []
+        if key:
+            got = await self._brave(query, key)
+            if got:
+                return got
+        ddg, alr = await asyncio.gather(self._duckduckgo(query), self._allrecipes(query))
+        out: list[str] = []
+        for u in [*ddg[:8], *alr[:4], *ddg[8:], *alr[4:]]:
+            if u not in out:
+                out.append(u)
+        return out
+
+    async def _page(self, url: str) -> str:
+        try:
+            body, _ct, cs = await self.hass.data["pane_recipes"].fetch(url, "text/html", 2_000_000, ua=BROWSER)
+            return body.decode(cs, errors="replace")
+        except Exception as e:  # noqa: BLE001
+            _LOGGER.debug("pane recipes: search %s: %s", url[:60], e)
+            return ""
+
+    async def _duckduckgo(self, query: str) -> list[str]:
+        page = await self._page("https://html.duckduckgo.com/html/?q=" + quote(query + " recipe"))
+        out = []
+        for href in re.findall(r'class="result__a" href="([^"]+)"', page):
+            href = html.unescape(href)
+            u = parse_qs(urlparse(href).query).get("uddg", [href])[0] if "duckduckgo.com/l/" in href else href
+            host = urlparse(u).hostname or ""
+            if urlparse(u).scheme in ("http", "https") and "duckduckgo.com" not in host and "bing.com" not in host:
+                out.append(u)
+        return out
+
+    async def _allrecipes(self, query: str) -> list[str]:
+        page = await self._page("https://www.allrecipes.com/search?q=" + quote(query))
+        return list(dict.fromkeys(re.findall(r'href="(https://www\.allrecipes\.com/recipe/\d+/[^"]+)"', page)))
+
+    async def _brave(self, query: str, key: str) -> list[str]:
         url = f"https://api.search.brave.com/res/v1/web/search?q={quote(query + ' recipe')}&count=15"
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
         try:

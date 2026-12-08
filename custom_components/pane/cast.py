@@ -144,6 +144,7 @@ class Casts:
         """Show the view. fresh: close the receiver first (casting the view it already shows doesn't load the page
         again, so new Pane code or a page that broke would stay)."""
         self.cast_at[player] = time.time()
+        self.showing[player] = False      # our own turn-off (or a cast that fails) isn't someone stopping it
         try:
             if fresh:
                 await self.hass.services.async_call("media_player", "turn_off", {"entity_id": player}, blocking=True)

@@ -232,6 +232,20 @@
           "description": "The Nest Hub's media player."
         }
       }
+    },
+    "find_recipes": {
+      "name": "Find recipes",
+      "description": "Search the web for recipes (best rated first) and show them on a screen to save or cook.",
+      "fields": {
+        "query": {
+          "name": "What",
+          "description": "The dish, in a few words."
+        },
+        "screen": {
+          "name": "Screen",
+          "description": "The screen to show them on."
+        }
+      }
     }
   },
   "entity": {
