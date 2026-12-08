@@ -288,8 +288,11 @@ def _answers(hass: HomeAssistant) -> Answers:
 
 async def setup(hass: HomeAssistant, hub: Any) -> Answers:
     a = Answers(hass, hub)
-    from .recipe_search import RecipeSearch
-    a.recipes = RecipeSearch(hass, a)
+    import importlib
+    from . import recipe_search
+    if hass.data.get("pane_answers") is not None:     # a code reload: bring recipe_search's new code too (an older
+        await hass.async_add_executor_job(importlib.reload, recipe_search)   # reload.py doesn't know it)
+    a.recipes = recipe_search.RecipeSearch(hass, a)
     hass.data["pane_answers"] = a
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))
