@@ -342,7 +342,7 @@ class Photos:
         rules again with them. Favourites are as the family chose them."""
         if kind == "favorite":
             return True
-        if not any(p.get("faces") for p in a.get("people") or []):
+        if not a.get("_faces"):
             await self._faces_of(a)
         if self.ok(a, sid, kind) and self._big_face(a):
             return True
@@ -362,12 +362,27 @@ class Photos:
         return False
 
     async def _faces_of(self, a: dict) -> None:
+        """Who's in it (picture-search results come without) and where their faces are: Immich keeps the boxes apart
+        (GET /faces?id=), so they're put with each person here."""
         try:
-            d = await self.api("GET", f"/assets/{a['id']}")
-            if (d or {}).get("people"):
-                a["people"] = d["people"]
+            if not a.get("people"):
+                d = await self.api("GET", f"/assets/{a['id']}")
+                a["people"] = (d or {}).get("people") or []
+                for k in ("exifInfo", "isFavorite", "duplicateId"):
+                    if k in (d or {}) and k not in a:
+                        a[k] = d[k]
+            faces = await self.api("GET", f"/faces?id={a['id']}") or []
         except ImmichError as e:
             _LOGGER.debug("pane photos: faces of a photo: %s", e)
+            return
+        by: dict[str, list] = {}
+        for f in faces:
+            pid = (f.get("person") or {}).get("id")
+            if pid:
+                by.setdefault(pid, []).append(f)
+        for p in a.get("people") or []:
+            p["faces"] = by.get(p.get("id"), [])
+        a["_faces"] = True
 
     async def _full(self, a: dict) -> dict:
         """Memories come without people and EXIF: fill them in (once) before judging the photo."""
@@ -620,7 +635,7 @@ class Photos:
                     if b is not None:
                         items.append(b)
                 for x in items:                         # face boxes, to crop around the people
-                    if x.get("people") and not any(p.get("faces") for p in x["people"]):
+                    if not x.get("_faces"):
                         await self._faces_of(x)
                 for x in items:
                     self.mark(sid, x)
