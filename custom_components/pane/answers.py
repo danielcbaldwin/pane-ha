@@ -301,6 +301,10 @@ async def setup(hass: HomeAssistant, hub: Any) -> Answers:
     if hass.data.get("pane_voice") is not None:
         await hass.async_add_executor_job(importlib.reload, voice_link)
     await voice_link.setup(hass, hub)
+    from . import voice_guard                         # big voice actions ask first
+    if hass.data.get("pane_guard") is not None:
+        await hass.async_add_executor_job(importlib.reload, voice_guard)
+    voice_guard.setup(hass)
     hass.data["pane_answers"] = a
     if not hass.data.get("pane_view_answer"):
         hass.http.register_view(AnswerImageView(hass))
