@@ -72,6 +72,7 @@ MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
 # frame's own photos: good portraits 470-830, the soft ones people noticed ~160; under this they're left out
 SHARP_MIN = 250               # face sharpness: good portraits ~470-830, soft ones ~160-250 (12-08: 206 looked poor)
 MEMORY_RUN = 3                  # ...this long
+PRE_MAX = 3600                  # a picked-ahead answer older than this is picked again
 REFRESH = 6 * 3600              # people, favourites and recent photos are read again this often
 FACE_LIGHT = (65, 215)          # face brightness (mean luma): backlit faces were 34-40, good ones 90-185 (12-08)
 SHAKY = (1 / 15, 320, 500)    # hand-held in dim light: 1/15 s or slower at ISO 320+ is soft and grainy on the wall unless
@@ -250,6 +251,11 @@ class Photos:
         self.hidden: set[str] = set()
         self.lonely: dict[str, float] = {}         # tall photos with no faces skipped for want of a partner -> when
         self.previews: dict[str, bytes] = {}       # asset id -> its preview, fetched for the sharpness look
+        # each screen's next answer, picked ahead with its pictures already here (12-09: a cast Nest Hub, which starts
+        # fresh each time, sat black while a photo was picked and fetched): screen -> (when, answer)
+        self.pre: dict[str, tuple[float, dict]] = {}
+        self.pre_tasks: dict[str, asyncio.Task] = {}
+        self.ready_bytes: dict[str, bytes] = {}    # asset id -> preview, for a picked-ahead answer
         self.dull: set[str] = set()                 # looked at closely and not for the frame (faces too small...)
         self.issued: dict[str, float] = {}          # asset ids screens may fetch -> when handed out
         self.people: dict[str, list[str]] = {}      # name -> person ids (Immich can have two groups for one person)
@@ -835,6 +841,49 @@ class Photos:
             self.moments[str(int(t // BURST))] = now
 
     async def next(self, sid: str) -> dict:
+        """The screen's next answer: the one picked ahead for it (instant), then the one after is picked ahead."""
+        task = self.pre_tasks.get(sid)
+        if task is not None and not task.done():
+            try:
+                await asyncio.shield(task)          # a screen starting up while its first pick is still on the way
+            except Exception:                       # noqa: BLE001 - picked again below
+                pass
+        pre = self.pre.pop(sid, None)
+        if pre is not None and time.time() - pre[0] < PRE_MAX and not self._night():
+            out = pre[1]
+        else:
+            out = await self._pick(sid)
+        self._ahead(sid)
+        return out
+
+    def _ahead(self, sid: str) -> None:
+        """Pick [sid]'s next answer now, and fetch its pictures, in the background."""
+        t = self.pre_tasks.get(sid)
+        if t is not None and not t.done():
+            return
+
+        async def run() -> None:
+            out = await self._pick(sid)
+            if not out.get("items"):
+                return                              # night or nothing: asked for again next time
+            for it in out["items"]:
+                aid = it.get("id")
+                if aid and aid not in self.ready_bytes:
+                    data = self.previews.pop(aid, None)
+                    if data is None:
+                        try:
+                            data, _ = await self.api("GET", f"/assets/{aid}/thumbnail?size=preview", raw=True)
+                        except ImmichError:
+                            data = None
+                    if data:
+                        self.ready_bytes[aid] = data
+            while len(self.ready_bytes) > 24:      # screens that went away: their pictures don't pile up
+                self.ready_bytes.pop(next(iter(self.ready_bytes)))
+            self.pre[sid] = (time.time(), out)
+
+        self.pre_tasks[sid] = self.hass.async_create_background_task(run(), f"pane photo ahead {sid}")
+
+    async def _pick(self, sid: str) -> dict:
         every = int(self.settings.get("every") or 60)
         if self._night():
             return {"night": True, "every": every}
@@ -952,7 +1001,7 @@ class PhotoView(HomeAssistantView):
         if not UUID.match(asset_id) or asset_id not in ph.issued:
             return web.Response(status=404)
         try:
-            data = ph.previews.pop(asset_id, None)
+            data = ph.ready_bytes.pop(asset_id, None) or ph.previews.pop(asset_id, None)
             ctype = "image/jpeg"
             if data is None:
                 data, ctype = await ph.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
