@@ -869,14 +869,15 @@ def on_screen(a: dict, it: dict, slot: float, faces: list | None = None) -> list
 
 
 FACE_TOP, HALF_TOP, BIG_TOP, BIG = 0.5, 0.6, 0.6, 0.35  # a face's top on screen no lower than this (one of a pair
-FACE_OFF = 1.05                 # of tall photos, or a face over 35% of the height: lower), nor running this far
-                                # past any side (cut off)
+FACE_OFF = 1.05                 # of tall photos, or a face over 35% of the height: lower), nor its bottom running
+                                # this far past the screen's, nor more than half of it past a side (cut off)
 
 
 def well_placed(f: tuple[float, float, float, float], half: bool = False) -> bool:
     x1, y1, x2, y2 = f
     top = BIG_TOP if y2 - y1 > BIG else HALF_TOP if half else FACE_TOP
-    return y1 < top and y2 <= FACE_OFF and x1 >= 1 - FACE_OFF and x2 <= FACE_OFF
+    off = max(0.0, -x1) + max(0.0, x2 - 1)            # past a side: cut off only when most of it is gone
+    return y1 < top and y2 <= FACE_OFF and off <= (x2 - x1) / 2
 
 
 def badly_placed(faces: list[tuple[float, float, float, float]], half: bool = False) -> bool:
