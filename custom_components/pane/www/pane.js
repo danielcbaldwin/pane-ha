@@ -62,6 +62,12 @@ if (typeof Math.log10 === 'undefined') {
     return Math.log(x) * Math.LOG10E;
   };
 }
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
+  }});
+}
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
     var subjectString = this.toString();
@@ -71,12 +77,6 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
-  }});
-}
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -22094,20 +22094,36 @@ if (typeof String.prototype.startsWith === 'undefined') {
     }
     if (ev.oh('listen') && !ev.yh('listen'))
       Platform_getInstance().eg_1('cookOff');
+    var tmp;
+    var tmp_0;
+    if (ev.oh('recipe') && !this.to_1 && Ui_getInstance().ca('recipe') == null) {
+      var tmp_1 = ev.sh('recipe');
+      tmp_0 = tmp_1 instanceof JSONObject;
+    } else {
+      tmp_0 = false;
+    }
+    if (tmp_0) {
+      tmp = !ev.yh('show');
+    } else {
+      tmp = false;
+    }
+    if (tmp) {
+      Ui_getInstance().op('cookHidden', true);
+    }
     if (ev.oh('recipe') && !this.to_1) {
-      var tmp = Ui_getInstance();
+      var tmp_2 = Ui_getInstance();
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'io.baldwin.pane.ml.Recipes.update.<anonymous>' call
       var it = ev.sh('recipe');
-      var tmp_0;
+      var tmp_3;
       if (it instanceof JSONObject) {
-        tmp_0 = it;
+        tmp_3 = it;
       } else {
-        tmp_0 = null;
+        tmp_3 = null;
       }
-      var tmp$ret$2 = tmp_0;
-      tmp.op('recipe', tmp$ret$2);
+      var tmp$ret$2 = tmp_3;
+      tmp_2.op('recipe', tmp$ret$2);
     }
     if (ev.yh('show')) {
       Ui_getInstance().op('cookHidden', false);

@@ -799,18 +799,24 @@ class Photos:
         async with self.lock:
             try:
                 await self.refresh()
-                got = await self._choose(sid) or await self._oldest(sid)
-                if got is None:
-                    return {"none": True, "every": every, "message": "No photos to show yet."}
-                kind, a, mem = got
-                items = [a]
-                if _tall(a):
-                    b = await self._partner(sid, kind, a, mem)
-                    if b is not None:
-                        items.append(b)
-                for x in items:                         # face boxes, to crop around the people
-                    if not x.get("_faces"):
-                        await self._faces_of(x)
+                for _ in range(4):
+                    got = await self._choose(sid) or await self._oldest(sid)
+                    if got is None:
+                        return {"none": True, "every": every, "message": "No photos to show yet."}
+                    kind, a, mem = got
+                    items = [a]
+                    if _tall(a):
+                        b = await self._partner(sid, kind, a, mem)
+                        if b is not None:
+                            items.append(b)
+                    for x in items:                     # face boxes, to crop around the people
+                        if not x.get("_faces"):
+                            await self._faces_of(x)
+                    # a tall photo with no faces alone fills the screen with its top half (a favourite of a man
+                    # looking down showed only his hair, 12-08): only beside another, where nearly all of it shows
+                    if len(items) == 2 or not _tall(a) or self.all_faces(a):
+                        break
+                    self.shown[a["id"]] = time.time() - AGAIN_AFTER + 86400     # not alone again today
                 for x in items:
                     self.mark(sid, x)
             except ImmichError as e:
