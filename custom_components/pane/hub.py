@@ -28,7 +28,8 @@ NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 KIOSK = ("auto_brightness", "night_level", "day_level", "off_after", "wake_motion", "wake_noise", "motion_sens", "noise_sens", "full_off_after",
          "pin", "wake_word", "wake_sens", "voice_volume")
 # what a screen reports about its own health (sensors in HA)
-HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold", "charge_limit", "battery_reported", "battery_held")
+HEALTH = ("rssi", "ssid", "battery_temp", "storage_free", "mem_free", "booted", "hold", "charge_limit", "battery_reported", "battery_held",
+          "charge_cap")
 QUIET_AFTER = 180          # seconds without a word from a connected screen: something is wrong with it
 ALERT_AFTER = 600          # seconds a screen has been unreachable before HA raises a notification
 RESERVED_SERVICES = {"show_page", "popup", "run", "reload", "restore_app", "set_layout", "recipe_import", "recipe_open",
@@ -87,6 +88,7 @@ class Screen:
     hold: str | None = field(default=None, metadata={"live": True})
     # a charge cap (Fire tablets): battery/charging above are then the real ones; what Android said, and whether it's held
     charge_limit: int | None = field(default=None, metadata={"live": True})
+    charge_cap: str | None = field(default=None, metadata={"live": True})   # Fire tablets: on / off / unsupported
     battery_reported: int | None = field(default=None, metadata={"live": True})
     battery_held: bool | None = field(default=None, metadata={"live": True})             # a hold set at the tablet: "on" / "dark" until ...
     last_seen: float | None = field(default=None, metadata={"live": True})      # epoch seconds HA last heard from it
@@ -176,11 +178,16 @@ class Hub:
             s = Screen(id=sid)
             self.screens[sid] = s
         renamed = bool(info.get("name")) and info["name"] != s.name
+        upgraded = bool(info.get("version")) and str(info["version"]) != s.version
         for k in ("name", "type", "version"):
             if info.get(k) is not None:
                 setattr(s, k, str(info[k]))
         if renamed and not new:
             self._rename_device(s)
+        if upgraded and not new:            # the device page's firmware follows the app (it showed the first one, 12-09)
+            dev = self.device(s)
+            if dev is not None:
+                dr.async_get(self.hass).async_update_device(dev.id, sw_version=s.version)
         s.width, s.height = info.get("w"), info.get("h")
         s.connected = True
         s.last_seen = time.time()

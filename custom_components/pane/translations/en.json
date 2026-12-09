@@ -317,6 +317,14 @@
       },
       "last_seen": {
         "name": "Last heard from"
+      },
+      "charge_cap": {
+        "name": "Charge limit",
+        "state": {
+          "on": "On (stops at ~80%)",
+          "off": "Off (charges to 100%)",
+          "unsupported": "Not supported on this tablet yet"
+        }
       }
     },
     "select": {

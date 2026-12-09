@@ -131,6 +131,39 @@ class LastSeen(ScreenEntity, SensorEntity):
         return datetime.fromtimestamp(v // 60 * 60, timezone.utc) if v else None     # to the minute: not a change a minute
 
 
+class ChargeCap(ScreenEntity, SensorEntity):
+    """Fire tablets only: whether charging stops at about 80% (Fire OS's demo-mode charge voltage). A tablet that
+    isn't a Fire (a Lenovo) never has it: the entity removes itself once the tablet says what it is (12-09)."""
+
+    key = "charge_cap"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["on", "off", "unsupported"]
+    _attr_icon = "mdi:battery-charging-80"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.screen.charge_cap is not None
+
+    @property
+    def native_value(self) -> str | None:
+        return self.screen.charge_cap
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        s = self.screen
+        if s.charge_cap is None:
+            return None
+        return {"limit": f"{s.charge_limit}%" if s.charge_limit else None, "held_at_limit": s.battery_held}
+
+    def async_write_ha_state(self) -> None:
+        if self.screen.caps and "fire" not in self.screen.caps and self.registry_entry is not None:
+            from homeassistant.helpers import entity_registry as er
+            er.async_get(self.hass).async_remove(self.entity_id)     # not a Fire tablet: no charge limit to show
+            return
+        super().async_write_ha_state()
+
+
 def _make(hub, s):
     return [Battery(hub, s), Light(hub, s), Sound(hub, s), AppsOff(hub, s),
             Health(hub, s, "rssi", SIGNAL_STRENGTH_DECIBELS_MILLIWATT, device_class=SensorDeviceClass.SIGNAL_STRENGTH),
@@ -139,7 +172,7 @@ def _make(hub, s):
             Health(hub, s, "mem_free", UnitOfInformation.MEGABYTES, "mdi:memory", SensorDeviceClass.DATA_SIZE),
             Health(hub, s, "booted", None, "mdi:restart", SensorDeviceClass.TIMESTAMP, state_class=None),
             Health(hub, s, "ssid", None, "mdi:wifi", state_class=None, enabled=False),
-            LastSeen(hub, s)]
+            LastSeen(hub, s), ChargeCap(hub, s)]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
