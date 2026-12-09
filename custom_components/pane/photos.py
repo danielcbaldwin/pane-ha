@@ -1039,6 +1039,23 @@ async def setup(hass: HomeAssistant, hub: Any) -> Photos:
         unknown = [n for k in ("often", "sometimes", "never") for n in settings[k] if n not in known]
         return {**settings, "unknown_names": unknown}
 
+    async def photo_hide(call: ServiceCall) -> dict:
+        """Photos kept off the frame by id (they stay in Immich), e.g. ones found in a review (12-09: screens)."""
+        ids = [i for i in call.data["ids"] if UUID.match(i)]
+        if call.data.get("unhide"):
+            ph.hidden.difference_update(ids)
+        else:
+            ph.hidden.update(ids)
+            for sid in list(ph.pre):                # a picked-ahead answer with one of them: picked again
+                if any(it.get("id") in ids for it in ph.pre[sid][1].get("items") or []):
+                    ph.pre.pop(sid, None)
+        ph.save()
+        return {"hidden": len(ph.hidden)}
+
+    hass.services.async_register(DOMAIN, "photo_hide", photo_hide, vol.Schema({
+        vol.Required("ids"): vol.All(vol.Coerce(list), [str]), vol.Optional("unhide", default=False): bool}),
+        supports_response=SupportsResponse.OPTIONAL)
+
     names = vol.All(vol.Coerce(list), [str])
     hass.services.async_register(DOMAIN, "photo_settings", photo_settings, vol.Schema({
         vol.Optional("often"): names, vol.Optional("sometimes"): names, vol.Optional("never"): names,

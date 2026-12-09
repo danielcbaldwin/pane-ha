@@ -186,3 +186,12 @@ voice_link:
       selector:
         entity:
           domain: assist_satellite
+photo_hide:
+  fields:
+    ids:
+      required: true
+      selector:
+        object:
+    unhide:
+      selector:
+        boolean:

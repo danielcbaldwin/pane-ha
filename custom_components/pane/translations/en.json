@@ -264,6 +264,20 @@
           "description": "The voice device; empty: none."
         }
       }
+    },
+    "photo_hide": {
+      "name": "Hide photos from the frame",
+      "description": "Keeps photos off the photo frame by their Immich ids (they stay in Immich).",
+      "fields": {
+        "ids": {
+          "name": "Photo ids",
+          "description": "Immich asset ids."
+        },
+        "unhide": {
+          "name": "Unhide",
+          "description": "Show them on the frame again instead."
+        }
+      }
     }
   },
   "entity": {
