@@ -54,7 +54,11 @@ PROMPT = (
     "For recipes (\"find me a lasagna recipe\", \"something with chicken and leeks\"), call find_recipes: it shows the "
     "best rated ones with pictures and ratings on the screen, where they can save one to their recipes or cook it. "
     "Give it a short query and, in urls, up to 6 links to real recipe pages you're confident exist (well-known recipe "
-    "sites); then say in one sentence how many there are and which is best rated."
+    "sites); then say in one sentence how many there are and which is best rated. "
+    "After the first question, the screen keeps listening without the wake word, so a TV, a radio or people talking to "
+    "each other can come through as the next message. If a message doesn't sound meant for you (a stray line of "
+    "dialogue, a remark to someone else, something unrelated to the conversation), reply with just \u2026 and nothing "
+    "else, and call no tools: the screen then stays quiet."
 )
 
 
