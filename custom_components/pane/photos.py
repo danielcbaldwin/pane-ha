@@ -738,7 +738,7 @@ class Photos:
         """Its person would show low on the screen or at its edge however it's cropped (see badly_placed)."""
         slot = HALF if _tall(a) else SCREEN
         faces = self._faces(a)
-        return badly_placed(on_screen(a, self._focus(a, slot), slot, faces))
+        return badly_placed(on_screen(a, self._focus(a, slot), slot, faces), slot == HALF)
 
     @staticmethod
     def all_faces(a: dict) -> list[tuple[float, float, float, float]]:
@@ -868,21 +868,21 @@ def on_screen(a: dict, it: dict, slot: float, faces: list | None = None) -> list
     return out
 
 
-FACE_TOP, BIG_TOP, BIG = 0.5, 0.6, 0.35  # a face's top on screen no lower than this (a big one, over 35% of the
-FACE_EDGE, FACE_OFF = 0.1, 1.05          # height, may start lower); its centre not this close to a side; its bottom
-                                         # not past the screen's (cut off)
+FACE_TOP, HALF_TOP, BIG_TOP, BIG = 0.5, 0.6, 0.6, 0.35  # a face's top on screen no lower than this (one of a pair
+FACE_OFF = 1.05                 # of tall photos, or a face over 35% of the height: lower), nor running this far
+                                # past any side (cut off)
 
 
-def well_placed(f: tuple[float, float, float, float]) -> bool:
+def well_placed(f: tuple[float, float, float, float], half: bool = False) -> bool:
     x1, y1, x2, y2 = f
-    cx = (x1 + x2) / 2
-    return y1 < (BIG_TOP if y2 - y1 > BIG else FACE_TOP) and y2 <= FACE_OFF and FACE_EDGE <= cx <= 1 - FACE_EDGE
+    top = BIG_TOP if y2 - y1 > BIG else HALF_TOP if half else FACE_TOP
+    return y1 < top and y2 <= FACE_OFF and x1 >= 1 - FACE_OFF and x2 <= FACE_OFF
 
 
-def badly_placed(faces: list[tuple[float, float, float, float]]) -> bool:
-    """None of its people's faces, cropped as it will show, sits well (not low under the clock, not cut off, not at
-    a side): they're at the very edge of the photo, so no crop can bring them into view and it isn't shown."""
-    return bool(faces) and not any(well_placed(f) for f in faces)
+def badly_placed(faces: list[tuple[float, float, float, float]], half: bool = False) -> bool:
+    """None of its people's faces, cropped as it will show, sits well (not low under the clock, not cut off): they're
+    at the very edge of the photo, so no crop can bring them into view and it isn't shown."""
+    return bool(faces) and not any(well_placed(f, half) for f in faces)
 
 
 # ---------------------------------------------------------------------- the pictures
