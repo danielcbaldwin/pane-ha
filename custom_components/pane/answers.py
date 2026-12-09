@@ -63,33 +63,122 @@ def _clean(s: Any, n: int = 300) -> str:
     return s.lstrip("=")[:n]
 
 
-def blocks(text: str) -> list[dict[str, str]]:
-    """Light markdown -> [{k: h|p|li|num, t, n?}]."""
-    out: list[dict[str, str]] = []
+ICON = re.compile(r"^(mdi:[a-z0-9-]{2,40})\s+")
+NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+
+def _cells(line: str) -> list[str]:
+    return [_clean(c, 60) for c in line.strip().strip("|").split("|")]
+
+
+def _num(s: str) -> float | None:
+    m = NUM.search(s or "")
+    try:
+        return float(m.group(0).replace(",", "")) if m else None
+    except ValueError:
+        return None
+
+
+def blocks(text: str) -> list[dict[str, Any]]:
+    """Markdown -> blocks the screen draws: {k: h|p|li|num|quote|table|bars|stats|img, ...}.
+    - # heading, - bullet (- mdi:leaf text: with an icon), 1. step, > quote, plain paragraphs (**bold** shown plain)
+    - | a | b | tables (the first row is the heading; at most 8 rows of 5)
+    - ```bars (one "label: number" per line, optional "unit: km"): a bar chart, the bars to scale
+    - ```stats (one "mdi:icon | value | label" per line, up to 4): big numbers in tiles
+    - ![caption](https://...): a picture in the text (fetched by HA, see Answers.show)"""
+    out: list[dict[str, Any]] = []
     para: list[str] = []
+    table: list[list[str]] = []
+    fence: tuple[str, list[str]] | None = None
 
     def flush() -> None:
         if para:
             out.append({"k": "p", "t": _clean(" ".join(para), 600)})
             para.clear()
+        if table:
+            head, rows = table[0], [r for r in table[1:] if not all(re.fullmatch(r":?-{2,}:?", c) for c in r)]
+            n = min(5, len(head))
+            out.append({"k": "table", "head": head[:n], "rows": [(r + [""] * n)[:n] for r in rows[:8]], "n": n})
+            table.clear()
+
+    def fenced(kind: str, lines: list[str]) -> None:
+        if kind == "bars":
+            unit, items = "", []
+            for ln in lines:
+                if ":" not in ln:
+                    continue
+                k, v = (x.strip() for x in ln.split(":", 1))
+                if k.lower() == "unit":
+                    unit = _clean(v, 12)
+                elif (x := _num(v)) is not None:
+                    items.append({"l": _clean(k, 40), "v": x, "t": _clean(v, 20)})
+            items = items[:10]
+            top = max((abs(x["v"]) for x in items), default=0) or 1
+            for x in items:
+                x["pct"] = round(abs(x["v"]) / top, 3)
+                if unit and unit not in x["t"]:
+                    x["t"] = f"{x['t']} {unit}"
+            if items:
+                out.append({"k": "bars", "items": items})
+        elif kind == "stats":
+            items = []
+            for ln in lines:
+                c = [x.strip() for x in ln.split("|")]
+                if len(c) >= 2:
+                    ic = c[0] if re.fullmatch(r"mdi:[a-z0-9-]{2,40}", c[0]) else ""
+                    rest = c[1:] if ic else c
+                    items.append({"i": ic, "v": _clean(rest[0], 16), "l": _clean(rest[1] if len(rest) > 1 else "", 40)})
+            if items:
+                out.append({"k": "stats", "items": items[:4]})
+        else:                                           # any other fence: its lines as a paragraph
+            out.append({"k": "p", "t": _clean(" ".join(lines), 600)})
+
     for raw in str(text or "")[:MAX_TEXT].splitlines():
+        if fence is not None:
+            if raw.strip().startswith("```"):
+                fenced(*fence)
+                fence = None
+            else:
+                fence[1].append(re.sub(r"\*\*|__|`", "", raw).strip())
+            continue
+        if raw.strip().startswith("```"):
+            flush()
+            fence = (raw.strip()[3:].strip().lower(), [])
+            continue
         line = re.sub(r"\*\*|__|`", "", raw).strip()
+        if line.startswith("|") and line.count("|") >= 2:
+            if para:
+                flush()
+            table.append(_cells(line))
+            continue
+        if table:
+            flush()
         if not line:
             flush()
             continue
-        if m := re.match(r"#{1,6}\s+(.*)", line):
+        if m := re.fullmatch(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", line):
+            flush()
+            out.append({"k": "img", "url": m.group(2), "t": _clean(m.group(1), 120)})
+        elif m := re.match(r"#{1,6}\s+(.*)", line):
             flush()
             out.append({"k": "h", "t": _clean(m.group(1), 120)})
         elif m := re.match(r"[-*•]\s+(.*)", line):
             flush()
-            out.append({"k": "li", "t": _clean(m.group(1), 300)})
+            t = m.group(1)
+            ic = ICON.match(t)
+            out.append({"k": "li", "t": _clean(ICON.sub("", t), 300), "i": ic.group(1) if ic else ""})
         elif m := re.match(r"(\d{1,2})[.)]\s+(.*)", line):
             flush()
             out.append({"k": "num", "n": m.group(1), "t": _clean(m.group(2), 300)})
+        elif m := re.match(r">\s*(.*)", line):
+            flush()
+            out.append({"k": "quote", "t": _clean(m.group(1), 300)})
         else:
             para.append(line)
+    if fence is not None:
+        fenced(*fence)
     flush()
-    return [b for b in out if b["t"]][:24]
+    return [b for b in out if b.get("t") or b["k"] in ("table", "bars", "stats", "img")][:24]
 
 
 class Answers:
@@ -191,8 +280,15 @@ class Answers:
         # there are enough of them, the sharpest first
         sharp = [x for x in imgs if min(x["w"], x["h"]) >= SHARP_MIN]
         imgs = (sharp or sorted(imgs, key=lambda x: -x["w"] * x["h"])[:1])[:3]
+        bl = blocks(args.get("text", ""))
+        for b in [b for b in bl if b["k"] == "img"][:3]:              # pictures in the text: fetched here too
+            got = await self.image(b.pop("url"))
+            if got:
+                b.update(got)
+        bl = [b for b in bl if b["k"] != "img" or b.get("src")]
+        rich = any(b["k"] in ("table", "bars", "stats", "img") for b in bl)
         page = args.get("page_url") if isinstance(args.get("page_url"), str) and urlparse(args["page_url"]).scheme in ("http", "https") else None
-        card = {"title": _clean(args.get("title"), 120), "blocks": blocks(args.get("text", "")), "images": imgs,
+        card = {"title": _clean(args.get("title"), 120), "blocks": bl, "rich": rich, "images": imgs,
                 "page": page, "site": (urlparse(page).hostname or "").removeprefix("www.") if page else "", "at": int(time.time())}
         # the newest thing asked for in front: an answer over a recipe list from earlier replaces it
         self.hub.command({"cmd": "run", "action": {"set": {"answer": card, "recipeFind": None, "recipeFindSel": None}}}, sid)
@@ -227,8 +323,13 @@ def _result(d: dict) -> Any:
 
 class ShowTool(llm.Tool):
     name = "show_on_screen"
-    description = ("Show a card on the screen the person is talking to: a title, light-markdown text, pictures "
-                   "(image_search words, or image_urls), and optionally page_url for a QR code to open on a phone.")
+    description = ("Show a card on the screen the person is talking to: a title, markdown text, pictures "
+                   "(image_search words, or image_urls), and optionally page_url for a QR code to open on a phone. "
+                   "The text can have # headings, - bullets (start one with an icon: '- mdi:leaf Grows fast'), "
+                   "1. steps, > quotes, | tables | with a heading row | (8 rows, 5 columns at most), "
+                   "![caption](https://picture-url) pictures, a bar chart as a ```bars block of 'label: number' lines "
+                   "(plus 'unit: km'), and big numbers as a ```stats block of 'mdi:icon | value | label' lines "
+                   "(up to 4). Use them when they make the answer clearer to a glance across the kitchen.")
     parameters = vol.Schema({
         vol.Required("title"): str,
         vol.Optional("text"): str,

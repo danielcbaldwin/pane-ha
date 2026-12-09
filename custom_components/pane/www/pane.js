@@ -46,11 +46,6 @@ if (typeof Array.prototype.fill === 'undefined') {
     Object.defineProperty(TypedArray.prototype, 'fill', {value: Array.prototype.fill});
   }
 });
-if (typeof Math.log10 === 'undefined') {
-  Math.log10 = function (x) {
-    return Math.log(x) * Math.LOG10E;
-  };
-}
 if (typeof Math.clz32 === 'undefined') {
   Math.clz32 = function (log, LN2) {
     return function (x) {
@@ -62,11 +57,10 @@ if (typeof Math.clz32 === 'undefined') {
     };
   }(Math.log, Math.LN2);
 }
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
-  }});
+if (typeof Math.log10 === 'undefined') {
+  Math.log10 = function (x) {
+    return Math.log(x) * Math.LOG10E;
+  };
 }
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
@@ -77,6 +71,12 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
+  }});
+}
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -17422,7 +17422,7 @@ if (typeof String.prototype.endsWith === 'undefined') {
             rowMax = 0.0;
           }
           var w = innerW * sum_0(cols.r1(col, col + span | 0)) / sum_0(cols) - (span < cols.j() ? gap * (cols.j() - span | 0) / cols.j() : 0.0);
-          $this.dw(c, w, rowH == null ? innerH : rowH, st);
+          $this.dw(c, w, rowH == null ? n.tv('scroll', false) ? 1000000.0 : innerH : rowH, st);
           // Inline function 'kotlin.comparisons.maxOf' call
           var a = rowMax;
           var b = c.rn_1;
@@ -17442,6 +17442,34 @@ if (typeof String.prototype.endsWith === 'undefined') {
         ch = total + gap * coerceAtLeast(rows - 1 | 0, 0);
         if (colW < 0)
           cw = 0.0;
+        if (n.tv('scroll', false)) {
+          // Inline function 'kotlin.collections.set' call
+          var this_1 = Scrolls_getInstance().ew_1;
+          var value = ch;
+          this_1.t4(n, value);
+          // Inline function 'kotlin.takeIf' call
+          var this_2 = n.gn_1.mh('maxH', NaN);
+          // Inline function 'kotlin.contracts.contract' call
+          var tmp_5;
+          // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
+          if (!isNaN_0(this_2)) {
+            tmp_5 = this_2;
+          } else {
+            tmp_5 = null;
+          }
+          var tmp7_safe_receiver = tmp_5;
+          if (tmp7_safe_receiver == null)
+            null;
+          else {
+            // Inline function 'kotlin.let' call
+            // Inline function 'kotlin.contracts.contract' call
+            // Inline function 'kotlin.comparisons.minOf' call
+            var a_0 = ch;
+            var b_0 = Style_getInstance().zs(tmp7_safe_receiver) - p[0] - p[2];
+            ch = Math.min(a_0, b_0);
+          }
+        }
+
         break;
       case 'stack':
         var _iterator__ex2g4s_0 = n.hn_1.g();
@@ -17449,13 +17477,13 @@ if (typeof String.prototype.endsWith === 'undefined') {
           var c_0 = _iterator__ex2g4s_0.i();
           $this.dw(c_0, innerW, innerH, st);
           // Inline function 'kotlin.comparisons.maxOf' call
-          var a_0 = cw;
-          var b_0 = c_0.qn_1;
-          cw = Math.max(a_0, b_0);
+          var a_1 = cw;
+          var b_1 = c_0.qn_1;
+          cw = Math.max(a_1, b_1);
           // Inline function 'kotlin.comparisons.maxOf' call
-          var a_1 = ch;
-          var b_1 = c_0.rn_1;
-          ch = Math.max(a_1, b_1);
+          var a_2 = ch;
+          var b_2 = c_0.rn_1;
+          ch = Math.max(a_2, b_2);
         }
 
         break;
@@ -17470,9 +17498,9 @@ if (typeof String.prototype.endsWith === 'undefined') {
           }
           // Inline function 'kotlin.collections.filter' call
           // Inline function 'kotlin.collections.filterTo' call
-          var this_1 = n.hn_1;
+          var this_3 = n.hn_1;
           var destination = ArrayList_init_$Create$();
-          var tmp0_iterator = this_1.g();
+          var tmp0_iterator = this_3.g();
           while (tmp0_iterator.h()) {
             var element = tmp0_iterator.i();
             // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
@@ -17501,19 +17529,19 @@ if (typeof String.prototype.endsWith === 'undefined') {
               }
             }
             // Inline function 'kotlin.comparisons.maxOf' call
-            var a_2 = cw;
+            var a_3 = cw;
             // Inline function 'kotlin.collections.sumOf' call
             var sum = 0;
             var tmp0_iterator_1 = l_0.g();
             while (tmp0_iterator_1.h()) {
               var element_0 = tmp0_iterator_1.i();
-              var tmp_5 = sum;
+              var tmp_6 = sum;
               // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
-              sum = tmp_5 + element_0.qn_1;
+              sum = tmp_6 + element_0.qn_1;
             }
-            var b_2 = sum + gap_0 * (l_0.j() - 1 | 0);
-            cw = Math.max(a_2, b_2);
-            var tmp_6 = ch;
+            var b_3 = sum + gap_0 * (l_0.j() - 1 | 0);
+            cw = Math.max(a_3, b_3);
+            var tmp_7 = ch;
             // Inline function 'kotlin.collections.maxOf' call
             var iterator = l_0.g();
             if (!iterator.h())
@@ -17524,37 +17552,37 @@ if (typeof String.prototype.endsWith === 'undefined') {
               // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
               var v = iterator.i().rn_1;
               // Inline function 'kotlin.comparisons.maxOf' call
-              var a_3 = maxValue;
-              maxValue = Math.max(a_3, v);
+              var a_4 = maxValue;
+              maxValue = Math.max(a_4, v);
             }
-            ch = tmp_6 + maxValue;
+            ch = tmp_7 + maxValue;
           }
           ch = ch + rowGap * coerceAtLeast(lines_0.j() - 1 | 0, 0);
           if (n.tv('scroll', false)) {
             // Inline function 'kotlin.collections.set' call
-            var this_2 = Scrolls_getInstance().ew_1;
-            var value = ch;
-            this_2.t4(n, value);
+            var this_4 = Scrolls_getInstance().ew_1;
+            var value_0 = ch;
+            this_4.t4(n, value_0);
             // Inline function 'kotlin.takeIf' call
-            var this_3 = n.gn_1.mh('maxH', NaN);
+            var this_5 = n.gn_1.mh('maxH', NaN);
             // Inline function 'kotlin.contracts.contract' call
-            var tmp_7;
+            var tmp_8;
             // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
-            if (!isNaN_0(this_3)) {
-              tmp_7 = this_3;
+            if (!isNaN_0(this_5)) {
+              tmp_8 = this_5;
             } else {
-              tmp_7 = null;
+              tmp_8 = null;
             }
-            var tmp7_safe_receiver = tmp_7;
-            if (tmp7_safe_receiver == null)
+            var tmp8_safe_receiver = tmp_8;
+            if (tmp8_safe_receiver == null)
               null;
             else {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'kotlin.comparisons.minOf' call
-              var a_4 = ch;
-              var b_3 = Style_getInstance().zs(tmp7_safe_receiver) - p[0] - p[2];
-              ch = Math.min(a_4, b_3);
+              var a_5 = ch;
+              var b_4 = Style_getInstance().zs(tmp8_safe_receiver) - p[0] - p[2];
+              ch = Math.min(a_5, b_4);
             }
           }
         } else {
@@ -17569,9 +17597,9 @@ if (typeof String.prototype.endsWith === 'undefined') {
           if (row && innerW > 0) {
             // Inline function 'kotlin.collections.filter' call
             // Inline function 'kotlin.collections.filterTo' call
-            var this_4 = n.hn_1;
+            var this_6 = n.hn_1;
             var destination_0 = ArrayList_init_$Create$();
-            var tmp0_iterator_2 = this_4.g();
+            var tmp0_iterator_2 = this_6.g();
             while (tmp0_iterator_2.h()) {
               var element_1 = tmp0_iterator_2.i();
               // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
@@ -17609,15 +17637,15 @@ if (typeof String.prototype.endsWith === 'undefined') {
             if (row) {
               main = main + c_3.qn_1;
               // Inline function 'kotlin.comparisons.maxOf' call
-              var a_5 = cross;
-              var b_4 = c_3.rn_1;
-              cross = Math.max(a_5, b_4);
+              var a_6 = cross;
+              var b_5 = c_3.rn_1;
+              cross = Math.max(a_6, b_5);
             } else {
               main = main + c_3.rn_1;
               // Inline function 'kotlin.comparisons.maxOf' call
-              var a_6 = cross;
-              var b_5 = c_3.qn_1;
-              cross = Math.max(a_6, b_5);
+              var a_7 = cross;
+              var b_6 = c_3.qn_1;
+              cross = Math.max(a_7, b_6);
             }
           }
           main = main + gap_1 * coerceAtLeast(count - 1 | 0, 0);
@@ -17630,29 +17658,29 @@ if (typeof String.prototype.endsWith === 'undefined') {
           }
           if (scroll) {
             // Inline function 'kotlin.collections.set' call
-            var this_5 = Scrolls_getInstance().ew_1;
-            var value_0 = ch;
-            this_5.t4(n, value_0);
+            var this_7 = Scrolls_getInstance().ew_1;
+            var value_1 = ch;
+            this_7.t4(n, value_1);
             // Inline function 'kotlin.takeIf' call
-            var this_6 = n.gn_1.mh('maxH', NaN);
+            var this_8 = n.gn_1.mh('maxH', NaN);
             // Inline function 'kotlin.contracts.contract' call
-            var tmp_8;
+            var tmp_9;
             // Inline function 'io.baldwin.pane.ml.LayoutEngine.measureNode.<anonymous>' call
-            if (!isNaN_0(this_6)) {
-              tmp_8 = this_6;
+            if (!isNaN_0(this_8)) {
+              tmp_9 = this_8;
             } else {
-              tmp_8 = null;
+              tmp_9 = null;
             }
-            var tmp8_safe_receiver = tmp_8;
-            if (tmp8_safe_receiver == null)
+            var tmp9_safe_receiver = tmp_9;
+            if (tmp9_safe_receiver == null)
               null;
             else {
               // Inline function 'kotlin.let' call
               // Inline function 'kotlin.contracts.contract' call
               // Inline function 'kotlin.comparisons.minOf' call
-              var a_7 = ch;
-              var b_6 = Style_getInstance().zs(tmp8_safe_receiver) - p[0] - p[2];
-              ch = Math.min(a_7, b_6);
+              var a_8 = ch;
+              var b_7 = Style_getInstance().zs(tmp9_safe_receiver) - p[0] - p[2];
+              ch = Math.min(a_8, b_7);
             }
           }
         }
@@ -17663,23 +17691,23 @@ if (typeof String.prototype.endsWith === 'undefined') {
       var asp = n.at('aspect', 0.0);
       if (asp > 0) {
         // Inline function 'kotlin.comparisons.maxOf' call
-        var a_8 = cw;
-        cw = Math.max(a_8, innerW);
+        var a_9 = cw;
+        cw = Math.max(a_9, innerW);
         ch = innerW / asp;
       }
     }
-    var tmp_9 = n;
-    var tmp_10;
+    var tmp_10 = n;
+    var tmp_11;
     if (fw == null) {
       // Inline function 'kotlin.comparisons.minOf' call
-      var a_9 = cw + p[1] + p[3];
-      tmp_10 = Math.min(a_9, maxW_0);
+      var a_10 = cw + p[1] + p[3];
+      tmp_11 = Math.min(a_10, maxW_0);
     } else {
-      tmp_10 = fw;
+      tmp_11 = fw;
     }
-    tmp_9.qn_1 = coerceAtLeast_2(tmp_10, Style_getInstance().zs(n.at('minW', 0.0)));
-    var tmp_11 = n;
-    tmp_11.rn_1 = coerceAtLeast_2(fh == null ? ch + p[0] + p[2] : fh, Style_getInstance().zs(n.at('minH', 0.0)));
+    tmp_10.qn_1 = coerceAtLeast_2(tmp_11, Style_getInstance().zs(n.at('minW', 0.0)));
+    var tmp_12 = n;
+    tmp_12.rn_1 = coerceAtLeast_2(fh == null ? ch + p[0] + p[2] : fh, Style_getInstance().zs(n.at('minH', 0.0)));
   }
   function maxW($this, n) {
     return n.oh('maxW') ? Style_getInstance().zs(n.at('maxW', 0.0)) : 3.4028235E38;
@@ -17877,11 +17905,22 @@ if (typeof String.prototype.endsWith === 'undefined') {
           cy = cy + (rh + gap);
         }
 
+        if (n.tv('scroll', false)) {
+          var off = Scrolls_getInstance().hw(n);
+          if (off > 0) {
+            var _iterator__ex2g4s_2 = n.hn_1.g();
+            while (_iterator__ex2g4s_2.h()) {
+              var k = _iterator__ex2g4s_2.i();
+              k.iw(LayoutEngine$arrangeNode$lambda(off));
+            }
+          }
+        }
+
         break;
       case 'stack':
-        var _iterator__ex2g4s_2 = n.hn_1.g();
-        $l$loop: while (_iterator__ex2g4s_2.h()) {
-          var c_1 = _iterator__ex2g4s_2.i();
+        var _iterator__ex2g4s_3 = n.hn_1.g();
+        $l$loop: while (_iterator__ex2g4s_3.h()) {
+          var c_1 = _iterator__ex2g4s_3.i();
           var L = c_1.ct('left');
           var T = c_1.ct('top');
           var R = c_1.ct('right');
@@ -17964,12 +18003,12 @@ if (typeof String.prototype.endsWith === 'undefined') {
           // Inline function 'kotlin.comparisons.maxOf' call
           var tmp$ret$18 = Math.max(ih, content);
           arrangeBox($this, n, ix, iy, iw, tmp$ret$18, st);
-          var off = Scrolls_getInstance().hw(n);
-          if (off > 0) {
-            var _iterator__ex2g4s_3 = n.hn_1.g();
-            while (_iterator__ex2g4s_3.h()) {
-              var k = _iterator__ex2g4s_3.i();
-              k.iw(LayoutEngine$arrangeNode$lambda(off));
+          var off_0 = Scrolls_getInstance().hw(n);
+          if (off_0 > 0) {
+            var _iterator__ex2g4s_4 = n.hn_1.g();
+            while (_iterator__ex2g4s_4.h()) {
+              var k_0 = _iterator__ex2g4s_4.i();
+              k_0.iw(LayoutEngine$arrangeNode$lambda_0(off_0));
             }
           }
         } else {
@@ -18279,6 +18318,12 @@ if (typeof String.prototype.endsWith === 'undefined') {
     return Style_getInstance().zs(Expr_getInstance().vp(v));
   }
   function LayoutEngine$arrangeNode$lambda($off) {
+    return function (it) {
+      it.nn_1 = it.nn_1 - $off;
+      return Unit_instance;
+    };
+  }
+  function LayoutEngine$arrangeNode$lambda_0($off) {
     return function (it) {
       it.nn_1 = it.nn_1 - $off;
       return Unit_instance;
