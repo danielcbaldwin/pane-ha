@@ -868,18 +868,21 @@ def on_screen(a: dict, it: dict, slot: float, faces: list | None = None) -> list
     return out
 
 
-FACE_LOW, FACE_EDGE = 0.6, 0.1  # the main face's centre on screen: no lower than this (the clock's band), nor this
-                                # close to a side (cut off)
+FACE_TOP, BIG_TOP, BIG = 0.5, 0.6, 0.35  # a face's top on screen no lower than this (a big one, over 35% of the
+FACE_EDGE, FACE_OFF = 0.1, 1.05          # height, may start lower); its centre not this close to a side; its bottom
+                                         # not past the screen's (cut off)
+
+
+def well_placed(f: tuple[float, float, float, float]) -> bool:
+    x1, y1, x2, y2 = f
+    cx = (x1 + x2) / 2
+    return y1 < (BIG_TOP if y2 - y1 > BIG else FACE_TOP) and y2 <= FACE_OFF and FACE_EDGE <= cx <= 1 - FACE_EDGE
 
 
 def badly_placed(faces: list[tuple[float, float, float, float]]) -> bool:
-    """The biggest face, cropped as it will show, sits low on the screen (under the clock) or at its edge: the
-    picture can't be cropped around its person (they're at the very edge of the photo), so it isn't shown."""
-    if not faces:
-        return False
-    x1, y1, x2, y2 = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1]))
-    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-    return cy > FACE_LOW or cx < FACE_EDGE or cx > 1 - FACE_EDGE
+    """None of its people's faces, cropped as it will show, sits well (not low under the clock, not cut off, not at
+    a side): they're at the very edge of the photo, so no crop can bring them into view and it isn't shown."""
+    return bool(faces) and not any(well_placed(f) for f in faces)
 
 
 # ---------------------------------------------------------------------- the pictures
