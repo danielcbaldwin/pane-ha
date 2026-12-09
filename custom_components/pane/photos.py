@@ -65,7 +65,8 @@ SCREEN, HALF = 1280 / 800, 637 / 800  # a photo's space on the frame: alone, or 
 FACE_MIN = 0.07
 QUERIES = ["smiling people looking at the camera", "a happy child smiling at the camera",
            "a close-up family photo, faces looking at the camera"]
-BEST_SHARE = 0.4                # of a ranked pool, the best this share is used
+BEST_SHARE = 0.4                # of a ranked pool, the best this share is used (first; then further down)
+DEEPEST = 9                     # a person's ranked photos are gone through 300 at a time, this many steps deeper
 MAX_ZOOM = 1.25                 # crop in no further (previews are 1440 px)
 # sharp enough: how crisp the main face is (the variance of a Laplacian over it, at a set size). Measured on this
 # frame's own photos: good portraits 470-830, the soft ones people noticed ~160; under this they're left out
@@ -258,6 +259,10 @@ class Photos:
         self.memories: list[dict] = []              # today's: [{"years", "assets": [...]}]
         self.memories_for = ""
         self.buffers: dict[str, list[dict]] = {}    # person id -> random photos of them not yet tried
+        # how deep into a person's ranked photos the frame has gone (each step: 300 more), and the ones already put
+        # in their buffer: the best 40% of the top 300 ran out in a day across the screens and repeats followed (12-09)
+        self.depth: dict[str, int] = {}
+        self.tried: dict[str, set[str]] = {}
         self.screens: dict[str, dict[str, Any]] = {}  # screen id -> {"since_memory", "memory"}
         self.lock = asyncio.Lock()
 
@@ -323,13 +328,13 @@ class Photos:
                 break
         return out
 
-    async def _ranked(self, body: dict, pages: int = 2) -> list[dict] | None:
-        """Immich's picture search (CLIP) for the photos most like a good people shot, best first; None if Immich
-        can't (no machine learning)."""
+    async def _ranked(self, body: dict, pages: int = 2, start: int = 1, q: str | None = None) -> list[dict] | None:
+        """Immich's picture search (CLIP) for the photos most like a good people shot, best first (pages [start]..
+        [start]+[pages]-1 of 100); None if Immich can't (no machine learning)."""
         out: list[dict] = []
-        q = random.choice(QUERIES)
+        q = q or random.choice(QUERIES)
         try:
-            for page in range(1, pages + 1):
+            for page in range(start, start + pages):
                 r = await self.api("POST", "/search/smart", {"query": q, "type": "IMAGE", "page": page, "size": 100,
                                                              "withExif": True, **body})
                 a = (r or {}).get("assets") or {}
@@ -367,6 +372,8 @@ class Photos:
                 self.recent = sorted((a for a in self.recent if a.get("id") in order), key=lambda a: order[a["id"]])
             self.dull.clear()
             self.buffers.clear()
+            self.depth.clear()
+            self.tried.clear()
             self.read_at = now
             _LOGGER.debug("pane photos: %d named people, %d favourites, %d recent", len(people), len(self.favs),
                           len(self.recent))
@@ -575,26 +582,37 @@ class Photos:
     async def _person_photo(self, pid: str, sid: str, tall: bool | None = None, near: float | None = None,
                             skip: str | None = None) -> dict | None:
         buf = self.buffers.setdefault(pid, [])
-        for _ in range(3):
-            if not buf:
-                ranked = await self._ranked({"personIds": [pid]}, 3)
-                if ranked:                          # their best people shots, in a random order
-                    best = self._best(ranked, 30)
-                    random.shuffle(best)
-                    buf.extend(best)
-                else:
-                    r = await self.api("POST", "/search/random", {"personIds": [pid], "type": "IMAGE", "size": 40,
-                                                                   "withExif": True, "withPeople": True})
-                    buf.extend(r or [])
-                if not buf:
+        tried = self.tried.setdefault(pid, set())
+        for _ in range(4):
+            # what's left fits [tall]/[skip] (else it waits for another pick): when nothing does, more from further down
+            if not any(a.get("id") != skip and (tall is None or _tall(a) == tall) for a in buf):
+                d = self.depth.get(pid, 0)
+                if d > DEEPEST:
                     return None
-            pick = [a for a in buf if a.get("id") != skip and self.ok(a, sid, "people") and (tall is None or _tall(a) == tall)]
+                # their best people shots first, then further down the ranking, 300 at a time
+                # step 0: the best of the top 300; 1: the rest of them; 2 on: the next 300 each time
+                ranked = await self._ranked({"personIds": [pid]}, 3, start=1 if d <= 1 else 3 * (d - 1) + 1, q=QUERIES[0])
+                if ranked is not None:
+                    cand = self._best(ranked, 30) if d == 0 else ranked
+                    if not ranked:
+                        self.depth[pid] = DEEPEST + 1           # nothing further down
+                else:                                           # no picture search: random ones
+                    cand = await self.api("POST", "/search/random", {"personIds": [pid], "type": "IMAGE", "size": 60,
+                                                                      "withExif": True, "withPeople": True}) or []
+                cand = [a for a in cand if a.get("id") not in tried]
+                random.shuffle(cand)
+                buf.extend(cand)
+                tried.update(a.get("id") for a in cand)
+                self.depth[pid] = self.depth.get(pid, 0) + 1
+                if not cand:
+                    continue
+            buf[:] = [a for a in buf if self.ok(a, sid, "people")]          # shown lately, or like one: gone for good
+            pick = [a for a in buf if a.get("id") != skip and (tall is None or _tall(a) == tall)]
             if near is not None and pick:
                 pick.sort(key=lambda a: abs(_taken(a) - near))
             if pick:
                 buf.remove(pick[0])
                 return pick[0]
-            buf.clear()
         return None
 
     def _kind(self, sid: str, used_up: set[str]) -> str:
