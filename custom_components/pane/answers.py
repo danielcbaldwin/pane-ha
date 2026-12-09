@@ -37,6 +37,8 @@ _LOGGER = logging.getLogger(__name__)
 API_ID = "pane_screens"
 UA = "PaneHomeScreens/1.0 (Home Assistant integration; wall-tablet answers)"
 MAX_IMAGES = 4
+SHARP, SHARP_MIN = 800, 600       # Commons pictures at least this wide; a shown one at least this on its short side
+                                  # (any can be tapped up to full screen), unless there are none that sharp
 MAX_BYTES = 6_000_000
 KEEP = 3600                        # seconds an answer's pictures stay
 MAX_TEXT = 1800
@@ -143,7 +145,7 @@ class Answers:
             # for a fox found a field (12-08)
             if "geograph" in (p.get("title") or "").lower():
                 continue
-            if ii.get("mime") in ("image/jpeg", "image/png", "image/webp") and (ii.get("width") or 0) >= 400:
+            if ii.get("mime") in ("image/jpeg", "image/png", "image/webp") and (ii.get("width") or 0) >= SHARP:
                 out.append(ii.get("thumburl") or ii.get("url"))
             if len(out) >= n:
                 break
@@ -179,11 +181,16 @@ class Answers:
         if not urls and args.get("image_search"):
             urls = await self.search_images(_clean(args["image_search"], 80), MAX_IMAGES)
         imgs = []
-        for u in urls:
+        for u in urls + (await self.search_images(_clean(args["image_search"], 80), MAX_IMAGES)
+                         if args.get("image_search") and args.get("image_urls") else []):
             if (i := await self.image(u)) is not None:
                 imgs.append(i)
-            if len(imgs) >= 3:
+            if sum(min(x["w"], x["h"]) >= SHARP_MIN for x in imgs) >= 3:
                 break
+        # any picture can be tapped up to full screen: small ones look blurred there, so only sharp ones when
+        # there are enough of them, the sharpest first
+        sharp = [x for x in imgs if min(x["w"], x["h"]) >= SHARP_MIN]
+        imgs = (sharp or sorted(imgs, key=lambda x: -x["w"] * x["h"])[:1])[:3]
         page = args.get("page_url") if isinstance(args.get("page_url"), str) and urlparse(args["page_url"]).scheme in ("http", "https") else None
         card = {"title": _clean(args.get("title"), 120), "blocks": blocks(args.get("text", "")), "images": imgs,
                 "page": page, "site": (urlparse(page).hostname or "").removeprefix("www.") if page else "", "at": int(time.time())}
