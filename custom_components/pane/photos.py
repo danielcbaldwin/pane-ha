@@ -245,6 +245,7 @@ class Photos:
         self.dups: dict[str, float] = {}            # Immich duplicate group -> when one of it was last shown
         self.moments: dict[str, float] = {}         # a burst's 90 s slot (taken time) -> when one of it was last shown
         self.hidden: set[str] = set()
+        self.lonely: dict[str, float] = {}         # tall photos with no faces skipped for want of a partner -> when
         self.previews: dict[str, bytes] = {}       # asset id -> its preview, fetched for the sharpness look
         self.dull: set[str] = set()                 # looked at closely and not for the frame (faces too small...)
         self.issued: dict[str, float] = {}          # asset ids screens may fetch -> when handed out
@@ -662,6 +663,8 @@ class Photos:
         pool = []
         for kind, xs in (("favorite", self.favs), ("recent", self.recent)):
             for a in xs:
+                if time.time() - self.lonely.get(a.get("id"), 0) < 86400:
+                    continue
                 if a.get("id") not in seen and self.ok(a, sid, kind, again=False):
                     seen.add(a.get("id")); pool.append((self.shown.get(a.get("id"), 0), kind, a))
         pool.sort(key=lambda x: x[0])
@@ -817,6 +820,7 @@ class Photos:
                     if len(items) == 2 or not _tall(a) or self.all_faces(a):
                         break
                     self.shown[a["id"]] = time.time() - AGAIN_AFTER + 86400     # not alone again today
+                    self.lonely[a["id"]] = time.time()                           # (nor as the fallback's pick)
                 for x in items:
                     self.mark(sid, x)
             except ImmichError as e:
