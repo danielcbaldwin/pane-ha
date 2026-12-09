@@ -52,8 +52,10 @@ DEFAULTS: dict[str, Any] = {"often": [], "sometimes": [], "never": [], "others":
                             "night": []}
 WEIGHTS = {"often": 3, "sometimes": 2, "others": 1}
 AGAIN_AFTER = 30 * 86400        # a photo isn't shown again for this long
-MEMORY_AGAIN = 20 * 3600        # memories come round once a day
-BURST = 90                      # seconds: photos taken this close together are one moment
+MEMORY_AGAIN = AGAIN_AFTER      # a memory's photo isn't back the next day either (they repeated daily, 12-09)
+BURST = 90                      # seconds: the buckets moments are kept in
+SIMILAR = 15 * 60               # photos taken this close together are one moment: one of them shows, then none of
+                                # the rest for AGAIN_AFTER (was 90 s: near-identical shots minutes apart repeated, 12-09)
 RECENT_DAYS = 60
 MEMORY_EVERY = 8                # a run of memories after this many other photos...
 MEMORY_LOOK = 12                # memory photos whose details are fetched per pick (they come without people)
@@ -129,7 +131,7 @@ def _same_moment(a: dict, b: dict) -> bool:
     if na and na == nb:
         return True
     ta, tb = _taken(a), _taken(b)
-    return bool(ta and tb and abs(ta - tb) < BURST)
+    return bool(ta and tb and abs(ta - tb) < SIMILAR)
 
 
 def sharpness(data: bytes, box: tuple[float, float, float, float]) -> float | None:
@@ -409,7 +411,10 @@ class Photos:
         want = {i for ids in self._tiers().values() for i in ids}
         return any(p.get("id") in want for p in a.get("people") or [])
 
-    def ok(self, a: dict, sid: str, kind: str, again: bool = True) -> bool:
+    def ok(self, a: dict, sid: str, kind: str, again: bool = True, similar: bool | None = None) -> bool:
+        """[again]: not shown lately (AGAIN_AFTER); [similar] (default: as again): no duplicate of, or photo from the
+        same moment as, one shown lately."""
+        similar = again if similar is None else similar
         if a.get("type", "IMAGE") != "IMAGE" or a.get("isTrashed") or a.get("isOffline") or a.get("isArchived"):
             return False
         if a.get("visibility") not in (None, "timeline"):
@@ -423,7 +428,16 @@ class Photos:
         never = self._ids(self.settings["never"])
         if any(p.get("id") in never for p in a.get("people") or []):
             return False
-        if kind == "favorite":                      # the Nest leaves favourites alone
+        # no duplicate of, or photo from the same moment as, one shown lately: favourites too (12-09)
+        dup = a.get("duplicateId")
+        if similar and dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
+            return False
+        t = _taken(a)
+        if t and similar:                           # one photo of a moment (SIMILAR either side)
+            b = int(t // BURST); r = SIMILAR // BURST + 1
+            if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in range(-r, r + 1)):
+                return False
+        if kind == "favorite":                      # the Nest leaves favourites' quality alone
             return True
         ex = a.get("exifInfo") or {}
         name = a.get("originalFileName") or ""
@@ -434,17 +448,9 @@ class Photos:
         w, h = _dims(a)
         if w and h and min(w, h) < MIN_SIDE:
             return False
-        dup = a.get("duplicateId")
-        if again and dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
-            return False
-        t = _taken(a)
-        if t and again:                             # one photo of a burst (moments next to each other count too)
-            b = int(t // BURST)
-            if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in (-1, 0, 1)):
-                return False
         return True
 
-    async def _accept(self, a: dict, sid: str, kind: str, again: bool = True) -> bool:
+    async def _accept(self, a: dict, sid: str, kind: str, again: bool = True, similar: bool | None = None) -> bool:
         """The close look before showing a photo: its people's faces (fetched if the search left them out) and the
         rules again with them. Favourites are as the family chose them."""
         if not a.get("_faces"):
@@ -452,11 +458,11 @@ class Photos:
         if kind == "favorite":
             # favourites skip the quality checks (the family chose them), but the frame is for people: one with
             # nobody in it (a grave with flowers, a view) isn't shown, nor one whose faces the crop cuts off (12-09)
-            if self.all_faces(a) and not self.cut_off(a):
+            if self.ok(a, sid, kind, again, similar) and self.all_faces(a) and not self.cut_off(a):
                 return True
             self.dull.add(a["id"])
             return False
-        if self.ok(a, sid, kind, again) and self._big_face(a) and not self.cut_off(a) and await self._sharp(a):
+        if self.ok(a, sid, kind, again, similar) and self._big_face(a) and not self.cut_off(a) and await self._sharp(a):
             return True
         self.dull.add(a["id"])
         return False
@@ -664,20 +670,28 @@ class Photos:
         return None
 
     async def _oldest(self, sid: str) -> tuple[str, dict, dict | None] | None:
-        """When everything fresh is used up (a busy day across several screens): rather than an empty frame, the
-        photo that was shown longest ago, with every other rule still applied."""
+        """When everything fresh is used up (a busy day across several screens): rather than an empty frame, a photo
+        shown before. First one shown longest ago that's still no duplicate of, or from the same moment as, anything
+        shown lately; only if there's none of those, the one shown longest ago at all (12-09: repeats only when
+        there's nothing else)."""
         seen: set[str] = set()
         pool = []
-        for kind, xs in (("favorite", self.favs), ("recent", self.recent)):
+        pools = [("favorite", self.favs), ("recent", self.recent), *[("people", b) for b in self.buffers.values()],
+                 *[("memory", m["assets"]) for m in self.memories]]
+        for kind, xs in pools:
             for a in xs:
-                if time.time() - self.lonely.get(a.get("id"), 0) < 86400:
+                aid = a.get("id")
+                if aid in seen or time.time() - self.lonely.get(aid, 0) < 86400:
                     continue
-                if a.get("id") not in seen and self.ok(a, sid, kind, again=False):
-                    seen.add(a.get("id")); pool.append((self.shown.get(a.get("id"), 0), kind, a))
+                if self.ok(a, sid, kind, again=False):
+                    seen.add(aid); pool.append((self.shown.get(aid, 0), kind, a))
         pool.sort(key=lambda x: x[0])
-        for _, kind, a in pool[:8]:
-            if await self._accept(a, sid, kind, again=False):
-                return kind, a, None
+        for similar in (True, False):
+            for _, kind, a in [x for x in pool if not similar or self.ok(x[2], sid, x[1], again=False, similar=True)][:8]:
+                if await self._accept(a, sid, kind, again=False, similar=similar):
+                    _LOGGER.info("pane photos: nothing fresh; showing one again (shown %.1f days ago%s)",
+                                 (time.time() - self.shown.get(a["id"], 0)) / 86400, "" if similar else ", even like a recent one")
+                    return kind, a, None
         return None
 
     async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
