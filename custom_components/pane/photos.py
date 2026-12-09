@@ -7,7 +7,7 @@ and screens get each picture through /api/pane/photo/<id> (an HA login, and only
 What it shows (the Nest's sources):
 - people ("live albums"): photos with the people named in the settings, `often` ones most, then `sometimes`, then any
   other named person (`others`)
-- favourites: always eligible and never filtered (as on the Nest)
+- favourites: no quality filtering (as on the Nest), but they need a person in them, faces not cut off (12-09)
 - recent highlights: the last couple of months' photos that have someone from the lists in them
 - memories: Immich's "on this day" photos from earlier years, a few in a row now and then ("5 years ago today"),
   only ones with people from the lists (the household first); a day of museums and views alone isn't shown
@@ -415,7 +415,7 @@ class Photos:
         if a.get("visibility") not in (None, "timeline"):
             return False
         aid = a.get("id", "")
-        if not aid or aid in self.hidden or (aid in self.dull and kind != "favorite"):
+        if not aid or aid in self.hidden or aid in self.dull:
             return False
         now = time.time()
         if again and now - self.shown.get(aid, 0) < (MEMORY_AGAIN if kind == "memory" else AGAIN_AFTER):
@@ -447,10 +447,15 @@ class Photos:
     async def _accept(self, a: dict, sid: str, kind: str, again: bool = True) -> bool:
         """The close look before showing a photo: its people's faces (fetched if the search left them out) and the
         rules again with them. Favourites are as the family chose them."""
-        if kind == "favorite":
-            return True
         if not a.get("_faces"):
             await self._faces_of(a)
+        if kind == "favorite":
+            # favourites skip the quality checks (the family chose them), but the frame is for people: one with
+            # nobody in it (a grave with flowers, a view) isn't shown, nor one whose faces the crop cuts off (12-09)
+            if self.all_faces(a) and not self.cut_off(a):
+                return True
+            self.dull.add(a["id"])
+            return False
         if self.ok(a, sid, kind, again) and self._big_face(a) and not self.cut_off(a) and await self._sharp(a):
             return True
         self.dull.add(a["id"])
@@ -631,10 +636,12 @@ class Photos:
                 continue
             st["since_memory"] += 1
             if kind == "favorite":
-                pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind) and not self.cut_off(a)]
-                if pick:
-                    return kind, pick[0], None
-                used_up.add(kind)
+                pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind)]
+                for a in pick[:8]:
+                    if await self._accept(a, sid, kind):
+                        return kind, a, None
+                if not pick:
+                    used_up.add(kind)
             elif kind == "recent":
                 pick = [a for a in random.sample(self.recent, min(60, len(self.recent))) if self.ok(a, sid, kind)]
                 for a in pick[:8]:
