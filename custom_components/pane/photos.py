@@ -450,7 +450,7 @@ class Photos:
             return True
         if not a.get("_faces"):
             await self._faces_of(a)
-        if self.ok(a, sid, kind, again) and self._big_face(a) and await self._sharp(a):
+        if self.ok(a, sid, kind, again) and self._big_face(a) and not self.cut_off(a) and await self._sharp(a):
             return True
         self.dull.add(a["id"])
         return False
@@ -630,7 +630,7 @@ class Photos:
                 continue
             st["since_memory"] += 1
             if kind == "favorite":
-                pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind)]
+                pick = [a for a in random.sample(self.favs, min(60, len(self.favs))) if self.ok(a, sid, kind) and not self.cut_off(a)]
                 if pick:
                     return kind, pick[0], None
                 used_up.add(kind)
@@ -734,6 +734,19 @@ class Photos:
         return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}", "w": w, "h": h, "fav": bool(a.get("isFavorite")),
                 **self._focus(a, slot)}
 
+    def cut_off(self, a: dict) -> bool:
+        """Its person would show low on the screen or at its edge however it's cropped (see badly_placed)."""
+        slot = HALF if _tall(a) else SCREEN
+        faces = self._faces(a)
+        return badly_placed(on_screen(a, self._focus(a, slot), slot, faces))
+
+    @staticmethod
+    def all_faces(a: dict) -> list[tuple[float, float, float, float]]:
+        return [(f["boundingBoxX1"] / f["imageWidth"], f["boundingBoxY1"] / f["imageHeight"],
+                 f["boundingBoxX2"] / f["imageWidth"], f["boundingBoxY2"] / f["imageHeight"])
+                for p in a.get("people") or [] for f in p.get("faces") or []
+                if (f.get("imageWidth") or 0) > 0 and (f.get("imageHeight") or 0) > 0]
+
     def _faces(self, a: dict) -> list[tuple[float, float, float, float]]:
         """The faces of the people wanted (else anyone's), as 0-1 boxes across the picture."""
         want = {i for ids in self._tiers().values() for i in ids}
@@ -835,6 +848,38 @@ class Photos:
         self.save()
         self.hub.command({"cmd": "photo", "every": int(self.settings.get("every") or 60), "next": True})
         return self.settings
+
+
+def on_screen(a: dict, it: dict, slot: float, faces: list | None = None) -> list[tuple[float, float, float, float]]:
+    """Where a photo's faces land in its space (0-1 boxes), cropped as the frame crops it (Render.kt's cover with
+    focus and zoom: the visible part is centred on the focus where it can be, never past the picture's edges)."""
+    w, h = _dims(a)
+    if not w or not h:
+        return []
+    ar = w / h
+    zoom = max(1.0, float(it.get("zoom") or 1))
+    ww, wh = ((slot / ar, 1.0) if ar > slot else (1.0, ar / slot))
+    ww, wh = ww / zoom, wh / zoom
+    x0 = min(max(float(it.get("fx", 0.5)) - ww / 2, 0.0), 1 - ww)
+    y0 = min(max(float(it.get("fy", 0.5)) - wh / 2, 0.0), 1 - wh)
+    out = []
+    for x1, y1, x2, y2 in (Photos.all_faces(a) if faces is None else faces):
+        out.append(((x1 - x0) / ww, (y1 - y0) / wh, (x2 - x0) / ww, (y2 - y0) / wh))   # may run past the edges
+    return out
+
+
+FACE_LOW, FACE_EDGE = 0.6, 0.1  # the main face's centre on screen: no lower than this (the clock's band), nor this
+                                # close to a side (cut off)
+
+
+def badly_placed(faces: list[tuple[float, float, float, float]]) -> bool:
+    """The biggest face, cropped as it will show, sits low on the screen (under the clock) or at its edge: the
+    picture can't be cropped around its person (they're at the very edge of the photo), so it isn't shown."""
+    if not faces:
+        return False
+    x1, y1, x2, y2 = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1]))
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    return cy > FACE_LOW or cx < FACE_EDGE or cx > 1 - FACE_EDGE
 
 
 # ---------------------------------------------------------------------- the pictures
