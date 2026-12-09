@@ -225,4 +225,4 @@ class RecipeSearch:
 
     async def show(self, sid: str, query: str, items: list[dict[str, Any]]) -> None:
         self.answers.hub.command({"cmd": "run", "action": {"set": {"recipeFind": {
-            "query": query.lstrip("=")[:80], "items": items, "at": int(time.time())}, "recipeFindSel": None}}}, sid)
+            "query": query.lstrip("=")[:80], "items": items, "at": int(time.time())}, "recipeFindSel": None, "answer": None}}}, sid)    # the newest thing asked for in front

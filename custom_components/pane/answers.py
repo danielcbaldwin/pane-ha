@@ -194,7 +194,8 @@ class Answers:
         page = args.get("page_url") if isinstance(args.get("page_url"), str) and urlparse(args["page_url"]).scheme in ("http", "https") else None
         card = {"title": _clean(args.get("title"), 120), "blocks": blocks(args.get("text", "")), "images": imgs,
                 "page": page, "site": (urlparse(page).hostname or "").removeprefix("www.") if page else "", "at": int(time.time())}
-        self.hub.command({"cmd": "run", "action": {"set": {"answer": card}}}, sid)
+        # the newest thing asked for in front: an answer over a recipe list from earlier replaces it
+        self.hub.command({"cmd": "run", "action": {"set": {"answer": card, "recipeFind": None, "recipeFindSel": None}}}, sid)
         return {"shown": True, "pictures": len(imgs), "note": "it's on the screen now; speak just a short answer"}
 
     async def read_page(self, url: str) -> dict[str, Any]:

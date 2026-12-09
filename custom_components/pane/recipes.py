@@ -233,6 +233,8 @@ class Recipes:
         if scan is not None:
             cmd["scan"] = scan
         self.hub.command(cmd, sid)
+        if cmd.get("show"):                         # the recipe in front: an earlier answer or recipe list goes
+            self.hub.command({"cmd": "run", "action": {"set": {"answer": None, "recipeFind": None, "recipeFindSel": None}}}, sid)
         self.push_recent(sid)
 
     @callback
