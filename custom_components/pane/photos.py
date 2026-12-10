@@ -299,6 +299,7 @@ class Photos:
         # in their buffer: the best 40% of the top 300 ran out in a day across the screens and repeats followed (12-09)
         self.depth: dict[str, int] = {}
         self.tried: dict[str, set[str]] = {}
+        self.wrapped: set[str] = set()              # people gone all the way down once (since the last refresh)
         self.screens: dict[str, dict[str, Any]] = {}  # screen id -> {"since_memory", "memory"}
         self.lock = asyncio.Lock()
 
@@ -409,6 +410,7 @@ class Photos:
                 order = {a.get("id"): k for k, a in enumerate(self._best(ranked, 20))}
                 self.recent = sorted((a for a in self.recent if a.get("id") in order), key=lambda a: order[a["id"]])
             self.dull.clear()
+            self.wrapped.clear()
             self.buffers.clear()
             self.depth.clear()
             self.tried.clear()
@@ -637,7 +639,15 @@ class Photos:
             if not any(a.get("id") != skip and (tall is None or _tall(a) == tall) for a in buf):
                 d = self.depth.get(pid, 0)
                 if d > DEEPEST:
-                    return None
+                    # gone all the way down: from the top again (what's been shown or turned down stays out). A dead
+                    # end here left only favourites and recents, ~16 photos round and round (12-10, ten screens)
+                    if tried and pid not in self.wrapped:
+                        self.wrapped.add(pid)
+                        tried.clear()
+                        self.depth[pid] = d = 0
+                        _LOGGER.info("pane photos: through all of a person's photos: from the top again")
+                    else:
+                        return None
                 # their best people shots first, then further down the ranking, 300 at a time
                 # step 0: the best of the top 300; 1: the rest of them; 2 on: the next 300 each time
                 ranked = await self._ranked({"personIds": [pid]}, 3, start=1 if d <= 1 else 3 * (d - 1) + 1, q=QUERIES[0])
@@ -786,8 +796,16 @@ class Photos:
         mine = [p.get("id") for p in a.get("people") or [] if p.get("id") in want]
         others = [i for i in want if i not in mine]
         random.shuffle(others)
-        for pid in (mine + others)[:4]:
-            b = await self._person_photo(pid, sid, tall=True, near=t if pid in mine else None, skip=a.get("id"))
+        # someone else only from what's already fetched: a search for a tall one went 4 steps deeper into their photos
+        # each time and used people up within hours (12-10)
+        for pid in mine[:2]:
+            b = await self._person_photo(pid, sid, tall=True, near=t, skip=a.get("id"))
+            if b is not None and not _same_moment(a, b):
+                return b
+        for pid in others:
+            if not any(_tall(x) and x.get("id") != a.get("id") for x in self.buffers.get(pid) or []):
+                continue
+            b = await self._person_photo(pid, sid, tall=True, skip=a.get("id"))
             if b is not None and not _same_moment(a, b):
                 return b
         return None
