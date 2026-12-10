@@ -299,7 +299,8 @@ class Photos:
         # in their buffer: the best 40% of the top 300 ran out in a day across the screens and repeats followed (12-09)
         self.depth: dict[str, int] = {}
         self.tried: dict[str, set[str]] = {}
-        self.wrapped: set[str] = set()              # people gone all the way down once (since the last refresh)
+        self.wrapped: set[str] = set()
+        self.why: dict[str, int] = {}               # this pick's people turned down, by reason (logged when none)              # people gone all the way down once (since the last refresh)
         self.screens: dict[str, dict[str, Any]] = {}  # screen id -> {"since_memory", "memory"}
         self.lock = asyncio.Lock()
 
@@ -509,8 +510,11 @@ class Photos:
                 return True
             self.dull.add(a["id"])
             return False
-        if self.ok(a, sid, kind, again, similar) and self._big_face(a) and not self.cut_off(a) and await self._sharp(a):
+        r = ("ok" if not self.ok(a, sid, kind, again, similar) else "small face" if not self._big_face(a)
+             else "cut off" if self.cut_off(a) else "" if await self._sharp(a) else "not sharp/lit/collage")
+        if not r:
             return True
+        self.why[r] = self.why.get(r, 0) + 1
         self.dull.add(a["id"])
         return False
 
@@ -665,7 +669,10 @@ class Photos:
                 self.depth[pid] = self.depth.get(pid, 0) + 1
                 if not cand:
                     continue
+            n = len(buf)
             buf[:] = [a for a in buf if self.ok(a, sid, "people")]          # shown lately, or like one: gone for good
+            if n - len(buf):
+                self.why["shown lately or like one"] = self.why.get("shown lately or like one", 0) + n - len(buf)
             pick = [a for a in buf if a.get("id") != skip and (tall is None or _tall(a) == tall)]
             if near is not None and pick:
                 pick.sort(key=lambda a: abs(_taken(a) - near))
@@ -952,7 +959,12 @@ class Photos:
             try:
                 await self.refresh()
                 for _ in range(4):
-                    got = await self._choose(sid) or await self._oldest(sid)
+                    self.why = {}
+                    got = await self._choose(sid)
+                    if got is None or got[0] != "people":
+                        _LOGGER.info("pane photos: no people photo this time: %s; depth %s, buffers %s", self.why or "none tried",
+                                     {k[:4]: v for k, v in self.depth.items()}, {k[:4]: len(v) for k, v in self.buffers.items()})
+                    got = got or await self._oldest(sid)
                     if got is None:
                         return {"none": True, "every": every, "message": "No photos to show yet."}
                     kind, a, mem = got
