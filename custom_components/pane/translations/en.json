@@ -278,6 +278,16 @@
           "description": "Show them on the frame again instead."
         }
       }
+    },
+    "photo_turn": {
+      "name": "Turn sideways photos upright",
+      "description": "Shows photos that are stored sideways the right way up on the frame (Immich is not changed).",
+      "fields": {
+        "turns": {
+          "name": "Turns",
+          "description": "Immich asset id to degrees clockwise (90, 180, 270; 0 shows it as stored)."
+        }
+      }
     }
   },
   "entity": {

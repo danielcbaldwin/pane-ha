@@ -87,16 +87,45 @@ class ImmichError(Exception):
     """Immich isn't set up, or didn't answer."""
 
 
+# photos stored sideways with no rotation in their EXIF (an old camera held turned, 12-09), found by a local look
+# at their pixels: asset id -> degrees clockwise that stand it up. The frame shows them turned (pane.photo_turn).
+TURNS: dict[str, int] = {}
+
+
 def _dims(a: dict) -> tuple[int, int]:
-    """Width and height as shown (EXIF rotation applied), 0s when unknown."""
+    """Width and height as shown (EXIF rotation and any turn applied), 0s when unknown."""
     w, h = a.get("width") or 0, a.get("height") or 0
-    if w and h:
-        return int(w), int(h)
-    ex = a.get("exifInfo") or {}
-    w, h = ex.get("exifImageWidth") or 0, ex.get("exifImageHeight") or 0
-    if str(ex.get("orientation") or "") in ("5", "6", "7", "8"):
+    if not (w and h):
+        ex = a.get("exifInfo") or {}
+        w, h = ex.get("exifImageWidth") or 0, ex.get("exifImageHeight") or 0
+        if str(ex.get("orientation") or "") in ("5", "6", "7", "8"):
+            w, h = h, w
+    if TURNS.get(a.get("id", "")) in (90, 270):
         w, h = h, w
     return int(w), int(h)
+
+
+def turn_face(f: dict, deg: int) -> None:
+    """A face box (in its picture's pixels) as it lands when the picture is turned [deg] clockwise."""
+    W, H = f.get("imageWidth") or 0, f.get("imageHeight") or 0
+    x1, y1, x2, y2 = f["boundingBoxX1"], f["boundingBoxY1"], f["boundingBoxX2"], f["boundingBoxY2"]
+    if deg == 90:
+        f.update(boundingBoxX1=H - y2, boundingBoxX2=H - y1, boundingBoxY1=x1, boundingBoxY2=x2, imageWidth=H, imageHeight=W)
+    elif deg == 270:
+        f.update(boundingBoxX1=y1, boundingBoxX2=y2, boundingBoxY1=W - x2, boundingBoxY2=W - x1, imageWidth=H, imageHeight=W)
+    elif deg == 180:
+        f.update(boundingBoxX1=W - x2, boundingBoxX2=W - x1, boundingBoxY1=H - y2, boundingBoxY2=H - y1)
+
+
+def turned(data: bytes, deg: int) -> bytes:
+    """A JPEG turned [deg] clockwise."""
+    from io import BytesIO
+
+    from PIL import Image
+    with Image.open(BytesIO(data)) as im:
+        out = BytesIO()
+        im.convert("RGB").rotate(-deg, expand=True).save(out, "JPEG", quality=90)
+    return out.getvalue()
 
 
 def _taken(a: dict) -> float:
@@ -249,6 +278,7 @@ class Photos:
         self.dups: dict[str, float] = {}            # Immich duplicate group -> when one of it was last shown
         self.moments: dict[str, float] = {}         # a burst's 90 s slot (taken time) -> when one of it was last shown
         self.hidden: set[str] = set()
+        self.turns: dict[str, int] = TURNS          # asset id -> degrees clockwise to stand it up
         self.lonely: dict[str, float] = {}         # tall photos with no faces skipped for want of a partner -> when
         self.previews: dict[str, bytes] = {}       # asset id -> its preview, fetched for the sharpness look
         # each screen's next answer, picked ahead with its pictures already here (12-09: a cast Nest Hub, which starts
@@ -279,6 +309,8 @@ class Photos:
         self.dups = data.get("dups", {})
         self.moments = data.get("moments", {})
         self.hidden = set(data.get("hidden", []))
+        TURNS.clear()
+        TURNS.update({k: int(v) for k, v in (data.get("turns") or {}).items()})
 
     @callback
     def save(self) -> None:
@@ -291,7 +323,7 @@ class Photos:
             self.dups = {k: v for k, v in self.dups.items() if now - v < AGAIN_AFTER + 86400}
             self.moments = {k: v for k, v in self.moments.items() if now - v < AGAIN_AFTER + 86400}
             return {"settings": self.settings, "shown": self.shown, "dups": self.dups, "moments": self.moments,
-                    "hidden": sorted(self.hidden)}
+                    "hidden": sorted(self.hidden), "turns": dict(self.turns)}
         self.store.async_delay_save(data, 10)
 
     # ------------------------------------------------------------------ Immich
@@ -486,7 +518,7 @@ class Photos:
         faces = self._faces(a)
         box = max(faces, key=lambda f: (f[2] - f[0]) * (f[3] - f[1])) if faces else None
         try:
-            data, _ = await self.api("GET", f"/assets/{a['id']}/thumbnail?size=preview", raw=True)
+            data = await self.preview(a["id"])
         except ImmichError:
             return True
         self.previews[a["id"]] = data                   # shown next: no second download
@@ -542,9 +574,20 @@ class Photos:
             pid = (f.get("person") or {}).get("id")
             if pid:
                 by.setdefault(pid, []).append(f)
+        deg = self.turns.get(a["id"])
         for p in a.get("people") or []:
             p["faces"] = by.get(p.get("id"), [])
+            for f in p["faces"] if deg else []:
+                turn_face(f, deg)
         a["_faces"] = True
+
+    async def preview(self, aid: str) -> bytes:
+        """Immich's screen-size picture of it, stood up if it's stored sideways."""
+        data, _ = await self.api("GET", f"/assets/{aid}/thumbnail?size=preview", raw=True)
+        deg = self.turns.get(aid)
+        if deg and data:
+            data = await self.hass.async_add_executor_job(turned, data, deg)
+        return data
 
     async def _full(self, a: dict) -> dict:
         """Memories come without people and EXIF: fill them in (once) before judging the photo."""
@@ -779,7 +822,7 @@ class Photos:
     def item(self, a: dict, slot: float = SCREEN) -> dict:
         w, h = _dims(a)
         self.issued[a["id"]] = time.time()
-        return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}", "w": w, "h": h, "fav": bool(a.get("isFavorite")),
+        return {"id": a["id"], "src": f"/api/pane/photo/{a['id']}" + (f"?turn={TURNS[a['id']]}" if a["id"] in TURNS else ""), "w": w, "h": h, "fav": bool(a.get("isFavorite")),
                 **self._focus(a, slot)}
 
     def cut_off(self, a: dict) -> bool:
@@ -872,7 +915,7 @@ class Photos:
                     data = self.previews.pop(aid, None)
                     if data is None:
                         try:
-                            data, _ = await self.api("GET", f"/assets/{aid}/thumbnail?size=preview", raw=True)
+                            data = await self.preview(aid)
                         except ImmichError:
                             data = None
                     if data:
@@ -1004,7 +1047,7 @@ class PhotoView(HomeAssistantView):
             data = ph.ready_bytes.pop(asset_id, None) or ph.previews.pop(asset_id, None)
             ctype = "image/jpeg"
             if data is None:
-                data, ctype = await ph.api("GET", f"/assets/{asset_id}/thumbnail?size=preview", raw=True)
+                data = await ph.preview(asset_id)
         except ImmichError as e:
             _LOGGER.warning("pane photos: %s", e)
             return web.Response(status=502)
@@ -1051,6 +1094,28 @@ async def setup(hass: HomeAssistant, hub: Any) -> Photos:
                     ph.pre.pop(sid, None)
         ph.save()
         return {"hidden": len(ph.hidden)}
+
+    async def photo_turn(call: ServiceCall) -> dict:
+        """Photos stored sideways (an old camera held turned, its EXIF saying upright): degrees clockwise that stand
+        each up (0: as stored). Found by a look at the pixels on the HA host; nothing leaves the house (12-09)."""
+        for aid, deg in call.data["turns"].items():
+            if not UUID.match(aid):
+                continue
+            if int(deg) % 360:
+                ph.turns[aid] = int(deg) % 360
+            else:
+                ph.turns.pop(aid, None)
+            ph.dull.discard(aid)                    # judged again, the right way up
+            ph.previews.pop(aid, None)
+            ph.ready_bytes.pop(aid, None)
+            for sid in list(ph.pre):
+                if any(it.get("id") == aid for it in ph.pre[sid][1].get("items") or []):
+                    ph.pre.pop(sid, None)
+        ph.save()
+        return {"turned": len(ph.turns)}
+
+    hass.services.async_register(DOMAIN, "photo_turn", photo_turn, vol.Schema({
+        vol.Required("turns"): {str: vol.All(vol.Coerce(int), vol.In([0, 90, 180, 270]))}}), supports_response=SupportsResponse.OPTIONAL)
 
     hass.services.async_register(DOMAIN, "photo_hide", photo_hide, vol.Schema({
         vol.Required("ids"): vol.All(vol.Coerce(list), [str]), vol.Optional("unhide", default=False): bool}),
