@@ -418,7 +418,8 @@ class HistoryTool(llm.Tool):
     name = "get_history"
     description = ("A sensor's readings over the last hours (temperature, power, humidity, a freezer, a battery...): "
                    "evenly spaced averages with time labels, ready to show as a ```line chart with show_on_screen. "
-                   "entity_id: one the person can ask about (a weather entity gives its temperature, or the "
+                   "entity_id: its id, or its name as Assist knows it ('Home Temperature', 'Freezer') (a weather "
+                   "entity gives its temperature, or the "
                    "attribute you name, e.g. humidity); hours: 1-336 (default 24); points: 6-40 (default 24).")
     parameters = vol.Schema({vol.Required("entity_id"): str, vol.Optional("hours"): vol.Coerce(float),
                              vol.Optional("points"): vol.Coerce(int), vol.Optional("attribute"): str})
@@ -442,9 +443,12 @@ async def history_points(hass: HomeAssistant, entity_id: str, hours: float, poin
     from homeassistant.components.recorder import get_instance, history
     from homeassistant.util import dt as dt_util
 
-    st = hass.states.get(entity_id)
-    if st is None or not async_should_expose(hass, "conversation", entity_id):
-        return {"error": f"no entity {entity_id} the assistant may see"}
+    entity_id, near = _find_exposed(hass, entity_id, async_should_expose)
+    st = hass.states.get(entity_id) if entity_id else None
+    if st is None:
+        # the model sees names, not ids, and guessed (12-10: "weather.home_daily" for weather.tomorrow_io_home_daily)
+        return {"error": "no such entity the assistant may see", "closest": near,
+                "hint": "call again with one of these entity_ids"}
     if not attribute and entity_id.startswith("weather."):
         attribute = "temperature"
     unit = st.attributes.get("unit_of_measurement", "")
@@ -456,9 +460,11 @@ async def history_points(hass: HomeAssistant, entity_id: str, hours: float, poin
     points = min(max(int(points), 6), 40)
     end = dt_util.utcnow()
     start = end - timedelta(hours=hours)
+    # with an attribute, every update (a weather entity's temperature changes while its state stays "clear-night")
     got = await get_instance(hass).async_add_executor_job(
-        lambda: history.state_changes_during_period(hass, start, end, entity_id, include_start_time_state=True,
-                                                    no_attributes=not attribute))
+        lambda: history.get_significant_states(hass, start, end, [entity_id], include_start_time_state=True,
+                                               significant_changes_only=False, minimal_response=False,
+                                               no_attributes=not attribute))
     changes = []
     for s in got.get(entity_id, []):
         when = max(s.last_updated if attribute else s.last_changed, start).timestamp()
@@ -485,6 +491,32 @@ async def history_points(hass: HomeAssistant, entity_id: str, hours: float, poin
     return {"entity": st.attributes.get("friendly_name", entity_id), "unit": unit,
             "now": st.attributes.get(attribute) if attribute else st.state, "hours": hours, "points": out,
             "hint": "show as a ```line block: one 'label: value' line per point (skip nulls), plus 'unit: ...'"}
+
+
+def _find_exposed(hass: HomeAssistant, want: str, exposed: Any) -> tuple[str | None, list[dict]]:
+    """An exposed entity by id, name or alias; else None and the closest few (id, name) by shared words."""
+    from homeassistant.helpers import entity_registry as er
+
+    want = (want or "").strip()
+    reg = er.async_get(hass)
+    norm = lambda x: re.sub(r"[^a-z0-9]+", " ", str(x or "").lower()).strip()
+    w = norm(want)
+    best: list[tuple[float, str, str]] = []
+    for st in hass.states.async_all():
+        eid = st.entity_id
+        if not exposed(hass, "conversation", eid):
+            continue
+        ent = reg.async_get(eid)
+        names = {norm(st.attributes.get("friendly_name")), norm(eid.split(".", 1)[1]), norm(eid)}
+        names |= {norm(a) for a in (ent.aliases if ent else ()) or ()}
+        if eid == want or w in names:
+            return eid, []
+        ws = set(w.split())
+        score = max((len(ws & set(n.split())) / max(1, len(ws | set(n.split()))) for n in names if n), default=0)
+        if score > 0:
+            best.append((score, eid, st.attributes.get("friendly_name", eid)))
+    best.sort(reverse=True)
+    return None, [{"entity_id": e, "name": n} for _, e, n in best[:6]]
 
 
 class PaneAPI(llm.API):
