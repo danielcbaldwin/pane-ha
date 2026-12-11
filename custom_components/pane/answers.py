@@ -134,9 +134,13 @@ def blocks(text: str) -> list[dict[str, Any]]:
             # do a line graph")
             unit, names, xs, rows = "", [], [], []
             for ln in lines:
-                if ":" not in ln:
+                # the value after the LAST ": " ("8:00 PM: 41"), or after "|" / a tab / a comma
+                m = (re.match(r"^\s*(unit|series)\s*:\s*(.*)$", ln, re.I)
+                     or re.match(r"^(.*\S)\s*(?::\s*|\||\t)\s*([^:|\t]*\d[^:|\t]*)$", ln)
+                     or re.match(r"^([^:,]*\S)\s*,\s*(-?[\d.]+\D{0,3})$", ln))
+                if not m:
                     continue
-                k, v = (x.strip() for x in ln.split(":", 1))
+                k, v = m.group(1).strip(), m.group(2).strip()
                 if k.lower() == "unit":
                     unit = _clean(v, 12)
                 elif k.lower() == "series":
@@ -324,7 +328,7 @@ class Answers:
             if got:
                 b.update(got)
         bl = [b for b in bl if b["k"] != "img" or b.get("src")]
-        rich = any(b["k"] in ("table", "bars", "stats", "img") for b in bl)
+        rich = any(b["k"] in ("table", "bars", "line", "stats", "img") for b in bl)
         page = args.get("page_url") if isinstance(args.get("page_url"), str) and urlparse(args["page_url"]).scheme in ("http", "https") else None
         card = {"title": _clean(args.get("title"), 120), "blocks": bl, "rich": rich, "images": imgs,
                 "page": page, "site": (urlparse(page).hostname or "").removeprefix("www.") if page else "", "at": int(time.time())}
