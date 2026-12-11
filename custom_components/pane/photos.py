@@ -54,6 +54,8 @@ WEIGHTS = {"often": 3, "sometimes": 2, "others": 1}
 AGAIN_AFTER = 30 * 86400        # a photo isn't shown again for this long
 MEMORY_AGAIN = AGAIN_AFTER      # a memory's photo isn't back the next day either (they repeated daily, 12-09)
 BURST = 90                      # seconds: the buckets moments are kept in
+NEAR_SAME = 3 * 60              # taken this close to a photo shown in the last month: near the same picture, not shown
+EVENT_AGAIN = 3 * 86400         # the rest of its moment (SIMILAR either side) waits this long
 SIMILAR = 15 * 60               # photos taken this close together are one moment: one of them shows, then none of
                                 # the rest for AGAIN_AFTER (was 90 s: near-identical shots minutes apart repeated, 12-09)
 RECENT_DAYS = 60
@@ -481,10 +483,14 @@ class Photos:
         if similar and dup and now - self.dups.get(dup, 0) < AGAIN_AFTER:
             return False
         t = _taken(a)
-        if t and similar:                           # one photo of a moment (SIMILAR either side)
-            b = int(t // BURST); r = SIMILAR // BURST + 1
-            if any(now - self.moments.get(str(b + d), 0) < AGAIN_AFTER for d in range(-r, r + 1)):
-                return False
+        if t and similar:                           # one photo of a moment
+            # the same few minutes (a burst, a retake: near the same picture) not for a month; the same hour-ish event
+            # (SIMILAR either side) only for a few days. A month on the whole event blocked ~70% of each person's best
+            # photos and people ran out by mid-afternoon (12-10)
+            b = int(t // BURST); r = SIMILAR // BURST + 1; close = NEAR_SAME // BURST + 1
+            for d in range(-r, r + 1):
+                if now - self.moments.get(str(b + d), 0) < (AGAIN_AFTER if abs(d) <= close else EVENT_AGAIN):
+                    return False
         if kind == "favorite":                      # the Nest leaves favourites' quality alone
             return True
         ex = a.get("exifInfo") or {}

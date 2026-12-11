@@ -54,6 +54,7 @@ class Casts:
         self.dark: dict[str, bool] = {}
         self.showing: dict[str, bool] = {}                # Pane was up at the last look
         self.alone_until: dict[str, float] = {}
+        self.failed: dict[str, int] = {}                  # casts in a row Pane didn't start after (HA unreachable)
 
     async def load(self) -> None:
         data = await self.store.async_load() or {}
@@ -123,8 +124,14 @@ class Casts:
                 _LOGGER.info("pane cast: %s: stopped on the Hub, back in %d min", player, LEFT_ALONE // 60)
             if now < self.alone_until.get(player, 0):
                 continue
-            if mine and not self.connected(t) and now - self.cast_at.get(player, 0) > NO_SHOW:
-                _LOGGER.info("pane cast: %s: the dashboard's up but Pane didn't start; again", player)
+            if mine and self.connected(t):
+                self.failed.pop(player, None)
+            # Pane didn't start (12-10: Nabu Casa's remote link, which the Hub loads HA through, was down for hours):
+            # cast again, waiting longer each time (4, 8, 16, then every 30 min), not every 4 minutes all evening
+            wait = min(NO_SHOW * 2 ** self.failed.get(player, 0), 1800)
+            if mine and not self.connected(t) and now - self.cast_at.get(player, 0) > wait:
+                self.failed[player] = self.failed.get(player, 0) + 1
+                _LOGGER.info("pane cast: %s: the dashboard's up but Pane didn't start; again (%d)", player, self.failed[player])
                 await self.cast(player, t, fresh=True)
                 continue
             if mine or st.state in BUSY:
@@ -136,7 +143,10 @@ class Casts:
     def connected(self, t: dict[str, Any]) -> bool:
         """Pane is running on it: its screen (cast-<name>) is connected."""
         hub = self.hass.data.get(DOMAIN)
-        sid = "cast-" + "-".join(filter(None, "".join(c if c.isalnum() else " " for c in t["screen"].lower()).split()))
+        slug = "-".join(filter(None, "".join(c if c.isalnum() else " " for c in t["screen"].lower()).split()))
+        # a screen given as "cast-kitchen-hub" is that screen, not "cast-cast-kitchen-hub" (12-10: never seen as up, so
+        # the Hub was cast again every few minutes)
+        sid = slug if slug.startswith("cast-") else "cast-" + slug
         s = getattr(hub, "screens", {}).get(sid) if hub is not None else None
         return bool(s and getattr(s, "connected", False))
 
