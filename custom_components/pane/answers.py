@@ -41,7 +41,9 @@ SHARP, SHARP_MIN = 800, 600       # Commons pictures at least this wide; a shown
                                   # (any can be tapped up to full screen), unless there are none that sharp
 MAX_BYTES = 6_000_000
 KEEP = 3600                        # seconds an answer's pictures stay
-MAX_TEXT = 1800
+MAX_TEXT = 2400
+LINE_COLORS = ["#f2b134", "#5aa6ff", "#7ed38c"]
+HISTORY_MAX_HOURS = 24 * 14
 PROMPT = (
     "You can show things on the wall screen the person is talking to (a tablet or a Nest Hub in their home) with "
     "show_on_screen. Use it whenever a picture, a list, steps, a comparison or a web page helps: what something looks "
@@ -51,6 +53,9 @@ PROMPT = (
     "image_search (a few plain words: 'Eiffel Tower', 'red fox', 'Brussels sprouts') unless you have exact image URLs. "
     "To answer from a web page, call read_web_page first, then show_on_screen with page_url so they can open it on "
     "their phone. If show_on_screen says there's no screen, just answer in words. "
+    "For how something in the house changed over time (\"graph the freezer temperature today\", \"how did the power "
+    "use go this week\"), call get_history and show it as a ```line chart; you can also draw a line chart of numbers "
+    "you know (prices, a trend over years). "
     "For recipes (\"find me a lasagna recipe\", \"something with chicken and leeks\"), call find_recipes: it shows the "
     "best rated ones with pictures and ratings on the screen, where they can save one to their recipes or cook it. "
     "Give it a short query and, in urls, up to 6 links to real recipe pages you're confident exist (well-known recipe "
@@ -124,6 +129,35 @@ def blocks(text: str) -> list[dict[str, Any]]:
                     x["t"] = f"{x['t']} {unit}"
             if items:
                 out.append({"k": "bars", "items": items})
+        elif kind == "line":
+            # one series: "label: number" lines; several: a "series: A, B" line, then "label: 1, 2" (12-10: "it can't
+            # do a line graph")
+            unit, names, xs, rows = "", [], [], []
+            for ln in lines:
+                if ":" not in ln:
+                    continue
+                k, v = (x.strip() for x in ln.split(":", 1))
+                if k.lower() == "unit":
+                    unit = _clean(v, 12)
+                elif k.lower() == "series":
+                    names = [_clean(x, 30) for x in v.split(",") if x.strip()][:3]
+                else:
+                    vals = [_num(x) for x in v.split(",")] if names or "," in v and not _num(v) else [_num(v)]
+                    if any(x is not None for x in vals):
+                        xs.append(_clean(k, 16))
+                        rows.append(vals)
+            xs, rows = xs[:40], rows[:40]
+            n = max((len(r) for r in rows), default=0)
+            series = []
+            for j in range(min(n, 3)):
+                pts = [[i, r[j]] for i, r in enumerate(rows) if j < len(r) and r[j] is not None]
+                if len(pts) >= 2:
+                    series.append({"label": names[j] if j < len(names) else "", "color": LINE_COLORS[j], "pts": pts})
+            if series:
+                every = max(1, -(-len(xs) // 7))       # at most about 7 labels along the bottom
+                out.append({"k": "line", "series": series, "unit": unit, "start": 0, "end": max(1, len(xs) - 1),
+                            "xlabels": [[i, x] for i, x in enumerate(xs) if i % every == 0 or i == len(xs) - 1],
+                            "names": xs, "legend": len(series) > 1})
         elif kind == "stats":
             items = []
             for ln in lines:
@@ -182,7 +216,7 @@ def blocks(text: str) -> list[dict[str, Any]]:
     if fence is not None:
         fenced(*fence)
     flush()
-    return [b for b in out if b.get("t") or b["k"] in ("table", "bars", "stats", "img")][:24]
+    return [b for b in out if b.get("t") or b["k"] in ("table", "bars", "line", "stats", "img")][:24]
 
 
 class Answers:
@@ -332,7 +366,9 @@ class ShowTool(llm.Tool):
                    "The text can have # headings, - bullets (start one with an icon: '- mdi:leaf Grows fast'), "
                    "1. steps, > quotes, | tables | with a heading row | (8 rows, 5 columns at most), "
                    "![caption](https://picture-url) pictures, a bar chart as a ```bars block of 'label: number' lines "
-                   "(plus 'unit: km'), and big numbers as a ```stats block of 'mdi:icon | value | label' lines "
+                   "(plus 'unit: km'), a line chart as a ```line block of 'label: number' lines in order (plus "
+                   "'unit: °F'; for up to 3 lines: a 'series: Inside, Outside' line, then 'label: 64, 41' lines; up to "
+                   "40 points), and big numbers as a ```stats block of 'mdi:icon | value | label' lines "
                    "(up to 4). Use them when they make the answer clearer to a glance across the kitchen.")
     parameters = vol.Schema({
         vol.Required("title"): str,
@@ -378,11 +414,72 @@ class FindRecipesTool(llm.Tool):
         return _result({"found": len(found), "shown": bool(sid), "recipes": brief})
 
 
+class HistoryTool(llm.Tool):
+    name = "get_history"
+    description = ("A sensor's readings over the last hours (temperature, power, humidity, a freezer, a battery...): "
+                   "evenly spaced averages with time labels, ready to show as a ```line chart with show_on_screen. "
+                   "entity_id: one the person can ask about; hours: 1-336 (default 24); points: 6-40 (default 24).")
+    parameters = vol.Schema({vol.Required("entity_id"): str, vol.Optional("hours"): vol.Coerce(float),
+                             vol.Optional("points"): vol.Coerce(int)})
+    integration = DOMAIN
+
+    async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> Any:
+        args = tool_input.tool_args
+        return _result(await history_points(hass, str(args.get("entity_id", "")), args.get("hours") or 24,
+                                            args.get("points") or 24))
+
+
+async def history_points(hass: HomeAssistant, entity_id: str, hours: float, points: int) -> dict:
+    """Averages of a numeric entity's states over [hours], in [points] even slots (the state at a slot's start counts
+    until it changed). Only entities exposed to Assist."""
+    from datetime import timedelta
+
+    from homeassistant.components.homeassistant.exposed_entities import async_should_expose
+    from homeassistant.components.recorder import get_instance, history
+    from homeassistant.util import dt as dt_util
+
+    st = hass.states.get(entity_id)
+    if st is None or not async_should_expose(hass, "conversation", entity_id):
+        return {"error": f"no entity {entity_id} the assistant may see"}
+    hours = min(max(float(hours), 1.0), HISTORY_MAX_HOURS)
+    points = min(max(int(points), 6), 40)
+    end = dt_util.utcnow()
+    start = end - timedelta(hours=hours)
+    got = await get_instance(hass).async_add_executor_job(
+        lambda: history.state_changes_during_period(hass, start, end, entity_id, include_start_time_state=True,
+                                                    no_attributes=True))
+    changes = []
+    for s in got.get(entity_id, []):
+        try:
+            changes.append((max(s.last_changed, start).timestamp(), float(s.state)))
+        except (TypeError, ValueError):
+            changes.append((max(s.last_changed, start).timestamp(), None))
+    if not any(v is not None for _, v in changes):
+        return {"error": f"{entity_id} has no numbers in that time (state now: {st.state})"}
+    t0, t1 = start.timestamp(), end.timestamp()
+    slot = (t1 - t0) / points
+    out = []
+    for i in range(points):
+        a, b = t0 + i * slot, t0 + (i + 1) * slot
+        tot = dur = 0.0
+        for k, (t, v) in enumerate(changes):
+            u = changes[k + 1][0] if k + 1 < len(changes) else t1
+            lo, hi = max(a, t), min(b, u)
+            if hi > lo and v is not None:
+                tot += v * (hi - lo); dur += hi - lo
+        when = dt_util.as_local(dt_util.utc_from_timestamp(a + slot / 2))
+        fmt = "%-I %p" if hours <= 30 else "%a %-I %p" if hours <= 24 * 4 else "%a %-d"
+        out.append([when.strftime(fmt), round(tot / dur, 2) if dur else None])
+    return {"entity": st.attributes.get("friendly_name", entity_id), "unit": st.attributes.get("unit_of_measurement", ""),
+            "now": st.state, "hours": hours, "points": out,
+            "hint": "show as a ```line block: one 'label: value' line per point (skip nulls), plus 'unit: ...'"}
+
+
 class PaneAPI(llm.API):
     """(llm.API is a slotted dataclass: hass, id, name are its fields.)"""
 
     async def async_get_api_instance(self, llm_context: llm.LLMContext) -> llm.APIInstance:
-        return llm.APIInstance(api=self, api_prompt=PROMPT, llm_context=llm_context, tools=[ShowTool(), ReadTool(), FindRecipesTool()])
+        return llm.APIInstance(api=self, api_prompt=PROMPT, llm_context=llm_context, tools=[ShowTool(), ReadTool(), FindRecipesTool(), HistoryTool()])
 
 
 class AnswerImageView(HomeAssistantView):
