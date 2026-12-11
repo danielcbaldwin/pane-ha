@@ -418,20 +418,24 @@ class HistoryTool(llm.Tool):
     name = "get_history"
     description = ("A sensor's readings over the last hours (temperature, power, humidity, a freezer, a battery...): "
                    "evenly spaced averages with time labels, ready to show as a ```line chart with show_on_screen. "
-                   "entity_id: one the person can ask about; hours: 1-336 (default 24); points: 6-40 (default 24).")
+                   "entity_id: one the person can ask about (a weather entity gives its temperature, or the "
+                   "attribute you name, e.g. humidity); hours: 1-336 (default 24); points: 6-40 (default 24).")
     parameters = vol.Schema({vol.Required("entity_id"): str, vol.Optional("hours"): vol.Coerce(float),
-                             vol.Optional("points"): vol.Coerce(int)})
+                             vol.Optional("points"): vol.Coerce(int), vol.Optional("attribute"): str})
     integration = DOMAIN
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> Any:
         args = tool_input.tool_args
-        return _result(await history_points(hass, str(args.get("entity_id", "")), args.get("hours") or 24,
-                                            args.get("points") or 24))
+        out = await history_points(hass, str(args.get("entity_id", "")), args.get("hours") or 24,
+                                   args.get("points") or 24, args.get("attribute"))
+        _LOGGER.info("pane answers: get_history %s: %s", args.get("entity_id"), out.get("error") or f"{len(out['points'])} points")
+        return _result(out)
 
 
-async def history_points(hass: HomeAssistant, entity_id: str, hours: float, points: int) -> dict:
-    """Averages of a numeric entity's states over [hours], in [points] even slots (the state at a slot's start counts
-    until it changed). Only entities exposed to Assist."""
+async def history_points(hass: HomeAssistant, entity_id: str, hours: float, points: int,
+                         attribute: str | None = None) -> dict:
+    """Averages of a numeric entity's states (or an attribute: a weather entity's temperature) over [hours], in
+    [points] even slots (the state at a slot's start counts until it changed). Only entities exposed to Assist."""
     from datetime import timedelta
 
     from homeassistant.components.homeassistant.exposed_entities import async_should_expose
@@ -441,19 +445,27 @@ async def history_points(hass: HomeAssistant, entity_id: str, hours: float, poin
     st = hass.states.get(entity_id)
     if st is None or not async_should_expose(hass, "conversation", entity_id):
         return {"error": f"no entity {entity_id} the assistant may see"}
+    if not attribute and entity_id.startswith("weather."):
+        attribute = "temperature"
+    unit = st.attributes.get("unit_of_measurement", "")
+    if attribute:
+        if attribute not in st.attributes:
+            return {"error": f"{entity_id} has no {attribute}; it has: {', '.join(sorted(st.attributes))[:300]}"}
+        unit = st.attributes.get(f"{attribute}_unit", "") or (unit if attribute == "temperature" else "")
     hours = min(max(float(hours), 1.0), HISTORY_MAX_HOURS)
     points = min(max(int(points), 6), 40)
     end = dt_util.utcnow()
     start = end - timedelta(hours=hours)
     got = await get_instance(hass).async_add_executor_job(
         lambda: history.state_changes_during_period(hass, start, end, entity_id, include_start_time_state=True,
-                                                    no_attributes=True))
+                                                    no_attributes=not attribute))
     changes = []
     for s in got.get(entity_id, []):
+        when = max(s.last_updated if attribute else s.last_changed, start).timestamp()
         try:
-            changes.append((max(s.last_changed, start).timestamp(), float(s.state)))
+            changes.append((when, float(s.attributes.get(attribute) if attribute else s.state)))
         except (TypeError, ValueError):
-            changes.append((max(s.last_changed, start).timestamp(), None))
+            changes.append((when, None))
     if not any(v is not None for _, v in changes):
         return {"error": f"{entity_id} has no numbers in that time (state now: {st.state})"}
     t0, t1 = start.timestamp(), end.timestamp()
@@ -470,8 +482,8 @@ async def history_points(hass: HomeAssistant, entity_id: str, hours: float, poin
         when = dt_util.as_local(dt_util.utc_from_timestamp(a + slot / 2))
         fmt = "%-I %p" if hours <= 30 else "%a %-I %p" if hours <= 24 * 4 else "%a %-d"
         out.append([when.strftime(fmt), round(tot / dur, 2) if dur else None])
-    return {"entity": st.attributes.get("friendly_name", entity_id), "unit": st.attributes.get("unit_of_measurement", ""),
-            "now": st.state, "hours": hours, "points": out,
+    return {"entity": st.attributes.get("friendly_name", entity_id), "unit": unit,
+            "now": st.attributes.get(attribute) if attribute else st.state, "hours": hours, "points": out,
             "hint": "show as a ```line block: one 'label: value' line per point (skip nulls), plus 'unit: ...'"}
 
 
