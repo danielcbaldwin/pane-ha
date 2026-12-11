@@ -94,6 +94,20 @@ class ImmichError(Exception):
 TURNS: dict[str, int] = {}
 
 
+RESERVE_MAX = 20000
+_SLIM_EXIF = ("make", "model", "exposureTime", "iso", "orientation", "exifImageWidth", "exifImageHeight", "city", "state",
+              "country", "dateTimeOriginal")
+
+
+def _slim(a: dict) -> dict:
+    """What the checks need of a photo kept for later (a search result carries much more)."""
+    out = {k: a[k] for k in ("id", "type", "visibility", "isTrashed", "isArchived", "isOffline", "originalFileName",
+                             "originalMimeType", "localDateTime", "fileCreatedAt", "width", "height", "duplicateId",
+                             "isFavorite") if k in a}
+    out["exifInfo"] = {k: v for k, v in (a.get("exifInfo") or {}).items() if k in _SLIM_EXIF}
+    return out
+
+
 def _dims(a: dict) -> tuple[int, int]:
     """Width and height as shown (EXIF rotation and any turn applied), 0s when unknown."""
     w, h = a.get("width") or 0, a.get("height") or 0
@@ -302,6 +316,9 @@ class Photos:
         self.depth: dict[str, int] = {}
         self.tried: dict[str, set[str]] = {}
         self.wrapped: set[str] = set()
+        # people's photos passed over only for having been shown (or one like them) lately: when nothing fresh is
+        # left, the frame shows from these the one whose last showing (its own or its moment's) was longest ago (12-10)
+        self.reserve: dict[str, dict] = {}
         self.why: dict[str, int] = {}               # this pick's people turned down, by reason (logged when none)              # people gone all the way down once (since the last refresh)
         self.screens: dict[str, dict[str, Any]] = {}  # screen id -> {"since_memory", "memory"}
         self.lock = asyncio.Lock()
@@ -676,7 +693,15 @@ class Photos:
                 if not cand:
                     continue
             n = len(buf)
-            buf[:] = [a for a in buf if self.ok(a, sid, "people")]          # shown lately, or like one: gone for good
+            keep = []
+            for a in buf:
+                if self.ok(a, sid, "people"):
+                    keep.append(a)
+                elif self.ok(a, sid, "people", again=False, similar=False):
+                    self.reserve[a["id"]] = _slim(a)                    # shown lately, or like one: kept for later
+            buf[:] = keep
+            while len(self.reserve) > RESERVE_MAX:
+                self.reserve.pop(next(iter(self.reserve)))
             if n - len(buf):
                 self.why["shown lately or like one"] = self.why.get("shown lately or like one", 0) + n - len(buf)
             pick = [a for a in buf if a.get("id") != skip and (tall is None or _tall(a) == tall)]
@@ -767,22 +792,33 @@ class Photos:
         seen: set[str] = set()
         pool = []
         pools = [("favorite", self.favs), ("recent", self.recent), *[("people", b) for b in self.buffers.values()],
-                 *[("memory", m["assets"]) for m in self.memories]]
+                 ("people", list(self.reserve.values())), *[("memory", m["assets"]) for m in self.memories]]
         for kind, xs in pools:
             for a in xs:
                 aid = a.get("id")
                 if aid in seen or time.time() - self.lonely.get(aid, 0) < 86400:
                     continue
-                if self.ok(a, sid, kind, again=False):
-                    seen.add(aid); pool.append((self.shown.get(aid, 0), kind, a))
+                if self.ok(a, sid, kind, again=False, similar=False):
+                    seen.add(aid); pool.append((self._last_like(a), kind, a))
+        # the one longest since it, or one like it, was on a screen: with thousands kept back, that's days ago, not the
+        # same few favourites every half hour (12-10)
         pool.sort(key=lambda x: x[0])
-        for similar in (True, False):
-            for _, kind, a in [x for x in pool if not similar or self.ok(x[2], sid, x[1], again=False, similar=True)][:8]:
-                if await self._accept(a, sid, kind, again=False, similar=similar):
-                    _LOGGER.info("pane photos: nothing fresh; showing one again (shown %.1f days ago%s)",
-                                 (time.time() - self.shown.get(a["id"], 0)) / 86400, "" if similar else ", even like a recent one")
-                    return kind, a, None
+        for last, kind, a in pool[:12]:
+            if await self._accept(a, sid, kind, again=False, similar=False):
+                _LOGGER.info("pane photos: nothing fresh; showing one again (it or one like it shown %.1f days ago; "
+                             "%d to choose from)", (time.time() - last) / 86400, len(pool))
+                return kind, a, None
+            self.reserve.pop(a["id"], None)         # turned down (soft, small face...): not for the frame
         return None
+
+    def _last_like(self, a: dict) -> float:
+        """When it, its duplicate or a photo from its moment (SIMILAR either side) was last shown."""
+        last = max(self.shown.get(a.get("id", ""), 0), self.dups.get(a.get("duplicateId") or "", 0))
+        t = _taken(a)
+        if t:
+            b = int(t // BURST); r = SIMILAR // BURST + 1
+            last = max([last] + [self.moments.get(str(b + d), 0) for d in range(-r, r + 1)])
+        return last
 
     async def _partner(self, sid: str, kind: str, a: dict, mem: dict | None) -> dict | None:
         """Another tall photo to go beside a tall one: the same memory, or the same person close in time; never a
